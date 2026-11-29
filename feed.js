@@ -167,7 +167,7 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) syncStars(); });  // starred in another tab
 
   // Read a posted tweet back into its parts: headline, news, pickups, source.
-  var HEAD = /^(\S+)\s+(.+?)\s+\(([A-Z]{2,4})\)\s+—\s+(.+?)(?:\s+\|\s+(\d+)\s+FPTS\/g)?$/;
+  var HEAD = /^(\S+)\s+(.+?)\s+\(([A-Z]{2,4})\)\s+—\s+(.+?)(?:\s+\|\s+(\d+(?:\.\d)?)\s+(?:proj\.\s+)?FPTS\/g)?$/;  // also reads '34.6 proj. FPTS/g' (QA-074)
   var PICK = /^(🔥|🎯|👀)\s+(.+?)\s+\(\+([\d.]+) FPTS\/g\)\s+—\s+(.+)$/;
   var KIND = {'🚨': 'out', '🔴': 'gtd', '⚠️': 'gtd', '🚑': 'exit', '✅': 'back'};
   var BACK = /^✅\s+Update:\s+(.+?)(?:\s+\(([A-Z]{2,4})\))?\s+is back\.?$/;
