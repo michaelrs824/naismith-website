@@ -68,18 +68,38 @@
       "permanent": true
     },
     {
-      "source": "/:page(ai-fantasy-nba|alerts|app|connector|help|pickups|privacy|recap|strategy|terms|tonight)",
+      "source": "/:page(ai-fantasy-nba|alerts|app|connector|help|privacy|recap|strategy|terms|tonight)",
       "destination": "/:page.html",
       "permanent": true
     },
     {
-      "source": "/:page(ai-fantasy-nba|alerts|app|connector|help|pickups|privacy|recap|strategy|terms|tonight)/",
+      "source": "/:page(ai-fantasy-nba|alerts|app|connector|help|privacy|recap|strategy|terms|tonight)/",
       "destination": "/:page.html",
       "permanent": true
     },
     {
-      "source": "/:page(injuries|players)/",
+      "source": "/:page(injuries|players|rankings)/",
       "destination": "/:page",
+      "permanent": true
+    },
+    {
+      "source": "/pickups.html",
+      "destination": "/rankings",
+      "permanent": false
+    },
+    {
+      "source": "/pickups",
+      "destination": "/rankings",
+      "permanent": false
+    },
+    {
+      "source": "/pickups/",
+      "destination": "/rankings",
+      "permanent": false
+    },
+    {
+      "source": "/rankings/all/",
+      "destination": "/rankings/all",
       "permanent": true
     }
   ]
