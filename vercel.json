@@ -23,6 +23,22 @@
     {
       "source": "/mcp/v1",
       "destination": "https://naismith-api-production.up.railway.app/mcp/v1"
+    },
+    {
+      "source": "/rankings",
+      "destination": "https://naismith-api-production.up.railway.app/public/site/rankings"
+    },
+    {
+      "source": "/rankings/all",
+      "destination": "https://naismith-api-production.up.railway.app/public/site/rankings/all"
+    },
+    {
+      "source": "/rankings/rows",
+      "destination": "https://naismith-api-production.up.railway.app/public/site/rankings/rows"
+    },
+    {
+      "source": "/public/rankings",
+      "destination": "https://naismith-api-production.up.railway.app/public/rankings"
     }
   ],
   "headers": [
