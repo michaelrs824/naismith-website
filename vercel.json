@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/whats-new",
+      "destination": "/whats-new.html"
+    },
+    {
       "source": "/injuries",
       "destination": "https://naismith-api-production.up.railway.app/public/site/injuries"
     },

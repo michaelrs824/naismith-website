@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New on Naismith AI</title>
+  <meta name="description" content="What Naismith AI added or changed, newest first, with a link to each feature.">
+  <link rel="canonical" href="https://www.naismithai.com/whats-new">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236C3CE1'/><text x='50' y='68' font-size='60' font-family='Arial' font-weight='800' text-anchor='middle' fill='white'>N</text></svg>">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.naismithai.com/whats-new">
+  <meta property="og:title" content="New on Naismith AI">
+  <meta property="og:description" content="What Naismith AI added or changed, newest first, with a link to each feature.">
+  <meta property="og:image" content="https://www.naismithai.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@NaismithAIApp">
+  <meta name="twitter:image" content="https://www.naismithai.com/og.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0D1117;
+      --surface: #161B22;
+      --card: #1C2129;
+      --border: rgba(139, 148, 158, 0.16);
+      --text: #E6EDF3;
+      --text-2: #8B949E;
+      --text-3: #6E7681;
+      --purple: #6C3CE1;
+      --blue: #2E75B6;
+      --green: #3FB950;
+      --gradient: linear-gradient(135deg, #6C3CE1 0%, #2E75B6 100%);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    header { padding: 20px 0 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--gradient);
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 1.1rem;
+    }
+    .brand-name { font-weight: 700; font-size: 1.1rem; }
+    .brand-handle { color: var(--text-2); font-size: 0.9rem; margin-left: auto; text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 36px 0 28px; }
+    h1 {
+      font-size: clamp(1.9rem, 7vw, 2.6rem); line-height: 1.12; font-weight: 800;
+      letter-spacing: -0.02em; text-wrap: balance;
+    }
+    h1 .grad { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lede { color: var(--text-2); font-size: 1.05rem; margin-top: 14px; max-width: 34em; }
+    .ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 52px; padding: 0 20px; border-radius: 12px; text-decoration: none;
+      font-weight: 600; font-size: 1rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: border-color .15s, transform .15s;
+    }
+    .btn:hover { border-color: rgba(139,148,158,.4); }
+    .btn:active { transform: scale(.99); }
+    .btn-primary { background: #fff; color: #0D1117; border-color: #fff; }
+    .btn-primary:hover { border-color: #fff; opacity: .92; }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn-note { color: var(--text-2); font-size: 0.85rem; text-align: center; margin-top: 6px; }
+    .btn-note a { color: var(--accent-2); text-decoration: none; }
+    .tops { list-style: none; margin-top: 12px; }
+    .tops li { display: flex; gap: 10px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .tops .who { font-weight: 600; }
+    .tops .why { display: block; color: var(--text-2); font-size: 0.85rem; font-weight: 400; }
+    .tops .gain { margin-left: auto; color: var(--green); font-weight: 800; white-space: nowrap; }
+    .live {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
+      color: var(--text-2); font-size: 0.85rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+    .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(63,185,80,.15); }
+
+    /* Sections */
+    section { padding: 28px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    .sub { color: var(--text-2); font-size: 0.95rem; margin-top: 4px; }
+
+    /* Tweet cards */
+    .feed { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .tweet {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .tweet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .tweet-head .logo { width: 28px; height: 28px; font-size: .9rem; border-radius: 7px; }
+    .tweet-who { font-size: 0.9rem; line-height: 1.25; }
+    .tweet-who b { display: block; }
+    .tweet-who span { color: var(--text-2); }
+    .tag {
+      margin-left: auto; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--text-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px;
+    }
+    .tweet-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; }
+    .tweet-body .ht { color: var(--accent-2); }
+    .tweet-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-2); }
+    .tweet-foot a { color: var(--accent-2); text-decoration: none; font-weight: 500; }
+    .more { margin-top: 14px; font-size: 0.95rem; }
+    .more a { color: var(--accent-2); text-decoration: none; font-weight: 500; }
+
+    /* Feature list */
+    .features { list-style: none; display: grid; gap: 12px; margin-top: 16px; }
+    .features li {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .features b { display: block; font-size: 0.98rem; }
+    .features span { color: var(--text-2); font-size: 0.92rem; }
+    @media (min-width: 560px) { .features { grid-template-columns: 1fr 1fr; } }
+
+    /* Tags legend */
+    .legend { display: grid; gap: 8px; margin-top: 16px; }
+    .legend div {
+      display: grid; grid-template-columns: 2rem 1fr; gap: 4px 8px; align-items: baseline;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .legend .ico { font-size: 1.2rem; grid-column: 1; grid-row: 1 / span 2; }
+    .legend b { font-size: 0.98rem; grid-column: 2; grid-row: 1; }
+    .legend span:not(.ico) { color: var(--text-2); font-size: 0.9rem; grid-column: 2; grid-row: 2; }
+
+    /* FAQ */
+    details { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    details:first-of-type { margin-top: 8px; }
+    summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--text-2); font-weight: 400; font-size: 1.2rem; line-height: 1; }
+    details[open] summary::after { content: "−"; }
+    details p { color: var(--text-2); margin-top: 8px; font-size: 0.95rem; }
+
+    .h3 { font-size: 1rem; font-weight: 700; margin-top: 24px; }
+    .note { color: var(--text-2); font-size: 0.9rem; margin-top: 10px; }
+    .cta-end { text-align: center; }
+    .cta-end .btn { margin-top: 16px; }
+    #alerts { border-top: 0; padding-top: 4px; }
+    .how p { color: var(--text-2); font-size: 0.95rem; margin-top: 12px; }
+    .how b { color: var(--text); font-weight: 600; }
+    footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--text-3); font-size: 0.85rem; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; }
+    footer a { color: var(--text-2); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+    .empty { color: var(--text-2); margin-top: 16px; }
+    .how h2 + p { margin-top: 8px; }
+    .legal h1 { margin-bottom: 4px; }
+    .legal .updated { color: var(--text-3); font-size: 0.9rem; }
+    .legal h2 { font-family: var(--display, inherit); font-size: 1.3rem; font-weight: 700; margin-top: 28px; }
+    .legal p, .legal li { color: var(--text-2); font-size: 0.97rem; margin-top: 10px; }
+    .legal ul { padding-left: 1.2rem; }
+    .legal strong { color: var(--text); font-weight: 600; }
+    .legal a { color: var(--accent-2); text-decoration: none; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    /* New on Naismith AI page (desk D-54, 12/1). Page-only rules; loaded after site.css on purpose. */
+    .wn-hero { padding: 28px 0 4px; }
+    .wn-page .legal h2 { scroll-margin-top: 16px; }
+    .wn-entry { max-width: 44rem; padding: 4px 0 18px; border-bottom: 1px solid var(--border); }
+    .wn-entry:last-of-type { border-bottom: 0; }
+    .wn-date { color: var(--text-3); font-size: 0.9rem; font-weight: 600; margin-top: 22px; }
+    .legal .wn-entry h2 { margin-top: 4px; }
+    .legal .wn-link a { display: inline-block; padding: 10px 0; margin: -6px 0; font-weight: 600; overflow-wrap: anywhere; }
+    .legal ul.wn-list { list-style: none; padding-left: 0; max-width: 44rem; }
+    .wn-list li { padding: 8px 0; margin-top: 0; border-bottom: 1px solid var(--border); }
+    .wn-list li:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/"><div class="logo" aria-hidden="true">N</div><div class="brand-name">Naismith AI</div></a>
+      <nav class="topnav" aria-label="Main">
+        <a href="/app.html#lookup">Lookup</a>
+        <a href="/tonight.html">Tonight's games</a>
+        <a href="/rankings">Rankings</a>
+        <a href="/strategy.html">Weekly strategy</a>
+        <a class="nav-ai" href="/connector.html">Ask AI</a>
+        <details class="nav-more">
+          <summary>More</summary>
+          <div class="nav-more-menu">
+            <a href="/recap.html">Recap</a>
+            <a href="/alerts.html">Alerts</a>
+            <a href="/players">Injuries by player</a>
+            <a href="/whats-new" aria-current="page">New on Naismith AI</a>
+            <a href="/help.html">Help</a>
+            <a class="nav-more-x" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
+          </div>
+        </details>
+      </nav>
+      <a class="nav-follow" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
+      <div class="hdr-tools">
+        <a class="hdr-btn hdr-search-btn" href="/app.html#lookup" aria-label="Search players"><svg class="hdr-ico hdr-ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20.5 20.5"/></svg></a>
+        <details class="nav-menu">
+          <summary class="hdr-btn nav-menu-btn"><svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>Menu</summary>
+          <nav class="nav-menu-panel" id="nav-menu-panel" aria-label="Main">
+            <a href="/app.html#lookup">Lookup</a>
+            <a href="/tonight.html">Tonight's games</a>
+            <a href="/rankings">Rankings</a>
+            <a href="/strategy.html">Weekly strategy</a>
+            <a href="/connector.html">Ask AI</a>
+            <a class="nm-more" href="/recap.html">Recap</a>
+            <a href="/alerts.html">Alerts</a>
+            <a href="/players">Injuries by player</a>
+            <a href="/whats-new" aria-current="page">New on Naismith AI</a>
+            <a href="/help.html">Help</a>
+            <a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
+          </nav>
+        </details>
+      </div>
+      <div class="hdr-search" id="hdr-search" hidden>
+        <form class="hdr-search-form" action="/app.html" method="get" role="search" aria-label="Search players" data-player-search>
+          <input type="search" name="player" placeholder="Look up a player" aria-label="Look up a player" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="40">
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="wn-page">
+      <div class="hero legal wn-hero">
+        <h1>New on Naismith AI</h1>
+        <p class="lede">What Naismith AI added or changed, newest first, with a link to each feature.</p>
+      </div>
+
+      <div class="legal">
+      <article class="wn-entry">
+        <p class="wn-date"><time datetime="2026-11-30">Nov 30, 2026</time></p>
+        <h2>Rankings</h2>
+        <p>Rankings shows who is likely available in your league and who helps it most, for your league type (points or 9-category) and size (10, 12 or 14 teams). Each player has a line saying why he is ranked there, the role he plays, how many games he has left this week, and the game behind any status, like "Questionable for Tue at PHI". "How this list is ranked" sets out the method. Numbers are current form, not a rest-of-season projection.</p>
+        <p class="wn-link"><a href="/rankings">naismithai.com/rankings</a></p>
+      </article>
+
+      <article class="wn-entry">
+        <p class="wn-date"><time datetime="2026-11-30">Nov 30, 2026</time></p>
+        <h2>A player's rank on his page</h2>
+        <p>Player pages now have a Rankings section showing where the player ranks among all players in 9-category and points leagues (12 teams), with a link to the full list.</p>
+        <p class="wn-link"><a href="/players">naismithai.com/players</a></p>
+      </article>
+
+      <h2 id="already">Already on Naismith AI</h2>
+      <ul class="wn-list">
+        <li><strong>Player pages.</strong> Every NBA player has a page that answers "Is he playing?", gives the timeline when one is reported, and shows who gains while he is out, with each teammate's minutes with him and without him. <a href="/players">naismithai.com/players</a></li>
+        <li><strong>Naismith AI in ChatGPT, Claude and Gemini.</strong> Add the connector once and ask in plain words who is out, when he is back and who to pick up. <a href="/connector.html">naismithai.com/connector.html</a></li>
+      </ul>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <nav class="foot-nav" aria-label="Site">
+        <div class="foot-group">
+          <h2 class="foot-h">Today</h2>
+          <ul>
+            <li><a href="/tonight.html">Tonight</a></li>
+            <li><a href="/alerts.html">Latest alerts</a></li>
+            <li><a href="/rankings">Rankings</a></li>
+            <li><a href="/strategy.html">Weekly strategy</a></li>
+            <li><a href="/recap.html">Recap</a></li>
+          </ul>
+        </div>
+        <div class="foot-group">
+          <h2 class="foot-h">Players</h2>
+          <ul>
+            <li><a href="/app.html#lookup">Player lookup</a></li>
+            <li><a href="/injuries">Injury report</a></li>
+            <li><a href="/players">Injuries by player</a></li>
+          </ul>
+        </div>
+        <div class="foot-group">
+          <h2 class="foot-h">Help &amp; more</h2>
+          <ul>
+            <li><a href="/connector.html">Ask AI</a></li>
+            <li><a href="/help.html">Help</a></li>
+            <li><a href="/whats-new" aria-current="page">New on Naismith AI</a></li>
+            <li><a href="mailto:naismithai@gmail.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
+            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
+          </ul>
+        </div>
+        <div class="foot-group">
+          <h2 class="foot-h">Legal</h2>
+          <ul>
+            <li><a href="/privacy.html">Privacy</a></li>
+            <li><a href="/terms.html">Terms</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
+    </footer>
+  </div>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/search.js"></script>
+  <script defer src="/nav.js"></script>
+</body>
+</html>
