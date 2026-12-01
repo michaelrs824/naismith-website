@@ -168,7 +168,7 @@
 
   // Read a posted tweet back into its parts: headline, news, pickups, source.
   var HEAD = /^(\S+)\s+(.+?)\s+\(([A-Z]{2,4})\)\s+—\s+(.+?)(?:\s+\|\s+(\d+(?:\.\d)?)\s+(?:proj\.\s+)?FPTS\/g)?$/;  // also reads '34.6 proj. FPTS/g' (QA-074)
-  var PICK = /^(🔥|🎯|👀)\s+(.+?)\s+\(\+([\d.]+) FPTS\/g\)\s+—\s+(.+)$/;
+  var PICK = /^(🔥|🎯|👀)\s+(.+?)\s+\((?:\+([\d.]+) FPTS\/g|(more minutes))\)\s+—\s+(.+)$/;  // '(more minutes)': no number for a gain under +3 (D-22)
   var KIND = {'🚨': 'out', '🔴': 'gtd', '⚠️': 'gtd', '🚑': 'exit', '✅': 'back'};
   var BACK = /^✅\s+Update:\s+(.+?)(?:\s+\(([A-Z]{2,4})\))?\s+is back\.?$/;
   function parse(text) {
@@ -187,7 +187,7 @@
     lines.slice(1).forEach(function (raw) {
       var l = raw.trim(), p;
       if (!l) return;
-      if ((p = l.match(PICK))) a.picks.push({icon: p[1], name: p[2], delta: p[3], tag: p[4]});
+      if ((p = l.match(PICK))) a.picks.push({icon: p[1], name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
       else if (/^📰/.test(l)) a.source = cleanSource(l.replace(/^📰\s*/, ''));
       else a.news.push(l);
     });
@@ -208,7 +208,7 @@
       (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
       (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
         return '<li>' + W.star(p.name) + nameLink(p.name, p.url, 'ac-pn') + '<span class="pill">' + esc(p.icon + ' ' + p.tag) +
-          '</span><span class="ac-pd">+' + esc(p.delta) + '</span>' +
+          '</span><span class="ac-pd">' + (p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
           (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
       // he's back from this injury (feed injury_over, C-07): no pickups now; the green dot of a back card
