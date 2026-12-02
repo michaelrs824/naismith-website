@@ -6,7 +6,7 @@ Last updated: 2026-12-01
 
 ## Facts
 
-- Free. No app, no account. Alerts are on X; naismithai.com has a pickups board and a player lookup.
+- Free. No app, no account. Alerts are on X; naismithai.com has Rankings and a player lookup.
 - Posts when a player is ruled out, listed doubtful or questionable, gets a new timeline, or leaves a game. If he returns within about four hours, it replies under that post.
 - Each pickup shows a projected fantasy-points-per-game gain (leaning on what the pickup actually did in games the injured player already missed; otherwise a conservative model projection), and a tag from strongest to weakest: All leagues, 12+ team, Deep league. Players averaging 32+ aren't suggested.
 - Sources: the official NBA injury report and trusted NBA reporters.
