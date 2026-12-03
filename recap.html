@@ -386,7 +386,7 @@
           }).join('') + '</ul></section>';
       }).join('');
     }
-    var ONWARD = '<p class="state-links"><a href="/pickups.html">Today\'s best pickups</a><a href="/tonight.html">Tonight\'s games</a></p>';
+    var ONWARD = '<p class="state-links"><a href="/rankings">Rankings</a><a href="/tonight.html">Tonight\'s games</a></p>';
 
     fetch('https://naismith-api-production.up.railway.app/public/recap')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
