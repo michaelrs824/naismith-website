@@ -1,6 +1,6 @@
 # Naismith AI
 
-> Naismith AI turns NBA news into fantasy moves: who gains, who loses, and what to do, in plain words. On X, at naismithai.com, and in ChatGPT, Claude and Gemini. Free, no account. Each alert shows the injured player's fantasy points per game and up to three pickups, tagged by league size.
+> Naismith AI turns NBA news into fantasy moves: who gains, who loses, and what to do, in plain words. On X, at naismithai.com, and in ChatGPT, Claude, Gemini and Grok. Free, no account. Each alert shows the injured player's fantasy points per game and up to three pickups, tagged by league size.
 
 Last updated: 2026-12-01
 
