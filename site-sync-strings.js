@@ -1,0 +1,181 @@
+/* League sync (desk D-65): every customer-facing string of the sign-in, My leagues, Delete account and
+   "Your players, tonight" screens. The pages read text only from here.
+   Keys s1..s47 are the numbered strings of the approved mock (Wording for approval, 12/2), s_age is legal's line
+   next to the Google button. {braces} are filled with real values by the page (times, names, counts).
+   The copy lane owns this file. Sections:
+     1. numbered strings (approved, with legal's two corrections at #28 and #44)
+     2. reused strings (already approved elsewhere; listed at the bottom of the mock)
+     3. NEW strings the mock did not have: they need approval before launch (n_ and e_ keys). */
+window.NAI_STRINGS = {
+
+  /* ===== 1. Tonight, signed out ===== */
+  // #1  header link and button to sign in
+  s1: "Sign in",
+  // #2  sub-heading of the starred list when signed out
+  s2: "Starred on this browser",
+  // #3  injury line: when the news was updated ({time} = "4:12 PM ET")
+  s3: "as of {time}",
+  // #4  signed out pickup line, before the pickup's name
+  s4: "If he sits: add",
+  // #5  after the pickup's gain
+  s5: "likely available",
+  // #6  player's team has no game tonight
+  s6: "No game tonight",
+  // #7  the Sync a league box
+  s7: "Sign in to bring in your Sleeper league, or paste your team from Fantrax, ESPN or Yahoo. Starred players keep working without an account.",
+
+  /* ===== 2. Sign in ===== */
+  // #8
+  s8: "Sign in to sync your leagues and see your players on any browser.",
+  // #9  heading
+  s9: "What we keep",
+  // #10 (legal checks this against the privacy redraft)
+  s10: "Only an account number from Google. Not your email, name or photo. One cookie keeps you signed in.",
+  // #11
+  s11: "No account needed to star players or read the site.",
+  // legal's line next to the Google button; the words "Terms" and "Privacy Policy" become links (/terms.html, /privacy.html)
+  s_age: "By continuing, you confirm you're 18 or older and agree to the Terms and Privacy Policy.",
+
+  /* ===== 3. My leagues ===== */
+  // #12 heading and header link
+  s12: "My leagues",
+  // #13
+  s13: "Sign out",
+  // #14 {time} = "9:41 PM ET"
+  s14: "Synced {time}",
+  // #15
+  s15: "Sync now",
+  // #16
+  s16: "Unlink",
+  // #17 {date} = "Dec 2"
+  s17: "Pasted {date}. Paste again when your team changes.",
+  // #18 {n} = 1 (more than one: n_18_plural below)
+  s18: "We couldn't match {n} name:",
+  // #19
+  s19: "Did you mean",
+  // #20
+  s20: "Paste again",
+  // #21 heading of the add box (also the link text when there are no leagues yet on Tonight)
+  s21: "Add a league",
+  // #22
+  s22: "Sleeper username",
+  // #23
+  s23: "Find leagues",
+  // #24
+  s24: "Choose a league",
+  // #25 beside a league that is already linked
+  s25: "already added",
+  // #26
+  s26: "Add league",
+  // #27
+  s27: "Or paste your team",
+  // #28 legal's correction replaces the mock's text
+  s28: "On Fantrax, ESPN or Yahoo, open your team page, select all, copy, and paste it here. We keep the players we find and the league name you give, never the text you paste.",
+  // #29
+  s29: "League name (optional)",
+  // #30
+  s30: "Add team",
+  // #31
+  s31: "ESPN and Fantrax: paste for now.",
+  // #32 link to the delete screen
+  s32: "Delete account",
+
+  /* ===== 4. Your players, tonight ===== */
+  // #33 {leagues} = "Hoops and Work league"
+  s33: "From {leagues}",
+  // #34 {time} = "9:41 PM ET"
+  s34: "updated {time}",
+  // #35 slot line, e.g. "Starter in Hoops · bench in Work league". Built from #38 (starter) and s35_bench, joined with " · ";
+  //     the page lower-cases the first letter of every phrase after the first. Full pattern, for reference:
+  s35: "Starter in {league} · bench in {league}",
+  s35_bench: "bench in {league}",
+  // #36 before the bench player's name
+  s36: "If he sits: start",
+  // #37 after the bench player's name: {league} = "Hoops"; the standby add follows
+  s37: "from your {league} bench, or add",
+  // #38 {league}
+  s38: "Starter in {league}",
+  // #39 {n} = how many; "Show" (#40) opens the group
+  s39: "+ {n} more playing, no news",
+  // #40
+  s40: "Show",
+  // #41 {n} = how many (4 or more; fewer are listed)
+  s41: "{n} players have no game tonight.",
+  // #42 (legal checks this against the privacy redraft)
+  s42: "Starred players stay on this browser. They aren't added to your account.",
+  // #43
+  s43: "Nothing to do tonight. All your players with a game are expected to play.",
+
+  /* ===== 5. Delete account ===== */
+  // #44 legal's correction replaces the mock's text
+  s44: "This deletes your account, your linked leagues and their saved rosters. You'll be signed out. Backup copies are gone within 27 days.",
+  // #45
+  s45: "Players you starred stay on this browser. You can still use the site without an account.",
+  // #46
+  s46: "Delete my account",
+  // #47
+  s47: "Your account is deleted.",
+
+  /* ===== 2. Reused, already approved (bottom of the mock's Wording page) ===== */
+  r_tonights_games: "Tonight's games",            // menu name (wording guide)
+  r_your_players: "Your players, tonight.",       // app batch 4, approved 12/1
+  r_sync_a_league: "Sync a league",               // app batch 4
+  r_who_to_add: "Who to add instead",             // app batch 4
+  r_not_available: "Not available yet",           // app batch 4
+  r_needs_a_move: "Needs a move",                 // app home sections
+  r_playing_tonight: "Playing tonight",           // app home sections
+  r_not_playing_tonight: "Not playing tonight",   // app home sections
+  r_ans_out: "No · Out",                          // player page answers (guide)
+  r_ans_doubtful: "Unlikely · Doubtful",          // player page answers (guide)
+  r_ans_questionable: "Uncertain · Questionable", // player page answers (guide)
+  r_ans_probable: "Likely · Probable",            // player page answers (guide)
+  r_ans_available: "Yes · Available",             // player page answers (guide)
+  r_ans_none: "No injury reported",               // player page answers (guide)
+  r_star_line: "Star a player to save him on this device. Find him under Your players on the home page and My players on Tonight.", // Star line (guide)
+  r_gain: "+{gain} FPTS/g",                       // gain format (guide)
+  r_cancel: "Cancel",                             // standard
+
+  /* ===== 3. NEW: not in the mock, need approval. Wording follows the plain style of the guide. ===== */
+  // labels the mock showed but did not number
+  n_sleeper: "Sleeper",                                   // league card: "Hoops · Sleeper · Team Docs"
+  n_pasted: "pasted",                                     // league card: "Work league · pasted"
+  n_pasted_team: "Pasted team",                           // a pasted team with no league name given
+  n_players: "{n} players",                               // "13 players"
+  n_player_one: "1 player",
+  n_teams: "{n} teams",                                   // "12 teams" beside a Sleeper league in the list
+  n_yahoo: "Yahoo",                                       // "Yahoo: Not available yet"
+  n_18_plural: "We couldn't match {n} names:",            // #18 for 2 or more
+  n_and: "and",                                           // "Hoops and Work league"
+  // slot phrases the mock had no case for
+  n_slot_il: "on IL in {league}",                         // "Starter in Hoops · on IL in Work league"
+  n_slot_none: "in {league}",                             // a pasted team has no slots: "In Work league"
+  n_bench_end: "from your {league} bench",                // "If he sits: start Isaiah Joe from your Hoops bench"
+  n_replaces: "Replaces {league}",                        // note above the paste box after "Paste again"
+  // loading, retry
+  n_loading: "Loading…",
+  n_retry: "Try again",
+  // tester (only shown while a tester code is saved on this browser)
+  n_tester_saved: "A tester code is saved on this browser.",
+  n_tester_forget: "Forget the code",
+  // account-page errors in plain words (the server's own messages are never shown)
+  e_generic: "That didn't work. Try again in a minute.",
+  e_signin: "We couldn't sign you in. Try again.",
+  e_signin_down: "Sign-in isn't available right now. Try again later.",
+  e_google_load: "Google sign-in didn't load. Check your connection and try again.",
+  e_too_many: "Too many tries. Wait a minute and try again.",
+  e_username_bad: "Sleeper usernames use letters, numbers and underscores.",
+  e_username_none: "We couldn't find that Sleeper username.",
+  e_no_leagues: "That Sleeper account has no NBA leagues this season.",
+  e_sleeper_down: "Sleeper isn't answering right now. Try again in a minute.",
+  e_league_none: "We couldn't find your team in that league.",
+  e_loading_list: "The player list is still loading. Try again in a minute.",
+  e_paste_empty: "Paste your team first.",
+  e_paste_big: "That's too much text. Paste just your team page.",
+  e_paste_bad: "We couldn't read that. Copy the text from your team page and paste it again.",
+  e_ten: "You can add up to 10 leagues. Unlink one first.",
+  e_pick_league: "Choose a league first.",
+  e_link_error: "We couldn't update this league. We'll keep trying.",
+  e_sync: "We couldn't sync this league. Try again in a minute.",
+  e_replace_lost: "Your old team was removed, but the new one wasn't added. Paste it again.", // Paste again at 10 leagues, add failed
+  e_sync_paste: "Paste again when your team changes."   // 409 on Sync now for a pasted team (tail of #17)
+};
