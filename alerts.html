@@ -326,7 +326,9 @@
     var API = 'https://naismith-api-production.up.railway.app';
     var F = window.NaismithFeed, PAGE = 20, shown = 0, all = [], view = [];
     var state = {k: 'all', q: '', sort: 'new'};
-    try { var saved = JSON.parse(localStorage.getItem('alertsView') || '{}'); if (saved.k) state.k = saved.k; if (saved.sort) state.sort = saved.sort; } catch (e) {}
+    // Every visit opens on All, newest first (Michael 12/4: a remembered "Biggest pickup first" put a
+    // 6-day-old card on top of "Latest alerts"). The old saved view is cleared.
+    try { localStorage.removeItem('alertsView'); } catch (e) {}
 
     function dayLabel(iso) {
       var d = new Date(iso), today = new Date(), y = new Date();
@@ -357,7 +359,6 @@
       document.getElementById('sort-note').hidden = state.sort === 'new';
       shown = 0;
       render();
-      try { localStorage.setItem('alertsView', JSON.stringify({k: state.k, sort: state.sort})); } catch (e) {}
     }
     function render() {
       shown = Math.min(view.length, shown + PAGE);
