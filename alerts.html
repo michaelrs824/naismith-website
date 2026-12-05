@@ -414,7 +414,7 @@
     sortEl.value = state.sort;
     sortEl.addEventListener('change', function () { state.sort = sortEl.value; apply(); });
 
-    fetch(API + '/public/alerts?tweeted_only=true&hours=168&limit=200')
+    fetch(API + '/public/alerts?site=true&hours=168&limit=200')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (data) {
         (data.alerts || []).forEach(function (a) {

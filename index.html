@@ -373,7 +373,7 @@ He went to the locker room with an ankle injury in the second quarter.
       if (!list.children.length) list.innerHTML = '<li class="what">Loading…</li>';
       Promise.all([
         // an error is an error, not "no injury news" (website QA DP-02)
-        fetch(API + '/public/alerts?tweeted_only=true&hours=168&limit=200').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }),
+        fetch(API + '/public/alerts?site=true&hours=168&limit=200').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }),
         fetch(API + '/public/pickups').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
         // each player's status now, the same answer as his page and the connector (DP-01)
         fetch(API + '/public/status?players=' + encodeURIComponent(names.join(','))).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
@@ -414,7 +414,7 @@ He went to the locker room with an ankle injury in the second quarter.
     renderMine();
     document.addEventListener('watchchange', function () { setTimeout(renderMine, 50); });
 
-    fetch(API + '/public/alerts?tweeted_only=true&hours=168&limit=20')
+    fetch(API + '/public/alerts?site=true&hours=168&limit=20')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (data) {
         if (data.last_alert_at) {
