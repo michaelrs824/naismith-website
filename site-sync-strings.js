@@ -150,6 +150,9 @@ window.NAI_STRINGS = {
   n_slot_il: "on IL in {league}",                         // "Starter in Hoops · on IL in Work league"
   n_slot_none: "in {league}",                             // a pasted team has no slots: "In Work league"
   n_bench_end: "from your {league} bench",                // "If he sits: start Isaiah Joe from your Hoops bench"
+  // NEW (desk D-65 follow-up, awaiting copy lane): a starred player's row with no game tonight; the player pages' "Next game {game}" form
+  //   {game} = "Thu vs SAS" or "Thu at HOU" (weekday, then vs for home or at for away, as the player pages write it)
+  n_next_game: "Next game {game}",
   n_replaces: "This replaces your {league} team.",         // note above the paste box after "Paste again"
   // loading, retry
   n_loading: "Loading…",

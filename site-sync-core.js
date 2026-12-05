@@ -57,6 +57,17 @@
     var d = new Date(iso); if (isNaN(d)) return '';
     return d.toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'America/New_York'});
   }
+  // The ET calendar day of a moment, "2026-12-05" ("" for a bad one). now: a Date, only for tests.
+  function etDay(v) {
+    var d = v instanceof Date ? v : new Date(v); if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
+  }
+  // "9:41 PM ET" for a moment that is today (ET), else its date, "Dec 2": a Nov 20 report must not read as tonight's news
+  // (desk D-65, product note 1). Used by "as of {time}", "Synced {time}" and "updated {time}".
+  function etWhen(iso, now) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    return etDay(d) === etDay(now || new Date()) ? etTime(iso) : etDate(iso);
+  }
   function slug(name) {
     var s = String(name || '');
     try { s = s.normalize('NFKD'); } catch (e) {}
@@ -171,7 +182,7 @@
   window.NaiSync = {
     config: C, t: t, h: h, clear: clear, linked: linked, request: request, errorText: errorText,
     getCode: getCode, setCode: setCode, forgetCode: forgetCode, takeUrlCode: takeUrlCode,
-    etTime: etTime, etDate: etDate, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
+    etTime: etTime, etDate: etDate, etDay: etDay, etWhen: etWhen, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
     leagueName: leagueName
   };
 })();

@@ -35,11 +35,26 @@
     });
     return {byTeam: by, inj: inj};
   }
+  // "PHI · at ATL 7:00 PM ET". g.home (the home team's abbreviation, /public/tonight) says which side he is on: "vs" at
+  // home, "at" on the road, as the player pages and the connector write it. A feed with no home leaves the word out.
   function gameText(team, g) {
     if (!g) return team || '';
     var other = g.teams.filter(function (x) { return x !== team; })[0] || '';
+    var word = g.home && team ? (g.home === team ? 'vs' : 'at') : '';
     var when = g.state === 'upcoming' && g.start ? N.etTime(g.start) : (g.state === 'final' ? 'Final' : (g.detail || ''));
-    return [team, 'vs ' + other + (when ? ' ' + when : '')].filter(Boolean).join(' · ');
+    return [team, [word, other].filter(Boolean).join(' ') + (when ? ' ' + when : '')].filter(Boolean).join(' · ');
+  }
+  // His next game from the status feed's next_game string ("12/06 at HOU, 8:00 PM ET"; "Tonight vs X" when he plays):
+  // "Thu at HOU", the player pages' words. '' when there is no date. now: a Date, only for tests.
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function nextGameWords(s, now) {
+    var m = s && typeof s.next_game === 'string' && /^(\d\d)\/(\d\d) (vs|at) ([A-Z]{2,4})\b/.exec(s.next_game);
+    if (!m) return '';
+    var today = N.etDay(now || new Date()), y = +today.slice(0, 4), mo = +m[1], d = +m[2];
+    var date = Date.UTC(y, mo - 1, d);
+    if (date < Date.parse(today) - 60 * 86400000) date = Date.UTC(y + 1, mo - 1, d);   // December to January
+    var dow = new Date(date).getUTCDay();
+    return DAYS[dow] + ' ' + m[3] + ' ' + m[4];
   }
   // {kind: out|doubtful|questionable|probable|none, p: feed row or null}
   function newsOf(name, ix) {
@@ -67,17 +82,44 @@
     });
     return parts.join(' · ');
   }
-  // the bench player to start instead, from the same league
+  // Positions as a set of the five: "PG,SG" -> PG, SG; "G" -> PG, SG; "F" -> SF, PF; "G/F", "FC" and so on. UTIL and
+  // anything else adds nothing. null when none are known (a pasted team may not say).
+  function posSet(pos) {
+    var set = {}, any = false;
+    String(pos || '').toUpperCase().split(/[\s,\/-]+/).forEach(function (x) {
+      var add = x === 'G' ? ['PG', 'SG'] : x === 'F' ? ['SF', 'PF'] : x === 'GF' ? ['PG', 'SG', 'SF', 'PF'] : x === 'FC' ? ['SF', 'PF', 'C'] :
+        ['PG', 'SG', 'SF', 'PF', 'C'].indexOf(x) >= 0 ? [x] : [];
+      add.forEach(function (a) { set[a] = true; any = true; });
+    });
+    return any ? set : null;
+  }
+  function fits(a, b) {
+    var x = posSet(a), y = posSet(b);
+    if (!x || !y) return true;      // positions not known: no reason to rule him out
+    return Object.keys(x).some(function (k) { return y[k]; });
+  }
+  function formOf(name) {
+    var s = statusByKey[key(name)];
+    return s && typeof s.form_fpts === 'number' && isFinite(s.form_fpts) ? s.form_fpts : null;
+  }
+  // The bench player to start instead, from the same league: on a team with a game tonight that is not over, no news
+  // ruling him out, and the best current form (the status feed's form_fpts: his current per-game fantasy points).
+  // Among those, one whose positions overlap the player who sits (Sleeper gives positions; the lineup slot itself is
+  // not kept, so this is his positions, not the exact slot); none overlapping: the best form of all. Roster order breaks ties.
   function benchFor(entry, ix) {
     var out = [];
     entry.leagues.forEach(function (l) {
       if (l.slot !== 'starter' || !l.lg || !l.lg.roster) return;
-      var pick = (l.lg.roster.players || []).filter(function (p) {
-        if (p.slot !== 'bench' || !p.matched_player || !ix.byTeam[p.team_abbr]) return false;
+      var players = l.lg.roster.players || [], me = players.filter(function (p) { return p.matched_player === entry.name; })[0];
+      var cands = players.filter(function (p) {
+        if (p.slot !== 'bench' || !p.matched_player || !ix.byTeam[p.team_abbr] || ix.byTeam[p.team_abbr].state !== 'upcoming') return false;   // tipped or final: lineups are locked
         var n = newsOf(p.matched_player, ix).kind;
         return n === 'none' || n === 'probable';
-      })[0];
-      if (pick) out.push({name: pick.matched_player, league: l.name});
+      }).map(function (p, i) { return {p: p, i: i, f: formOf(p.matched_player), fit: fits(me && me.position, p.position)}; });
+      var pool = cands.filter(function (c) { return c.fit; });
+      if (!pool.length) pool = cands;
+      pool.sort(function (a, b) { return (b.f == null ? -1 : b.f) - (a.f == null ? -1 : a.f) || a.i - b.i; });
+      if (pool.length) out.push({name: pool[0].p.matched_player, league: l.name});
     });
     return out;
   }
@@ -115,16 +157,21 @@
     var r = h('div', {class: 'nai-pl'});
     var star = o.star ? [] : [];
     r.appendChild(h('div', {class: 'nai-pl-top'}, pageLink(entry.name, p || news.s), h('span', {class: 'nai-pl-game'}, g ? gameText(team, g) : team)));
-    if (!g && o.noGame) r.appendChild(h('div', {class: 'nai-pl-line'}, t('s6')));
+    if (!g && o.noGame) {
+      var nx = nextGameWords(statusByKey[key(entry.name)]);   // the status feed's row, whatever his news
+      r.appendChild(h('div', {class: 'nai-pl-line'}, nx ? t('s6') + ' · ' + t('n_next_game', {game: nx}) : t('s6')));
+    }
     else {
       r.appendChild(h('div', {class: 'nai-pl-st ' + cls}, answer(news.kind)));
       var bits = [];
       var part = (p && p.injury) || (news.s && news.s.injury);
       if (part) bits.push(N.upperFirst(String(part)));
+      // out: the Rankings words, "about 2 months (earliest back Dec 26)", when the feed sends them (out_length); else his length
       var dur = p ? F.plainDuration(p.duration) : (news.s ? F.plainDuration(news.s.timeline) : '');
-      if (dur && (news.kind === 'out' || news.kind === 'doubtful')) bits.push(dur);
+      var len = news.kind === 'out' && ((p && p.out_length) || (news.s && news.s.out_length)) || dur;
+      if (len && (news.kind === 'out' || news.kind === 'doubtful')) bits.push(len);
       var upd = (p && p.updated) || (news.s && news.s.status_updated_at);
-      if (upd && news.kind !== 'none') bits.push(t('s3', {time: N.etTime(upd)}));
+      if (upd && news.kind !== 'none') bits.push(t('s3', {time: N.etWhen(upd)}));
       if (bits.length) r.appendChild(h('div', {class: 'nai-pl-line'}, bits.join(' · ')));
     }
     if (entry.leagues && entry.leagues.length) r.appendChild(h('div', {class: 'nai-pl-line'}, slotLine(entry.leagues)));
@@ -193,7 +240,7 @@
     var ix = index(), entries = accountEntries(), ls = ((acct && acct.leagues) || []).map(function (lg) { return N.leagueName(lg); });
     var sub = [];
     if (ls.length) sub.push(t('s33', {leagues: N.listJoin(ls)}));
-    if (acct && acct.updated_at) sub.push(t('s34', {time: N.etTime(acct.updated_at)}));
+    if (acct && acct.updated_at) sub.push(t('s34', {time: N.etWhen(acct.updated_at)}));
     var out = h('div', {class: 'nai-panel'}, h('div', null, h('h2', null, t('r_your_players')), sub.length ? h('p', {class: 'nai-sub'}, sub.join(' · ')) : null));
     if (!ls.length) out.appendChild(h('a', {class: 'nai-btn nai-btn-start', href: '/account.html'}, t('s21')));
     var g = drawGroups(out, entries, ix);
@@ -229,9 +276,27 @@
 
   // ---- data ----
   // names go in a JSON body (POST /public/status), never in a URL; no credentials
+  // Bench players of a league where one of his starters has news tonight: the bench pick reads their form and news.
+  function benchNames() {
+    var ix = index(), out = [];
+    accountEntries().forEach(function (e) {
+      var k = newsOf(e.name, ix).kind;
+      if (k !== 'doubtful' && k !== 'questionable') return;   // an out starter gets 'who to add', not a bench line
+      e.leagues.forEach(function (l) {
+        if (l.slot !== 'starter' || !l.lg || !l.lg.roster) return;
+        (l.lg.roster.players || []).forEach(function (p) { if (p.slot === 'bench' && p.matched_player && ix.byTeam[p.team_abbr]) out.push(p.matched_player); });
+      });
+    });
+    return out;
+  }
   function starredStatus() {
     statusByKey = {};
-    var names = W.names().filter(function (n) { return typeof n === 'string' && n.trim() && n.length <= 60 && n.indexOf(',') < 0; }).slice(0, 40);
+    var seen = {}, names = W.names().concat(mode === 'in' && tonight ? benchNames() : []).filter(function (n) {
+      var k = typeof n === 'string' ? key(n) : '';
+      if (!k || seen[k]) return false;
+      seen[k] = true;
+      return n.trim() && n.length <= 60 && n.indexOf(',') < 0;
+    }).slice(0, 40);
     if (!names.length) return Promise.resolve();
     return fetch(TAPI + '/public/status', {method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({players: names})}).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (d) {
@@ -239,12 +304,12 @@
     });
   }
   function refresh() {
-    return Promise.all([json(TAPI + '/public/tonight'), starredStatus(), mode === 'in' ? N.request('GET', '/me/roster') : null]).then(function (r) {
+    return Promise.all([json(TAPI + '/public/tonight'), mode === 'in' ? N.request('GET', '/me/roster') : null]).then(function (r) {
       if (r[0]) tonight = r[0];
-      if (r[2] && r[2].status === 200) acct = r[2].data;
-      if (r[2] && r[2].status === 401) { mode = 'out'; headerLinks(t('s1')); }
-      if (tonight) render();
-    });
+      if (r[1] && r[1].status === 200) acct = r[1].data;
+      if (r[1] && r[1].status === 401) { mode = 'out'; headerLinks(t('s1')); }
+      return starredStatus();      // after the two above: the bench names depend on them
+    }).then(function () { if (tonight) render(); });
   }
 
   N.request('GET', '/me/roster').then(function (res) {

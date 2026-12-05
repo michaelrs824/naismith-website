@@ -155,7 +155,7 @@
     var head = h('h2', {class: 'nai-title'}, N.leagueName(lg), ' ');
     var meta = paste ? t('n_pasted') : [t(fx ? 'n_fantrax' : 'n_sleeper'), (r.team && r.team.name) || (fx && lg.team_name)].filter(Boolean).join(' · ');
     head.appendChild(h('span', {class: 'nai-meta'}, '· ' + meta));
-    var when = paste ? t('s17', {date: N.etDate(lg.last_synced_at)}) : t('s14', {time: N.etTime(lg.last_synced_at)});
+    var when = paste ? t('s17', {date: N.etDate(lg.last_synced_at)}) : t('s14', {time: N.etWhen(lg.last_synced_at)});
     var err = msg(), buttons = h('div', {class: 'nai-row'});
     if (paste) {
       var again = h('button', {type: 'button', class: 'nai-btn'}, t('s20'));
