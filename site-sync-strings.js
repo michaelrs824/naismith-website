@@ -182,7 +182,7 @@ window.NAI_STRINGS = {
   e_replace_lost: "Your old team was removed, but the new one wasn't added. Paste it again.", // Paste again at 10 leagues, add failed
   e_sync_paste: "Paste again when your team changes.",  // 409 on Sync now for a pasted team (tail of #17)
 
-  /* ===== 4. NEW (Fantrax Secret ID, legal D-61 amended): need desk approval before launch ===== */
+  /* ===== 4. NEW (Fantrax Secret ID, legal D-61 amended): approved as written 12/5 (desk D-95) ===== */
   n_fantrax: "Fantrax",                                   // league card: "Hoops · Fantrax · My Squad"
   n_fx_label: "Fantrax Secret ID",                        // label of the password-type field
   n_fx_help: "We use it once to read your team, then discard it. We never keep it.",   // under the field (legal's line)

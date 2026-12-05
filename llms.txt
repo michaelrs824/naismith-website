@@ -27,7 +27,7 @@ The team says he'll be re-evaluated in two weeks.
 
 - [X account](https://x.com/NaismithAIApp)
 - [Rankings](https://www.naismithai.com/rankings): Who is likely available in your league, for your league type and size
-- [Latest alerts](https://www.naismithai.com/alerts.html): everything posted on X in the last week
+- [Latest alerts](https://www.naismithai.com/alerts.html): every injury alert from the last week
 - [Weekly strategy](https://www.naismithai.com/strategy.html): this fantasy week's NBA schedule (games per team, back-to-backs, light nights) and today's best pickups with their games left
 - [Last night's recap](https://www.naismithai.com/recap.html)
 - [New on Naismith AI](https://www.naismithai.com/whats-new): what changed and when
