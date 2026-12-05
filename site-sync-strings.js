@@ -5,7 +5,7 @@
    The copy lane owns this file. Sections:
      1. numbered strings (approved, with legal's two corrections at #28 and #44)
      2. reused strings (already approved elsewhere; listed at the bottom of the mock)
-     3. NEW strings the mock did not have: they need approval before launch (n_ and e_ keys). */
+     3. NEW strings the mock did not have (n_ and e_ keys): approved by Michael 12/4 (desk D-84) with product's two edits. */
 window.NAI_STRINGS = {
 
   /* ===== 1. Tonight, signed out ===== */
@@ -135,7 +135,7 @@ window.NAI_STRINGS = {
   r_gain: "+{gain} FPTS/g",                       // gain format (guide)
   r_cancel: "Cancel",                             // standard
 
-  /* ===== 3. NEW: not in the mock, need approval. Wording follows the plain style of the guide. ===== */
+  /* ===== 3. NEW: not in the mock; approved 12/4 (desk D-84). "We'll keep trying." only where true (Sleeper links). ===== */
   // labels the mock showed but did not number
   n_sleeper: "Sleeper",                                   // league card: "Hoops · Sleeper · Team Docs"
   n_pasted: "pasted",                                     // league card: "Work league · pasted"
@@ -150,7 +150,7 @@ window.NAI_STRINGS = {
   n_slot_il: "on IL in {league}",                         // "Starter in Hoops · on IL in Work league"
   n_slot_none: "in {league}",                             // a pasted team has no slots: "In Work league"
   n_bench_end: "from your {league} bench",                // "If he sits: start Isaiah Joe from your Hoops bench"
-  n_replaces: "Replaces {league}",                        // note above the paste box after "Paste again"
+  n_replaces: "This replaces your {league} team.",         // note above the paste box after "Paste again"
   // loading, retry
   n_loading: "Loading…",
   n_retry: "Try again",
@@ -168,7 +168,7 @@ window.NAI_STRINGS = {
   e_no_leagues: "That Sleeper account has no NBA leagues this season.",
   e_sleeper_down: "Sleeper isn't answering right now. Try again in a minute.",
   e_league_none: "We couldn't find your team in that league.",
-  e_loading_list: "The player list is still loading. Try again in a minute.",
+  e_loading_list: "We're still loading players. Try again in a minute.",
   e_paste_empty: "Paste your team first.",
   e_paste_big: "That's too much text. Paste just your team page.",
   e_paste_bad: "We couldn't read that. Copy the text from your team page and paste it again.",
