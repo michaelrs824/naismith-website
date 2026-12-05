@@ -123,10 +123,10 @@
     }, function () { return {status: 0, data: null}; }).then(function (res) { if (timer) clearTimeout(timer); return res; });
   }
 
-  // Error words for a failed answer (429 is always the too-many-tries sentence). ctx: signin | find | add-sleeper | add-paste | unlink | delete | signout | sync | load
+  // Error words for a failed answer (429 is always the too-many-tries sentence). ctx: signin | find | add-sleeper | add-paste | fx-find | fx-add | unlink | delete | signout | sync | load
   function errorText(res, ctx) {
     var s = res.status;
-    if (s === 429) return t('e_too_many');
+    if (s === 429 && !/^fx-/.test(ctx)) return t('e_too_many');
     if (ctx === 'signin') return s === 503 ? t('e_signin_down') : s === 401 || s === 400 ? t('e_signin') : t('e_generic');
     if (ctx === 'find') {
       if (s === 400) return t('e_username_bad');
@@ -144,6 +144,13 @@
       if (s === 400) return t('e_paste_bad');
       if (s === 409) return t('e_ten');
       if (s === 503) return t('e_loading_list');
+    }
+    if (ctx === 'fx-find' || ctx === 'fx-add') {   // the Fantrax Secret ID box; the server's own sentence is never shown
+      if (s === 429) return t('e_fx_many');
+      if (s === 400) return t('e_fx_refused');
+      if (s === 404) return ctx === 'fx-add' ? t('e_league_none') : t('e_fx_none');
+      if (s === 409) return t('e_ten');
+      if (s === 502 || s === 503 || s === 504) return t('e_fx_down');
     }
     if (ctx === 'sync') {
       if (s === 409) return t('e_sync_paste');

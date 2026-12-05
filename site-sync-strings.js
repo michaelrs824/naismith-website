@@ -177,5 +177,19 @@ window.NAI_STRINGS = {
   e_link_error: "We couldn't update this league. We'll keep trying.",
   e_sync: "We couldn't sync this league. Try again in a minute.",
   e_replace_lost: "Your old team was removed, but the new one wasn't added. Paste it again.", // Paste again at 10 leagues, add failed
-  e_sync_paste: "Paste again when your team changes."   // 409 on Sync now for a pasted team (tail of #17)
+  e_sync_paste: "Paste again when your team changes.",  // 409 on Sync now for a pasted team (tail of #17)
+
+  /* ===== 4. NEW (Fantrax Secret ID, legal D-61 amended): need desk approval before launch ===== */
+  n_fantrax: "Fantrax",                                   // league card: "Hoops · Fantrax · My Squad"
+  n_fx_label: "Fantrax Secret ID",                        // label of the password-type field
+  n_fx_help: "We use it once to read your team, then discard it. We never keep it.",   // under the field (legal's line)
+  n_fx_where: "Where to find your Secret ID",             // link to Fantrax's profile page
+  n_fx_find: "Find my leagues",                           // button (the Sleeper one is #23, "Find leagues")
+  n_fx_resync: "Re-enter your Secret ID to sync again.",  // on a Fantrax card, in place of Sync now
+  n_paste_espn: "ESPN: paste for now.",                   // replaces #31 ("ESPN and Fantrax: paste for now.") now Fantrax has its own box
+  e_fx_bad: "That doesn't look like a Fantrax Secret ID.",
+  e_fx_refused: "Fantrax didn't accept that Secret ID.",
+  e_fx_down: "Fantrax isn't answering right now. Try again in a minute.",
+  e_fx_none: "No NBA leagues came back for that Secret ID.",
+  e_fx_many: "Too many tries. Wait an hour and try again."
 };

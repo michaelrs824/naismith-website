@@ -117,3 +117,6 @@ a.nai-pl-name:hover { text-decoration: underline; }
   .site-header .brand { gap: 8px; }
   .site-header .nai-hdr-link-m { padding: 0 4px; font-size: 0.85rem; }
 }
+
+/* Fantrax Secret ID: a text field shown as dots (type=password would make the browser offer to save it) */
+.nai-secret { -webkit-text-security: disc; text-security: disc; }

@@ -151,9 +151,9 @@
     return h('div', {class: 'nai-unmatched'}, h('div', null, t(u.length === 1 ? 's18' : 'n_18_plural', {n: u.length})), ul);
   }
   function leagueCard(lg) {
-    var r = lg.roster || {}, paste = lg.source === 'paste';
+    var r = lg.roster || {}, paste = lg.source === 'paste', fx = lg.source === 'fantrax';
     var head = h('h2', {class: 'nai-title'}, N.leagueName(lg), ' ');
-    var meta = paste ? t('n_pasted') : [t('n_sleeper'), r.team && r.team.name].filter(Boolean).join(' · ');
+    var meta = paste ? t('n_pasted') : [t(fx ? 'n_fantrax' : 'n_sleeper'), (r.team && r.team.name) || (fx && lg.team_name)].filter(Boolean).join(' · ');
     head.appendChild(h('span', {class: 'nai-meta'}, '· ' + meta));
     var when = paste ? t('s17', {date: N.etDate(lg.last_synced_at)}) : t('s14', {time: N.etTime(lg.last_synced_at)});
     var err = msg(), buttons = h('div', {class: 'nai-row'});
@@ -161,6 +161,8 @@
       var again = h('button', {type: 'button', class: 'nai-btn'}, t('s20'));
       again.addEventListener('click', function () { replacing = lg; renderForm(); var ta = document.getElementById('pt'); ta.scrollIntoView({block: 'center'}); ta.focus(); });
       buttons.appendChild(again);
+    } else if (fx) {
+      // no server re-sync for Fantrax: the Secret ID is never kept, so the person enters it again (the box below)
     } else if (C.SYNC_NOW_LIVE) {
       var sync = h('button', {type: 'button', class: 'nai-btn'}, t('s15'));
       sync.addEventListener('click', function () {
@@ -187,6 +189,7 @@
     buttons.appendChild(un);
     return h('section', {class: 'nai-card'}, head,
       h('div', {class: 'nai-sub'}, when + ' · ' + playerCount(r)),
+      fx ? h('p', {class: 'nai-small'}, t('n_fx_resync')) : null,
       lg.status === 'error' ? h('p', {class: 'nai-msg'}, t('e_link_error')) : null,
       unmatchedBox(r), buttons, err);
   }
@@ -216,10 +219,26 @@
   }
 
   var found = null;   // leagues from the last "Find leagues"
+
+  // Fantrax "use once" (legal D-61 amended): the Secret ID lives in a password field and, between "Find my leagues" and
+  // "Add league", in this one variable. It is cleared from the field the moment the request is sent, and from memory when
+  // the league request is answered (except when Fantrax or the network is down, so the person can press Add league again),
+  // after 3 minutes, when the box is redrawn or the page is hidden. Never put in storage, a URL, the page text or the console.
+  var fxSecret = null, fxLeagues = null, fxTimer = null;
+  var FX_ID = /^[A-Za-z0-9_-]{8,64}$/;
+  function forgetFx() { fxSecret = null; fxLeagues = null; if (fxTimer) { clearTimeout(fxTimer); fxTimer = null; } }
+  var fxInEl = null, fxPickEl = null;
+  // back-navigation (bfcache) must show neither the field's text nor the league picker
+  window.addEventListener('pagehide', function () {
+    forgetFx();
+    if (fxInEl) fxInEl.value = '';
+    if (fxPickEl) N.clear(fxPickEl);
+  });
   function renderForm() {
     N.clear(fieldsBox);
     var added = {};
     leagues().forEach(function (l) { var r = l.roster || {}; if (l.source === 'sleeper' && r.league) added[String(r.league.id)] = true; });
+    forgetFx();
     var uid = h('input', {class: 'nai-input', id: 'su', type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: '40'});
     var find = h('button', {type: 'button', class: 'nai-btn nai-btn-primary'}, t('s23'));
     var sErr = msg(), pickBox = h('div');
@@ -261,6 +280,56 @@
         sleeperUser = u; found = res.data.leagues || [];
         if (!found.length) return say(sErr, t('e_no_leagues'));
         drawPicks();
+      });
+    });
+    // Fantrax
+    // type text masked by CSS (.nai-secret): a type=password field makes Chrome offer to save the ID as a password.
+    // No <form> here, so no submit event can pair it with the Sleeper username field.
+    var fxIn = h('input', {class: 'nai-input nai-secret', id: 'fx', type: 'text', autocomplete: 'off', autocapitalize: 'off',
+      autocorrect: 'off', spellcheck: 'false', maxlength: '64', 'data-lpignore': 'true', 'data-1p-ignore': 'true'});
+    var fxFind = h('button', {type: 'button', class: 'nai-btn nai-btn-primary'}, t('n_fx_find'));
+    var fxErr = msg(), fxPick = h('div');
+    fxInEl = fxIn; fxPickEl = fxPick;
+    function drawFx() {
+      N.clear(fxPick);
+      if (!fxLeagues || !fxLeagues.length) return;
+      var set = h('fieldset', {class: 'nai-set'}, h('legend', {class: 'nai-legend'}, t('s24')));
+      fxLeagues.forEach(function (lg, i) {
+        var label = [lg.name, lg.team_name].filter(Boolean).join(' · ');
+        set.appendChild(h('label', {class: 'nai-opt'}, h('input', {type: 'radio', name: 'fxlg', value: String(i), checked: i === 0}),
+          h('span', {class: 'nai-opt-name'}, label)));
+      });
+      var add = h('button', {type: 'button', class: 'nai-btn nai-btn-primary nai-btn-start'}, t('s26'));
+      add.addEventListener('click', function () {
+        var sel = set.querySelector('input:checked'), pick = sel && fxLeagues && fxLeagues[+sel.value];
+        if (!pick || !fxSecret) return say(fxErr, t('e_pick_league'));
+        busy(add, true); say(fxErr, '');
+        N.request('POST', '/me/leagues/fantrax', {secret_id: fxSecret, league_id: pick.league_id, team_id: pick.team_id}).then(function (res) {
+          if (expired(res)) { forgetFx(); return; }
+          if (res.status === 201 || res.status === 200) { forgetFx(); return reload().then(function () { renderCards(); renderForm(); }); }
+          var again = res.status === 0 || res.status === 502 || res.status === 503 || res.status === 504;
+          if (!again) { forgetFx(); N.clear(fxPick); } else busy(add, false);   // anything else: the ID is gone, enter it again
+          say(fxErr, N.errorText(res, 'fx-add'));
+          if (res.status === 409) reload().then(function () { renderCards(); });
+        });
+      });
+      fxPick.appendChild(set); fxPick.appendChild(add);
+    }
+    fxFind.addEventListener('click', function () {
+      var id = fxIn.value.trim();
+      say(fxErr, ''); forgetFx(); N.clear(fxPick);
+      if (!FX_ID.test(id)) return say(fxErr, t('e_fx_bad'));
+      fxIn.value = '';                                    // out of the field the moment the request goes
+      busy(fxFind, true);
+      N.request('POST', '/me/leagues/fantrax/leagues', {secret_id: id}).then(function (res) {
+        busy(fxFind, false);
+        if (!fxPick.isConnected) { id = null; return; }   // the form was redrawn meanwhile: drop the reply, keep no ID
+        if (expired(res)) { id = null; return; }
+        if (res.status !== 200 || !res.data || !Array.isArray(res.data.leagues)) { id = null; return say(fxErr, N.errorText(res, 'fx-find')); }
+        if (!res.data.leagues.length) { id = null; return say(fxErr, t('e_fx_none')); }
+        fxSecret = id; id = null; fxLeagues = res.data.leagues;
+        fxTimer = setTimeout(function () { forgetFx(); N.clear(fxPick); }, 180000);
+        drawFx();
       });
     });
     // paste
@@ -305,14 +374,19 @@
     fieldsBox.appendChild(h('div', {class: 'nai-field'}, h('label', {for: 'su'}, t('s22')), h('div', {class: 'nai-inline'}, uid, find)));
     fieldsBox.appendChild(sErr); fieldsBox.appendChild(pickBox);
     fieldsBox.appendChild(h('hr', {class: 'nai-rule'}));
+    fieldsBox.appendChild(h('div', {class: 'nai-field'}, h('label', {for: 'fx'}, t('n_fx_label')), h('div', {class: 'nai-inline'}, fxIn, fxFind)));
+    fieldsBox.appendChild(h('p', {class: 'nai-small'}, t('n_fx_help') + ' ',
+      h('a', {href: 'https://www.fantrax.com/newui/userProfile.go', target: '_blank', rel: 'noopener noreferrer'}, t('n_fx_where'))));
+    fieldsBox.appendChild(fxErr); fieldsBox.appendChild(fxPick);
+    fieldsBox.appendChild(h('hr', {class: 'nai-rule'}));
     fieldsBox.appendChild(h('label', {class: 'nai-legend', for: 'pt'}, t('s27')));
     fieldsBox.appendChild(h('p', {class: 'nai-small'}, t('s28')));
     if (replacing) fieldsBox.appendChild(h('p', {class: 'nai-note'}, t('n_replaces', {league: N.leagueName(replacing)})));
     fieldsBox.appendChild(ta);
     fieldsBox.appendChild(h('div', {class: 'nai-field'}, h('label', {for: 'ln'}, t('s29')), ln));
     fieldsBox.appendChild(addT); fieldsBox.appendChild(pErr);
-    fieldsBox.appendChild(h('div', {class: 'nai-small'}, h('div', null, t('s31')), yahoo));
-    drawPicks();
+    fieldsBox.appendChild(h('div', {class: 'nai-small'}, h('div', null, t('n_paste_espn')), yahoo));
+    drawPicks(); drawFx();
   }
 
   // ---- Delete account (screen 5) ----
