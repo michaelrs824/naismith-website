@@ -120,3 +120,26 @@ a.nai-pl-name:hover { text-decoration: underline; }
 
 /* Fantrax Secret ID: a text field shown as dots (type=password would make the browser offer to save it) */
 .nai-secret { -webkit-text-security: disc; text-security: disc; }
+
+/* Spec 18: a team's players (after a link, Show players), Fantrax help, Tonight's team tabs */
+.nai-added { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nai-plist-box { display: flex; flex-direction: column; gap: 10px; }
+.nai-plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nai-show { align-self: flex-start; padding: 0; }
+.nai-card [hidden] { display: none; }
+.nai-fxhelp { background: var(--card); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.nai-card h3.nai-legend, .nai-fxhelp h3 { margin: 0; font-size: 0.95rem; text-transform: none; letter-spacing: 0; }
+.nai-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; color: var(--text); font-size: 0.95rem; }
+.nai-tabs { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  margin: 0 -4px; padding: 2px 4px 4px; }
+.nai-tabs::-webkit-scrollbar { display: none; }
+.nai-tab { font: inherit; font-size: 0.92rem; font-weight: 600; color: var(--text-2); background: var(--card); cursor: pointer;
+  border: 1px solid var(--border); border-radius: 999px; min-height: 44px; padding: 6px 14px; white-space: nowrap; flex: none; max-width: 80vw;
+  overflow: hidden; text-overflow: ellipsis; }
+.nai-tab:hover { color: var(--text); }
+.nai-tab[aria-selected="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+.nai-tab:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.nai-tabpanel { display: flex; flex-direction: column; gap: 12px; }
+.nai-tabpanel:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; border-radius: 6px; }
+.nai-card a.nai-btn { color: var(--text); text-decoration: none; }
+.nai-card a.nai-btn-primary { color: #fff; }

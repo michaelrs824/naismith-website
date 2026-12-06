@@ -5,7 +5,9 @@
    The copy lane owns this file. Sections:
      1. numbered strings (approved, with legal's two corrections at #28 and #44)
      2. reused strings (already approved elsewhere; listed at the bottom of the mock)
-     3. NEW strings the mock did not have (n_ and e_ keys): approved by Michael 12/4 (desk D-84) with product's two edits. */
+     3. NEW strings the mock did not have (n_ and e_ keys): approved by Michael 12/4 (desk D-84) with product's two edits.
+     4. NEW Fantrax Secret ID strings, approved 12/5 (desk D-95).
+     5. NEW (spec 18): awaiting the copy lane / desk. */
 window.NAI_STRINGS = {
 
   /* ===== 1. Tonight, signed out ===== */
@@ -194,5 +196,24 @@ window.NAI_STRINGS = {
   e_fx_refused: "Fantrax didn't accept that Secret ID.",
   e_fx_down: "Fantrax isn't answering right now. Try again in a minute.",
   e_fx_none: "No NBA leagues came back for that Secret ID.",
-  e_fx_many: "Too many tries. Wait an hour and try again."
+  e_fx_many: "Too many tries. Wait an hour and try again.",
+
+  /* ===== 5. NEW (spec 18): awaiting the copy lane / desk. Not approved yet: the copy lane may change any of these. ===== */
+  // Fantrax help, under n_fx_where ("Where to find your Secret ID"): a button that opens Fantrax's profile page in a new tab
+  n_fx_open: "Open Fantrax",
+  // the three numbered steps under the heading
+  n_fx_step1: "Sign in to Fantrax.",
+  n_fx_step2: "Copy your Secret ID from your profile.",
+  n_fx_step3: "Come back and tap Paste.",
+  // button: fills the Secret ID field from the clipboard (if the browser says no, the field takes a paste by hand)
+  n_fx_paste: "Paste",
+  // result screen right after a link, under the league and team name: {n} = players we found and added
+  n_added: "{n} players added",
+  n_added_one: "1 player added",                           // n_added for exactly one
+  // league card in My leagues: opens the team's players (name, team, position, slot, today's status word)
+  n_show_players: "Show players",
+  // result screen: button to Tonight, opened on this team's tab
+  n_to_tonight: "See this team tonight",
+  // Tonight, 2 or more linked teams: the tab with every team's players merged (today's list)
+  n_all_teams: "All teams"
 };

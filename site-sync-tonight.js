@@ -237,15 +237,75 @@
       })};
     });
   }
+  // One team's players (spec 18, a team tab): each with his slot on that team only, so "If he sits" reads that team's bench
+  function teamEntries(lg) {
+    var name = N.leagueName(lg), seen = {}, out = [];
+    ((lg.roster && lg.roster.players) || []).forEach(function (p) {
+      if (!p || typeof p.matched_player !== 'string' || !p.matched_player || seen[p.matched_player]) return;
+      seen[p.matched_player] = true;
+      out.push({name: p.matched_player, team: p.team_abbr, leagues: [{name: name, slot: p.slot, lg: lg}]});
+    });
+    return out;
+  }
+  // Tab names: the team's name (a pasted team has none: its league name); "Team · League" when two teams share a name
+  function tabLabels(ls) {
+    var base = ls.map(function (lg) { var r = lg.roster || {}; return (r.team && r.team.name) || lg.team_name || N.leagueName(lg); });
+    var low = function (x) { return String(x).toLowerCase(); };
+    var named = base.map(function (b, i) {
+      var dup = base.some(function (x, j) { return j !== i && low(x) === low(b); });
+      return dup && b !== N.leagueName(ls[i]) ? b + ' · ' + N.leagueName(ls[i]) : b;
+    });
+    // still the same (same team and league names, or two pasted teams of one name): " 2", " 3" after the first
+    var count = {};
+    return named.map(function (b) { var k = low(b); count[k] = (count[k] || 0) + 1; return count[k] > 1 ? b + ' ' + count[k] : b; });
+  }
+  function drawList(into, entries, ix) {
+    var g = drawGroups(into, entries, ix);
+    if (entries.length && !g.move.length && (g.play.length || g.quiet.length)) into.appendChild(h('p', {class: 'nai-empty'}, t('s43')));
+  }
+  // 2 or more teams: All teams (today's merged list) and one tab per team; the last tab used on this browser opens
+  // (naismith.tonightTab; All teams when that team is gone). Tabs: buttons, aria-selected, arrows / Home / End.
+  function drawTabs(out, ls, ix) {
+    var labels = tabLabels(ls), items = [{id: 'all', label: t('n_all_teams'), lg: null}].concat(ls.map(function (lg, i) {
+      return {id: lg.link_id, label: labels[i], lg: lg};
+    }));
+    var want = N.getTab(), cur = 0;
+    items.forEach(function (it, i) { if (it.id === want) cur = i; });
+    var list = h('div', {class: 'nai-tabs', role: 'tablist', 'aria-labelledby': 'nai-yp'}), pane = h('div', {class: 'nai-tabpanel', role: 'tabpanel', id: 'nai-tabpanel', tabindex: '0'});
+    var btns = items.map(function (it, i) {
+      var b = h('button', {type: 'button', class: 'nai-tab', role: 'tab', id: 'nai-tab-' + i, 'aria-controls': 'nai-tabpanel'}, it.label);
+      b.addEventListener('click', function () { select(i, true); });
+      list.appendChild(b);
+      return b;
+    });
+    function select(i, byUser) {
+      cur = i;
+      btns.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+      pane.setAttribute('aria-labelledby', 'nai-tab-' + i);
+      N.clear(pane);
+      drawList(pane, items[i].lg ? teamEntries(items[i].lg) : accountEntries(), ix);
+      if (byUser) { N.setTab(items[i].id); btns[i].focus(); }
+    }
+    list.addEventListener('keydown', function (e) {
+      var k = e.key, n = btns.length, to = k === 'ArrowRight' ? (cur + 1) % n : k === 'ArrowLeft' ? (cur - 1 + n) % n :
+        k === 'Home' ? 0 : k === 'End' ? n - 1 : -1;
+      if (to < 0) return;
+      e.preventDefault(); select(to, true);
+    });
+    out.appendChild(list); out.appendChild(pane);
+    select(cur, false);
+    if (cur && window.requestAnimationFrame) requestAnimationFrame(function () { list.scrollLeft = Math.max(0, btns[cur].offsetLeft - 16); });   // the open tab in view
+  }
   function drawSigned() {
-    var ix = index(), entries = accountEntries(), ls = ((acct && acct.leagues) || []).map(function (lg) { return N.leagueName(lg); });
+    var ix = index(), lgs = (acct && acct.leagues) || [], ls = lgs.map(function (lg) { return N.leagueName(lg); });
     var sub = [];
     if (ls.length) sub.push(t('s33', {leagues: N.listJoin(ls)}));
     if (acct && acct.updated_at) sub.push(t('s34', {time: N.etWhen(acct.updated_at)}));
-    var out = h('div', {class: 'nai-panel'}, h('div', null, h('h2', null, t('r_your_players')), sub.length ? h('p', {class: 'nai-sub'}, sub.join(' · ')) : null));
+    var out = h('div', {class: 'nai-panel'}, h('div', null, h('h2', {id: 'nai-yp'}, t('r_your_players')), sub.length ? h('p', {class: 'nai-sub'}, sub.join(' · ')) : null));
     if (!ls.length) out.appendChild(h('a', {class: 'nai-btn nai-btn-start', href: '/account.html'}, t('s21')));
-    var g = drawGroups(out, entries, ix);
-    if (entries.length && !g.move.length && (g.play.length || g.quiet.length)) out.appendChild(h('p', {class: 'nai-empty'}, t('s43')));
+    if (lgs.length >= 2) drawTabs(out, lgs, ix);
+    else drawList(out, accountEntries(), ix);
+    // starred players: their own section under the tabs, the same on every tab
     var stars = W.names();
     if (stars.length) {
       out.appendChild(h('h2', {class: 'nai-title', style: 'font-size:1.2rem'}, t('s2')));
@@ -271,8 +331,10 @@
     var host = document.querySelector('#main .hero'); if (!host) return;
     var box = document.getElementById('nai-tonight');
     if (!box) { box = h('div', {id: 'nai-tonight'}); host.parentNode.insertBefore(box, host.nextSibling); }
+    var a = document.activeElement, onTab = a && box.contains(a) && a.getAttribute('role') === 'tab';
     N.clear(box);
     box.appendChild(mode === 'in' ? drawSigned() : drawOut());
+    if (onTab) { var sel = box.querySelector('[role="tab"][aria-selected="true"]'); if (sel) sel.focus(); }   // the 2-minute redraw keeps the focus
   }
 
   // ---- data ----
@@ -304,13 +366,27 @@
       ((d && d.players) || []).forEach(function (p) { statusByKey[key(p.player)] = p; if (p.matched_from) statusByKey[key(p.matched_from)] = p; });
     });
   }
+  var seq = 0;
   function refresh() {
+    var my = ++seq;
     return Promise.all([json(TAPI + '/public/tonight'), mode === 'in' ? N.request('GET', '/me/roster') : null]).then(function (r) {
+      if (my !== seq) return null;      // a newer refresh is on its way: this answer may be older than the page
       if (r[0]) tonight = r[0];
       if (r[1] && r[1].status === 200) acct = r[1].data;
       if (r[1] && r[1].status === 401) { mode = 'out'; headerLinks(t('s1')); }
-      return starredStatus();      // after the two above: the bench names depend on them
-    }).then(function () { if (tonight) render(); });
+      return starredStatus().then(function () { return true; });   // after the two above: the bench names depend on them
+    }).then(function (ok) { if (ok && my === seq && tonight) render(); });
+  }
+  // A league linked or unlinked on the account page (spec 18): that change shows here without a reload. Another tab
+  // sets naismith.rosterAt (its storage event reaches this one); going Back restores this page from the back-forward
+  // cache (pageshow, persisted). Both fetch /me/roster again (cache no-store) at once.
+  function wake() {
+    if (mode === 'in') return refresh();
+    if (mode !== 'out') return;
+    N.request('GET', '/me/roster').then(function (res) {
+      if (res.status === 200 && res.data) { mode = 'in'; acct = res.data; headerLinks(t('s12')); }
+      refresh();
+    });
   }
 
   N.request('GET', '/me/roster').then(function (res) {
@@ -321,6 +397,8 @@
     headerLinks(mode === 'in' ? t('s12') : t('s1'));
     refresh();
     setInterval(refresh, 120000);
+    window.addEventListener('storage', function (e) { if (e.key === N.CHANGED_KEY) wake(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
     document.addEventListener('watchchange', function () { starredStatus().then(render); });
   });
 })();

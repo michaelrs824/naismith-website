@@ -179,10 +179,87 @@
   }
   try { localStorage.removeItem('naismith.leaguenames'); } catch (e) {}   // from the first build: names now live on the server
 
+  // ---- today's status of a list of players (spec 18: the player list after a link and under Show players) ----
+  // The same key the Tonight page's watchlist uses (feed.js nkey): lower case, no accents, letters and spaces.
+  function nameKey(n) {
+    var s = String(n || '').toLowerCase();
+    try { s = s.normalize('NFD'); } catch (e) {}
+    return s.replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  // POST {TONIGHT_API}/public/status: names in the JSON body, never a URL; at most 40 a call; no credentials.
+  // -> Promise<{key: row}> that never rejects. A key is there only when the feed answered for that player: his row,
+  // or null when the answer left him out (not found). A call that fails adds no keys, so its players show no word
+  // (never a false "No injury reported"); null instead of a map when no call answered at all.
+  // Answers are kept 60 s on this page (and a call in flight is shared), so redraws do not ask again.
+  var ST_TTL = 60000, stCache = {}, stPending = {};
+  function statusFor(names) {
+    var seen = {}, list = (names || []).filter(function (n) {
+      var k = typeof n === 'string' ? nameKey(n) : '';
+      if (!k || seen[k] || n.length > 60 || n.indexOf(',') >= 0) return false;
+      seen[k] = true; return true;
+    });
+    var now = Date.now(), fresh = function (k) { var c = stCache[k]; return c && now - c.at < ST_TTL; };
+    var ask = list.filter(function (n) { var k = nameKey(n); return !fresh(k) && !stPending[k]; });
+    var base = C.TONIGHT_API, calls = [];
+    if (base && window.fetch) for (var i = 0; i < ask.length; i += 40) calls.push(ask.slice(i, i + 40));
+    calls.forEach(function (chunk) {
+      var pr = fetch(base + '/public/status', {method: 'POST', cache: 'no-store', credentials: 'omit',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({players: chunk})})
+        .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+        .then(function (d) {
+          if (!d || !Array.isArray(d.players)) return;   // no answer: nothing is known about these players
+          var at = Date.now(), got = {};
+          d.players.forEach(function (p) {
+            if (!p || typeof p.player !== 'string') return;
+            got[nameKey(p.player)] = p;
+            if (typeof p.matched_from === 'string') got[nameKey(p.matched_from)] = p;
+          });
+          chunk.forEach(function (n) { var k = nameKey(n); stCache[k] = {at: at, row: got[k] || null}; });
+        }, function () {})
+        .then(function () { chunk.forEach(function (n) { delete stPending[nameKey(n)]; }); });
+      chunk.forEach(function (n) { stPending[nameKey(n)] = pr; });
+    });
+    var waits = [];
+    list.forEach(function (n) { var w = stPending[nameKey(n)]; if (w && waits.indexOf(w) < 0) waits.push(w); });
+    return Promise.all(waits).then(function () {
+      var out = {}, any = false;
+      list.forEach(function (n) { var k = nameKey(n), c = stCache[k]; if (c) { out[k] = c.row; any = true; } });
+      return any || !list.length ? out : null;
+    });
+  }
+  // the player pages' answer words for one status row ("No · Out" ... "No injury reported"); '' when the feed did not
+  // answer for him (row null or undefined): no word rather than a guess
+  function statusWord(row) {
+    if (!row || typeof row !== 'object') return '';
+    var s = row.status;
+    return t({out: 'r_ans_out', doubtful: 'r_ans_doubtful', questionable: 'r_ans_questionable', probable: 'r_ans_probable',
+      available: 'r_ans_available'}[s] || 'r_ans_none');
+  }
+
+  // ---- Tonight's tab and "the leagues changed" (spec 18) ----
+  // naismith.tonightTab: the last Tonight tab used on this browser, "all" or a link_id (the opaque id /me/roster returns).
+  // naismith.rosterAt: a time stamp set when a league is linked or unlinked, so a Tonight page open in another tab
+  // fetches again at once (its storage event). Neither holds a name or anything that identifies a person.
+  var TAB_KEY = 'naismith.tonightTab', CHANGED_KEY = 'naismith.rosterAt';
+  // memTab: the tab chosen on this page, for when storage throws (Safari private mode): the choice holds across redraws
+  var TAB_OK = /^[A-Za-z0-9_-]{1,80}$/, memTab = '';
+  function getTab() {
+    try { var v = localStorage.getItem(TAB_KEY) || ''; if (TAB_OK.test(v)) return v; } catch (e) {}
+    return memTab;
+  }
+  function setTab(v) {
+    v = String(v);
+    if (!TAB_OK.test(v)) return;
+    memTab = v;
+    try { localStorage.setItem(TAB_KEY, v); } catch (e) {}
+  }
+  function rosterChanged() { try { localStorage.setItem(CHANGED_KEY, String(Date.now())); } catch (e) {} }
+
   window.NaiSync = {
     config: C, t: t, h: h, clear: clear, linked: linked, request: request, errorText: errorText,
     getCode: getCode, setCode: setCode, forgetCode: forgetCode, takeUrlCode: takeUrlCode,
     etTime: etTime, etDate: etDate, etDay: etDay, etWhen: etWhen, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
-    leagueName: leagueName
+    leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusWord: statusWord,
+    getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, CHANGED_KEY: CHANGED_KEY
   };
 })();
