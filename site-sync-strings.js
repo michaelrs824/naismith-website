@@ -150,7 +150,7 @@ window.NAI_STRINGS = {
   n_slot_il: "on IL in {league}",                         // "Starter in Hoops · on IL in Work league"
   n_slot_none: "in {league}",                             // a pasted team has no slots: "In Work league"
   n_bench_end: "from your {league} bench",                // "If he sits: start Isaiah Joe from your Hoops bench"
-  // NEW (desk D-65 follow-up, awaiting copy lane): a starred player's row with no game tonight; the player pages' "Next game {game}" form
+  // NEW (desk D-65 follow-up): a starred player's row with no game tonight; the player pages' "Next game {game}" form. Approved as written 12/6 (desk D-102)
   //   {game} = "Thu vs SAS" or "Thu at HOU" (weekday, then vs for home or at for away, as the player pages write it)
   n_next_game: "Next game {game}",
   n_replaces: "This replaces your {league} team.",         // note above the paste box after "Paste again"
@@ -185,7 +185,7 @@ window.NAI_STRINGS = {
   /* ===== 4. NEW (Fantrax Secret ID, legal D-61 amended): approved as written 12/5 (desk D-95) ===== */
   n_fantrax: "Fantrax",                                   // league card: "Hoops · Fantrax · My Squad"
   n_fx_label: "Fantrax Secret ID",                        // label of the password-type field
-  n_fx_help: "We use it once to read your team, then discard it. We never keep it.",   // under the field (legal's line)
+  n_fx_help: "We use it only to read your team, then discard it. We never keep it.",   // under the field (legal's line; "once" dropped 12/6, desk D-103)
   n_fx_where: "Where to find your Secret ID",             // link to Fantrax's profile page
   n_fx_find: "Find my leagues",                           // button (the Sleeper one is #23, "Find leagues")
   n_fx_resync: "Re-enter your Secret ID to sync again.",  // on a Fantrax card, in place of Sync now
