@@ -211,8 +211,9 @@
     if (playRows.length || g.quiet.length) {
       into.appendChild(h('div', {class: 'nai-grp play'}, t('r_playing_tonight')));
       playRows.forEach(function (e) { into.appendChild(row(e, ix, {})); });
-      if (g.quiet.length > 3) collapsed(t('s39', {n: g.quiet.length}), g.quiet.map(function (e) { return row(e, ix, {}); })).forEach(function (n) { into.appendChild(n); });
-      else g.quiet.forEach(function (e) { into.appendChild(row(e, ix, {})); });
+      // Michael 12/6: everyone playing tonight is listed in full (folded, a quiet night looked like an empty league);
+      // only "not playing tonight" stays folded
+      g.quiet.forEach(function (e) { into.appendChild(row(e, ix, {})); });
     }
     if (g.none.length) {
       into.appendChild(h('div', {class: 'nai-grp none'}, t('r_not_playing_tonight')));
