@@ -7,7 +7,7 @@
      2. reused strings (already approved elsewhere; listed at the bottom of the mock)
      3. NEW strings the mock did not have (n_ and e_ keys): approved by Michael 12/4 (desk D-84) with product's two edits.
      4. NEW Fantrax Secret ID strings, approved 12/5 (desk D-95).
-     5. NEW (spec 18): awaiting the copy lane / desk. */
+     5. NEW (spec 18): approved as written 12/7 (desk D-111). */
 window.NAI_STRINGS = {
 
   /* ===== 1. Tonight, signed out ===== */
@@ -198,7 +198,7 @@ window.NAI_STRINGS = {
   e_fx_none: "No NBA leagues came back for that Secret ID.",
   e_fx_many: "Too many tries. Wait an hour and try again.",
 
-  /* ===== 5. NEW (spec 18): awaiting the copy lane / desk. Not approved yet: the copy lane may change any of these. ===== */
+  /* ===== 5. NEW (spec 18): approved as written by Michael 12/7 (desk D-111, option a) ===== */
   // Fantrax help, under n_fx_where ("Where to find your Secret ID"): a button that opens Fantrax's profile page in a new tab
   n_fx_open: "Open Fantrax",
   // the three numbered steps under the heading
