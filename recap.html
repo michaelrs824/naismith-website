@@ -256,7 +256,7 @@
       <section class="next" aria-labelledby="next-h">
         <h2 id="next-h">Next</h2>
         <ul class="next-links">
-          <li><a href="/rankings"><b>Rankings</b><span>Who is likely available in your league, for your league type and size</span></a></li>
+          <li><a href="/rankings"><b>Rankings</b><span>Waiver pickups for your league type and size</span></a></li>
           <li><a href="/tonight.html"><b>Tonight's games</b><span>Every game on tonight's slate, with each team's injury news and who to pick up if a player sits.</span></a></li>
         </ul>
       </section>
@@ -362,12 +362,12 @@
       });
       return sections.filter(function (s) { return s.rows.length; });
     }
-    // "40/11/3 on 15-19 FG, 9 blk, 2 3PM, 5 TO" -> "40 pts, 11 reb, 3 ast on 15-19 shooting, 9 blk, 2 threes, 5 turnovers"
+    // "40/11/3 on 15-19 FG, 9 blk, 2 3PM, 5 TO" -> "40 pts, 11 reb, 3 ast on 15-19 shooting, 9 blk, 2 3PM, 5 turnovers"
     function plural(n, one, many) { return n + ' ' + (n === '1' ? one : many); }
     function readable(stat) {
       return stat.replace(/(^|,\s*)(\d+)\/(\d+)\/(\d+)(?=\s|$)/, '$1$2 pts, $3 reb, $4 ast')
         .replace(/(\d+-\d+) FG\b/g, '$1 shooting')
-        .replace(/\b(\d+) 3PM\b/g, function (x, n) { return plural(n, 'three', 'threes'); })
+        .replace(/\b(\d+) 3PM\b/g, '$1 3PM')
         .replace(/\b(\d+) TO\b/g, function (x, n) { return plural(n, 'turnover', 'turnovers'); });
     }
     function renderSections(sections) {
