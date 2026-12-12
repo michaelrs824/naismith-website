@@ -133,7 +133,7 @@ window.NAI_STRINGS = {
   r_ans_probable: "Likely · Probable",            // player page answers (guide)
   r_ans_available: "Yes · Available",             // player page answers (guide)
   r_ans_none: "No injury reported",               // player page answers (guide)
-  r_star_line: "Star a player to save him on this device. Find him under Your players on the home page and My players on Tonight.", // Star line (guide)
+  r_star_line: "Star a player to save him on this device. Find him under Your players on the home page and Your players on Tonight.", // Star line (guide; "Your players" everywhere, Michael 12/11)
   r_gain: "+{gain} FPTS/g",                       // gain format (guide)
   r_cancel: "Cancel",                             // standard
 
