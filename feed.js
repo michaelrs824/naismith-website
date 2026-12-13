@@ -132,7 +132,7 @@
       var on = W.has(n);
       // one fixed name; aria-pressed carries the state (website QA SA-16)
       return '<button type="button" class="star" data-player="' + esc(n) + '" aria-pressed="' + on + '" aria-label="' +
-        esc(n) + ' in my players" title="' + (on ? 'In my players' : 'Add to my players') + '">' +
+        esc(n) + ' in Your players" title="' + (on ? 'In Your players' : 'Add to Your players') + '">' +
         (on ? '★' : '☆') + '</button>';
     }
   };
@@ -145,8 +145,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('.star'), function (s) {
       if (nkey(s.getAttribute('data-player')) === nkey(n)) {
         s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '★' : '☆';
-        s.setAttribute('aria-label', n + ' in my players');  // fixed name; aria-pressed carries the state (SA-16)
-        s.title = on ? 'In my players' : 'Add to my players';
+        s.setAttribute('aria-label', n + ' in Your players');  // fixed name; aria-pressed carries the state (SA-16)
+        s.title = on ? 'In Your players' : 'Add to Your players';
       }
     });
   });
@@ -158,7 +158,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.star[data-player]'), function (s) {
       var on = W.has(s.getAttribute('data-player'));
       s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '★' : '☆';
-      s.title = on ? 'In my players' : 'Add to my players';
+      s.title = on ? 'In Your players' : 'Add to Your players';
       s.hidden = false;
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-watch-ui][hidden]'), function (el) { el.hidden = false; });
@@ -168,7 +168,17 @@
 
   // Read a posted tweet back into its parts: headline, news, pickups, source.
   var HEAD = /^(\S+)\s+(.+?)\s+\(([A-Z]{2,4})\)\s+—\s+(.+?)(?:\s+\|\s+(\d+(?:\.\d)?)\s+(?:proj\.\s+)?FPTS\/g)?$/;  // also reads '34.6 proj. FPTS/g' (QA-074)
-  var PICK = /^(🔥|🎯|👀)\s+(.+?)\s+\((?:\+([\d.]+) FPTS\/g|(more minutes))\)\s+—\s+(.+)$/;  // '(more minutes)': no number for a gain under +3 (D-22)
+  var PICK = /^(🔥|🎯|👀)\s+(.+?)\s+(?:\((?:PG|SG|SF|PF|C)(?:\/(?:PG|SG|SF|PF|C))*\)\s+)?\((?:\+([\d.]+) FPTS\/g|(more minutes))\)\s+—\s+(.+)$/;  // '(more minutes)': no number for a gain under +3 (D-22); an optional position (12/12)
+  // Status-first alert text (Michael 12/11 and 12/12; Dev alert-fixes-1212). The old patterns above stay for older posts.
+  // "🚨 OUT tonight vs ATL: Cade Cunningham (DET, PG) · knee, at least 2 weeks"
+  var HEAD2 = /^(\S+)\s+([^:]+):\s+(.+?)\s+\(([A-Z]{2,4})(?:,\s*([A-Z]{1,2}(?:\/[A-Z]{1,2})*))?\)(?:\s+·\s+(.+))?$/;
+  // "🎯 Add: Baylor Scheierman (SF), +6.3 FPTS/g (12+ team leagues) · 61% rostered"
+  var PICK2 = /^(🎯|👀)\s+(Add|Watch):\s+(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+(?:\+([\d.]+) FPTS\/g|(more minutes))(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+\d+% rostered)?$/;
+  var TAG2 = {'all leagues': 'All leagues', '12+ team leagues': '12+ team', 'deep leagues': 'Deep league'};
+  var SOURCE2 = /^Source:\s+(.+?)(?:\s+·\s+#\w+)?$/;
+  var SKIP2 = /^No clear pickup while he's out\.$|^See more:/;
+  var NEXT2 = /^🗓️\s*Next game:\s+(.+)$/;
+  var BACK2 = /^✅\s+Back in the game:\s+(.+?)\s+\(([A-Z]{2,4})(?:,[^)]*)?\)$/;
   var KIND = {'🚨': 'out', '🔴': 'gtd', '⚠️': 'gtd', '🚑': 'exit', '✅': 'back'};
   var BACK = /^✅\s+Update:\s+(.+?)(?:\s+\(([A-Z]{2,4})\))?\s+is back\.?$/;
   function parse(text) {
@@ -181,6 +191,11 @@
            news: [], picks: [], source: null};
     } else if ((m = first.match(BACK))) {  // back-in-game reply: "✅ Update: Name (TEAM) is back."
       a = {kind: 'back', player: m[1], team: m[2] || '', status: 'Back in the game', fpts: null, news: [], picks: [], source: null};
+    } else if ((m = first.match(BACK2))) {  // status-first back reply: "✅ Back in the game: Name (TEAM, PG)"
+      a = {kind: 'back', player: m[1], team: m[2], status: 'Back in the game', fpts: null, news: [], picks: [], source: null};
+    } else if ((m = first.match(HEAD2))) {  // status-first: "🚨 OUT tonight vs ATL: Name (TEAM, PG) · knee"
+      a = {kind: KIND[m[1]] || 'info', player: m[3], team: m[4], status: m[2] + (m[6] ? ' · ' + m[6] : ''), fpts: null,
+           news: [], picks: [], source: null};
     } else {
       return null;
     }
@@ -188,7 +203,11 @@
       var l = raw.trim(), p;
       if (!l) return;
       if ((p = l.match(PICK))) a.picks.push({icon: p[1], name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
+      else if ((p = l.match(PICK2))) a.picks.push({icon: p[1], name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || ''});
       else if (/^📰/.test(l)) a.source = cleanSource(l.replace(/^📰\s*/, ''));
+      else if ((p = l.match(SOURCE2))) a.source = cleanSource(p[1].replace(/\s*·\s*$/, ''));  // the hashtag strip leaves " ·"
+      else if (SKIP2.test(l)) return;
+      else if ((p = l.match(NEXT2))) a.news.push('Next game: ' + p[1]);
       else a.news.push(l);
     });
     return a;
