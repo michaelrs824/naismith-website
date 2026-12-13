@@ -17,6 +17,14 @@
       "destination": "https://naismith-api-production.up.railway.app/public/site/players/:slug"
     },
     {
+      "source": "/teams",
+      "destination": "https://naismith-api-production.up.railway.app/public/site/teams"
+    },
+    {
+      "source": "/teams/:slug",
+      "destination": "https://naismith-api-production.up.railway.app/public/site/teams/:slug"
+    },
+    {
       "source": "/sitemap-players.xml",
       "destination": "https://naismith-api-production.up.railway.app/public/site/sitemap.xml"
     },
