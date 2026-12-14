@@ -175,6 +175,8 @@
   // "🎯 Add: Baylor Scheierman (SF), +6.3 FPTS/g (12+ team leagues) · 61% rostered"
   var PICK2 = /^(🎯|👀)\s+(Add|Watch):\s+(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+(?:\+([\d.]+) FPTS\/g|(more minutes))(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+\d+% rostered)?$/;
   var TAG2 = {'all leagues': 'All leagues', '12+ team leagues': '12+ team', 'deep leagues': 'Deep league'};
+  // D-198 (Michael 12/13): site cards keep the tag key's marks, so the mark follows the tag (X keeps 🎯 for all leagues).
+  var MARK2 = {'All leagues': '🔥', '12+ team': '🎯', 'Deep league': '👀'};
   var SOURCE2 = /^Source:\s+(.+?)(?:\s+·\s+#\w+)?$/;
   var SKIP2 = /^No clear pickup while he's out\.$|^See more:/;
   var NEXT2 = /^🗓️\s*Next game:\s+(.+)$/;
@@ -203,7 +205,7 @@
       var l = raw.trim(), p;
       if (!l) return;
       if ((p = l.match(PICK))) a.picks.push({icon: p[1], name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
-      else if ((p = l.match(PICK2))) a.picks.push({icon: p[1], name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || ''});
+      else if ((p = l.match(PICK2))) a.picks.push({icon: MARK2[TAG2[p[7]]] || p[1], name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || ''});
       else if (/^📰/.test(l)) a.source = cleanSource(l.replace(/^📰\s*/, ''));
       else if ((p = l.match(SOURCE2))) a.source = cleanSource(p[1].replace(/\s*·\s*$/, ''));  // the hashtag strip leaves " ·"
       else if (SKIP2.test(l)) return;
