@@ -269,6 +269,27 @@
     parts.url = find(parts.player, [ev], 'player_url', 'player_name');
     parts.picks.forEach(function (p) { p.url = find(p.name, recs, 'url', 'player'); });
   }
+  // QA-119 (Michael's priority 12/14; spec 29 G, first step): a card's pickups come from the feed's own fields
+  // when the server marks them as exactly the card's ("card_picks", /public/alerts?site=true): recommendations[]
+  // in their order, the tag's mark (D-198), the gain to one decimal or "more minutes" ("more_minutes": true) and
+  // each name's page. So an alert that was never posted shows its pickups too. Older JSON (no card_picks): the
+  // pickups are read back from the post's text, as before.
+  function recPicks(recs) {
+    var out = [];
+    (Array.isArray(recs) ? recs : []).forEach(function (r) {
+      if (!r || !r.player) return;
+      var tag = r.tag || 'Deep league', d = Number(r.fpts_delta || 0), more = r.more_minutes === true;  // as the server's line prints it
+      if (!more && !isFinite(d)) return;
+      out.push({icon: MARK2[tag] || '👀', name: r.player, delta: more ? null : d.toFixed(1), more: more, tag: tag,
+                url: pageUrl(r, r.player)});
+    });
+    return out;
+  }
+  function cardParts(a) {
+    var parts = parse(a.tweet_text || headline(a) || '');
+    if (parts && a.card_picks === true) parts.picks = recPicks(a.recommendations);
+    return parts;
+  }
   function hasCat(cards) {
     return (cards || []).some(function (h) { return String(h || '').indexOf('<span class="ac-cat">Categories:') >= 0; });
   }
@@ -280,7 +301,7 @@
     esc: esc, ago: ago, card: card, X: X, parse: parse, cleanSource: cleanSource, slug: slug, plainDuration: plainDuration,
     pageUrl: pageUrl, nameLink: nameLink,
     // The parsed parts behind a card (also for alerts posted before tweet text was saved)
-    info: function (a) { return parse(a.tweet_text || headline(a) || ''); },
+    info: function (a) { return cardParts(a); },
     // One posted alert as a card; null when there's nothing to show.
     // opts.when: replaces the "4h ago" text (the alerts page adds the day when it isn't sorted by time)
     // opts.lookup: adds a "Look up <player>" link to his player page, /players/<slug> (alerts page)
@@ -289,7 +310,7 @@
       var text = a.tweet_text || headline(a);
       if (!text) return null;
       var link = a.tweet_id ? X + a.tweet_id : null, label = 'Original post';  // its numbers are as posted (C-07)
-      var parts = parse(text), when = opts.when || ago(a.timestamp);
+      var parts = cardParts(a), when = opts.when || ago(a.timestamp);
       var who = (parts && parts.player) || (a.event || {}).player_name;
       if (parts) addUrls(parts, a);
       var lookUrl = parts ? parts.url : pageUrl(a.event, who, 'player_url');
