@@ -418,6 +418,7 @@
     fetch(API + '/public/alerts?site=true&hours=168&limit=200')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (data) {
+        F.useLook(data);  // look E: off unless the server's look_e is on
         (data.alerts || []).forEach(function (a) {
           var h = F.alertCard(a, {lookup: true});
           if (!h) return;

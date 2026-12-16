@@ -596,3 +596,12 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 a.pn { color: inherit; text-decoration: none; padding-top: 6px; padding-bottom: 6px; margin-top: -6px; margin-bottom: -6px; }
 a.pn:hover { text-decoration: underline; text-underline-offset: 3px; }
 a.pn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 4px; }
+
+/* Look E (spec 22 C2, behind the server's look_e switch; nothing here applies while it is off).
+   Team colour only as a 4px left stripe and a thin ring (D-202), never a fill or a text colour. */
+.acard.look-e { border-left: 4px solid var(--team, var(--border)); }
+.ac-head { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--team, var(--border)); flex: none; }
+.ac-logo { width: 22px; height: 22px; padding: 2px; border-radius: 6px; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--team, var(--border)); flex: none; align-self: center; }
+.ac-ph { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); flex: none; }
+@media (min-width: 900px) { .ac-head { width: 72px; height: 72px; } .ac-ph { width: 40px; height: 40px; } }
+

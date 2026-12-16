@@ -420,6 +420,7 @@ Source: NBA injury report · #FantasyNBA</div>
     fetch(API + '/public/alerts?site=true&hours=168&limit=20')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (data) {
+        F.useLook(data);  // look E: off unless the server's look_e is on
         if (data.last_alert_at) {
           document.getElementById('live-dot').className = 'dot on';
           document.getElementById('live-text').textContent = 'Last alert ' + ago(data.last_alert_at);

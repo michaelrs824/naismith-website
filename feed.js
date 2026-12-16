@@ -221,14 +221,46 @@
     if (m && m[1].toLowerCase().indexOf(m[2].toLowerCase()) >= 0) src = m[1];
     return src.replace(/\s+RSS$/, '');
   }
+  // Look E (spec 22 C2; Michael 12/16: built now, behind the server's `look_e` switch, which he turns on). Off, or
+  // with no image_base, nothing below adds a byte: cards are exactly today's. On: the injured player's headshot with
+  // his name as alt text, the NBA logo tile with the team's name, and the team colour only as a 4px left stripe and
+  // a thin ring (D-202). A missing id hides that image; an image that fails to load is removed.
+  var LOOK = null;
+  var TEAM_NAMES = {ATL: 'Atlanta Hawks', BOS: 'Boston Celtics', BKN: 'Brooklyn Nets', CHA: 'Charlotte Hornets', CHI: 'Chicago Bulls',
+    CLE: 'Cleveland Cavaliers', DAL: 'Dallas Mavericks', DEN: 'Denver Nuggets', DET: 'Detroit Pistons', GSW: 'Golden State Warriors',
+    HOU: 'Houston Rockets', IND: 'Indiana Pacers', LAC: 'LA Clippers', LAL: 'Los Angeles Lakers', MEM: 'Memphis Grizzlies',
+    MIA: 'Miami Heat', MIL: 'Milwaukee Bucks', MIN: 'Minnesota Timberwolves', NOP: 'New Orleans Pelicans', NYK: 'New York Knicks',
+    OKC: 'Oklahoma City Thunder', ORL: 'Orlando Magic', PHI: 'Philadelphia 76ers', PHX: 'Phoenix Suns', POR: 'Portland Trail Blazers',
+    SAC: 'Sacramento Kings', SAS: 'San Antonio Spurs', TOR: 'Toronto Raptors', UTA: 'Utah Jazz', WAS: 'Washington Wizards'};
+  function useLook(d) {
+    LOOK = (d && d.look_e === true && typeof d.image_base === 'string' && d.image_base) ?
+      {img: d.image_base, logo: typeof d.logo_base === 'string' ? d.logo_base : '', colors: d.team_colors || {}} : null;
+    return !!LOOK;
+  }
+  function lookImg(tpl, id, cls, alt) {
+    if (!tpl || !id) return '';
+    return '<img class="' + cls + '" src="' + esc(tpl.replace('{id}', String(id))) + '" alt="' + esc(alt) +
+      '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">';
+  }
+  function addLook(parts, a) {
+    if (!LOOK || !parts) return;
+    var ev = a.event || {}, recs = Array.isArray(a.recommendations) ? a.recommendations : [];
+    var c = LOOK.colors[parts.team || ev.player_team];
+    parts.look = {head: ev.nba_id, logo: ev.nba_team_id, color: /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : ''};
+    parts.picks.forEach(function (p) {
+      for (var i = 0; i < recs.length; i++) if (recs[i] && nkey(recs[i].player) === nkey(p.name)) { p.head = recs[i].nba_id; break; }
+    });
+  }
   function structured(a, link, when, linkLabel, look) {
-    return '<article class="acard k-' + a.kind + '">' +
+    var L = a.look;
+    return '<article class="acard k-' + a.kind + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
       '<div class="ac-top"><span class="ac-status"><i></i>' + esc(a.status) + '</span><span class="ac-time">' + esc(when) + '</span></div>' +
-      '<div class="ac-player">' + W.star(a.player) + nameLink(a.player, a.url, 'ac-name') + '<span class="ac-team">' + esc(a.team) + '</span>' +
+      '<div class="ac-player">' + (L ? lookImg(LOOK.img, L.head, 'ac-head', a.player) : '') + W.star(a.player) + nameLink(a.player, a.url, 'ac-name') +
+        (L ? lookImg(LOOK.logo, L.logo, 'ac-logo', TEAM_NAMES[a.team] || a.team) : '') + '<span class="ac-team">' + esc(a.team) + '</span>' +
         (a.fpts ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div>' +
       (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
       (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
-        return '<li>' + W.star(p.name) + nameLink(p.name, p.url, 'ac-pn') + '<span class="pill">' + esc(p.icon + ' ' + p.tag) +
+        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) + nameLink(p.name, p.url, 'ac-pn') + '<span class="pill">' + esc(p.icon + ' ' + p.tag) +
           '</span><span class="ac-pd">' + (p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
           (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
@@ -300,6 +332,8 @@
     catNote: function () { return '<p class="cat-note">' + esc(CAT_NOTE) + '</p>'; },
     esc: esc, ago: ago, card: card, X: X, parse: parse, cleanSource: cleanSource, slug: slug, plainDuration: plainDuration,
     pageUrl: pageUrl, nameLink: nameLink,
+    // Look E: pass each /public/alerts response before drawing its cards; off unless look_e is true (spec 22 C2)
+    useLook: useLook,
     // The parsed parts behind a card (also for alerts posted before tweet text was saved)
     info: function (a) { return cardParts(a); },
     // One posted alert as a card; null when there's nothing to show.
@@ -318,6 +352,7 @@
       if (parts && !parts.source) parts.source = cleanSource((a.event || {}).source);  // the tweet had no room for it, or predates saved text
       if (parts && a.injury_over === true && !parts.picks.length) parts.over = true;
       if (parts && parts.picks.length && !parts.over) addCats(parts, a.recommendations);
+      addLook(parts, a);
       return parts ? structured(parts, link, when, label, look) : card(text, link, when, label, look);
     }
   };
