@@ -323,6 +323,8 @@
     // Section titles come from the X thread; show the site's own wording for the ones we know.
     // Intro lines only say what every row in that section shows (no cutoffs: the thread doesn't state them).
     var KNOWN = [
+      [/^top lines/i, 'Top lines', 'The most fantasy points of the night.'],
+      [/minutes to watch/i, 'More minutes to watch', 'Played more minutes than usual.'],
       [/^top performers/i, 'Top performers', 'The most fantasy points of the night.'],
       [/^breakouts/i, 'Breakouts worth a look', 'Far more fantasy points than usual.'],
       [/^minutes/i, 'Minutes to watch', 'Played more minutes than usual.'],
@@ -387,6 +389,47 @@
           }).join('') + '</ul></section>';
       }).join('');
     }
+    // SA-21: /public/recap carries the rows (panels and every line), so the page no longer reads the X post.
+    function seasonPill(t) {
+      var m = t && String(t).match(/([\d.]+)\s*FPTS/);
+      return m ? '<span class="pill">Usually ' + esc(m[1]) + ' FPTS</span>' : '';
+    }
+    function rowHtml(name, team, fpts, stat, pills) {
+      return '<li><a class="rlink" href="/players/' + esc(F.slug(name)) + '"><div class="rtop"><span class="rname">' + esc(name) + '</span><span class="rteam">' + esc(team) +
+        '</span>' + (fpts != null && fpts !== '' ? '<span class="rfp">' + esc(fpts) + '<small> FPTS</small></span>' : '') + '</div>' +
+        (stat ? '<div class="rstat">' + esc(stat) + '</div>' : '') + (pills ? '<div class="rnotes">' + pills + '</div>' : '') + '</a></li>';
+    }
+    function renderPanels(panels) {
+      return panels.filter(function (p) { return p.rows && p.rows.length; }).map(function (p) {
+        var hd = heading(p.title || '');
+        return '<section class="rsec"><h2>' + esc(hd.h) + '</h2>' + (hd.sub ? '<p class="sub">' + esc(hd.sub) + '</p>' : '') + '<ul class="rrows">' +
+          p.rows.map(function (r) {
+            var pills = seasonPill(r.season) + (r.context ? '<span class="pill why">With ' + esc(r.context) + '</span>' : '');
+            return rowHtml(r.player, r.team, r.fpts, r.line, pills);
+          }).join('') + '</ul></section>';
+      }).join('');
+    }
+    // Every line, one game per fold, most fantasy points first. Same stat order as the panels: 3PM, pts, reb, ast, stl, blk.
+    function statLine(l) {
+      var parts = [[l.fg3m, '3PM'], [l.pts, 'pts'], [l.reb, 'reb'], [l.ast, 'ast'], [l.stl, 'stl'], [l.blk, 'blk']]
+        .filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + x[1]; });
+      return l.minutes + ' min' + (parts.length ? ' · ' + parts.join(', ') : '');
+    }
+    function renderLines(lines) {
+      var games = [], byKey = {};
+      lines.filter(function (l) { return l.minutes > 0; }).forEach(function (l) {
+        var key = [l.team, l.opponent].sort().join('|');
+        if (!byKey[key]) { byKey[key] = {title: l.team + ' vs ' + l.opponent, rows: []}; games.push(byKey[key]); }
+        byKey[key].rows.push(l);
+      });
+      if (!games.length) return '';
+      return '<section class="rsec"><h2>Every line</h2>' + games.map(function (g) {
+        g.rows.sort(function (a, b) { return (b.fpts || 0) - (a.fpts || 0); });
+        return '<details><summary>' + esc(g.title) + '</summary><ul class="rrows">' +
+          g.rows.map(function (l) { return rowHtml(l.player, l.team, (l.fpts || 0).toFixed(1), statLine(l), ''); }).join('') +
+          '</ul></details>';
+      }).join('') + '</section>';
+    }
     var ONWARD = '<p class="state-links"><a href="/rankings">Rankings</a><a href="/tonight.html">Tonight\'s games</a></p>';
 
     fetch('https://naismith-api-production.up.railway.app/public/recap')
@@ -401,18 +444,20 @@
           de.textContent = dt.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'}) +
             (d.games ? ' · ' + d.games + (d.games === 1 ? ' game' : ' games') : '');
         }
-        var sections = parse(d.thread);
+        var rows = !!((d.panels && d.panels.some(function (p) { return p.rows && p.rows.length; })) || (d.lines && d.lines.length));
+        var sections = rows ? [] : parse(d.thread);
         // C-08: "Last night's" only when the recap is for yesterday in US Eastern time (after a night with no
         // games it is older); "who had an off night" only when the recap has that section.
         var t = new Date().toLocaleDateString('en-CA', {timeZone: 'America/New_York'}).split('-');   // today in ET
         var y = new Date(Date.UTC(+t[0], +t[1] - 1, +t[2] - 1)).toISOString().slice(0, 10).replace(/-/g, '');
         var latest = !!d.game_day && d.game_day !== y;
-        var off = sections.some(function (s) { return /^off nights/i.test(s.title); });
+        var off = rows ? (d.panels || []).some(function (p) { return p.key === 'off' && p.rows && p.rows.length; })
+          : sections.some(function (s) { return /^off nights/i.test(s.title); });
         if (latest) document.getElementById('recap-h').textContent = 'Latest recap';
         document.getElementById('recap-sub').textContent = 'Who went off' + (latest ? '' : ' last night') +
           (off ? ', who\'s worth a look, whose minutes changed and who had an off night.' : ', who\'s worth a look and whose minutes changed.');
         el.className = '';
-        el.innerHTML = sections.length ? renderSections(sections)
+        el.innerHTML = rows ? renderPanels(d.panels || []) + renderLines(d.lines || []) : sections.length ? renderSections(sections)
           : '<div class="feed">' + d.thread.map(function (t) { return F.card(t, null, ''); }).join('') + '</div>';
         if (d.first_tweet_id) { var a = document.getElementById('on-x'); a.href = F.X + d.first_tweet_id; a.style.display = 'flex'; }
       })
