@@ -604,4 +604,8 @@ a.pn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; bo
 .ac-logo { width: 22px; height: 22px; padding: 2px; border-radius: 6px; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--team, var(--border)); flex: none; align-self: center; }
 .ac-ph { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); flex: none; }
 @media (min-width: 900px) { .ac-head { width: 72px; height: 72px; } .ac-ph { width: 40px; height: 40px; } }
+/* Look E on Tonight's rows: headshot with a team-colour ring, logo tile; pickups get a smaller headshot */
+.gp-head { box-shadow: 0 0 0 2px var(--team, var(--border)); }
+.gp-phead { width: 28px; height: 28px; margin-right: 6px; vertical-align: middle; }
+@media (min-width: 900px) { .gp-phead { width: 30px; height: 30px; } }
 

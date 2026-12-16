@@ -234,7 +234,7 @@
     SAC: 'Sacramento Kings', SAS: 'San Antonio Spurs', TOR: 'Toronto Raptors', UTA: 'Utah Jazz', WAS: 'Washington Wizards'};
   function useLook(d) {
     LOOK = (d && d.look_e === true && typeof d.image_base === 'string' && d.image_base) ?
-      {img: d.image_base, logo: typeof d.logo_base === 'string' ? d.logo_base : '', colors: d.team_colors || {}} : null;
+      {img: d.image_base, logo: typeof d.logo_base === 'string' ? d.logo_base.replace('/global/L/', '/global/D/') : '', colors: d.team_colors || {}} : null;
     return !!LOOK;
   }
   function lookImg(tpl, id, cls, alt) {
@@ -334,6 +334,10 @@
     pageUrl: pageUrl, nameLink: nameLink,
     // Look E: pass each /public/alerts response before drawing its cards; off unless look_e is true (spec 22 C2)
     useLook: useLook,
+    // Look E pieces for pages that draw their own rows (Tonight): '' while the switch is off
+    lookHead: function (id, name, cls) { return LOOK ? lookImg(LOOK.img, id, cls || 'ac-ph', name) : ''; },
+    lookLogo: function (id, team) { return LOOK ? lookImg(LOOK.logo, id, 'ac-logo', TEAM_NAMES[team] || team) : ''; },
+    lookColor: function (team) { var c = LOOK && LOOK.colors[team]; return LOOK && /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : ''; },
     // The parsed parts behind a card (also for alerts posted before tweet text was saved)
     info: function (a) { return cardParts(a); },
     // One posted alert as a card; null when there's nothing to show.

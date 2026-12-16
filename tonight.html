@@ -173,6 +173,11 @@
     .game .gp-status.probable { color: var(--green); }
     .game .gp-fp { margin-left: 0; align-self: start; padding-top: 2px; }
     .gp-fp abbr { text-decoration: none; }
+    /* Look E rows (only when the switch is on): headshot as a first column, logo inline after the name */
+    .game li.look-e .gp-top { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+    .game .gp-who .ac-logo { display: inline-block; width: 18px; height: 18px; margin-left: 6px; vertical-align: -3px; }
+    .game .gp-pk.has-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; }
+    .game .gp-pk.has-head .gp-phead { grid-row: 1 / 3; margin-right: 0; }
     /* "If he sits:" pickups, two to a row; each is a link to his page, at least 44px tall */
     .game .gp-picks { padding-left: 38px; margin-top: 2px; }
     .game .gp-plist { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
@@ -410,8 +415,10 @@
           '<span class="game-time">' + (g.state === 'upcoming' ? esc(time(g.start, true)) : esc(detail(g))) + '</span></div>' +
           (x.ps.length ? '<ul class="game-players">' + x.ps.map(function (p) {
             var mine = W.has(p.player);
-            return '<li class="' + (mine ? 'mine-row' : '') + '"><div class="gp-top">' + W.star(p.player) +
-              wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span><span class="gp-team">' + esc(p.team) + '</span>' +
+            var col = F.lookColor(p.team);
+            var head = F.lookHead(p.nba_id, p.player, 'ac-ph gp-head');
+            return '<li class="' + (mine ? 'mine-row' : '') + (head ? ' look-e' : '') + '"' + (col ? ' style="--team:' + col + '"' : '') + '><div class="gp-top">' + head + W.star(p.player) +
+              wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
               '<span class="gp-status ' + p.status + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(0) + '<small> FPTS/g</small></span></div>' +
               (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' ? 'Pick up:' : 'If he sits:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
@@ -419,7 +426,8 @@
                 var bits = ['<span class="d">+' + k.fpts_delta.toFixed(1) + '</span>'];
                 if (k.tag) bits.push('<span class="pill">' + esc((k.icon ? k.icon + ' ' : '') + k.tag) + '</span>');
                 if (k.owned != null) bits.push('<span class="owned">' + owned(k.owned) + '</span>');
-                return '<li>' + wrap('gp-pk', link(k)) + '<b>' + esc(k.player) + '</b><span class="gp-pn">' +
+                var kh = F.lookHead(k.nba_id, k.player, 'ac-ph gp-phead');
+                return '<li>' + wrap('gp-pk' + (kh ? ' has-head' : ''), link(k)) + kh + '<b>' + esc(k.player) + '</b><span class="gp-pn">' +
                   bits.map(function (b, i) { return '<span>' + b + (i < bits.length - 1 ? '\u00a0·' : '') + '</span>'; }).join(' ') + '</span>' + (link(k) ? '</a>' : '</span>') + '</li>';
               }).join('') + '</ul></div>' : '') + '</li>';
           }).join('') + '</ul>' : '<p class="game-quiet">No injury news for either team.</p>') + '</article>';
@@ -448,6 +456,7 @@
       fetch(API + '/public/tonight').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(function (d) {
           data = d;
+          F.useLook(d);  // look E: off unless the server's look_e is on
           var gs = d.games || [];
           var starts = gs.map(function (g) { return g.start; }).filter(Boolean).sort();
           slateDay = starts.length ? ymd(new Date(starts[0]), 'America/New_York') : '';
