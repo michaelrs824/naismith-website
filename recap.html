@@ -325,6 +325,7 @@
     var KNOWN = [
       [/^top lines/i, 'Top lines', 'The most fantasy points of the night.'],
       [/minutes to watch/i, 'More minutes to watch', 'Played more minutes than usual.'],
+      [/^trending down/i, 'Trending down', ''],
       [/^top performers/i, 'Top performers', 'The most fantasy points of the night.'],
       [/^breakouts/i, 'Breakouts worth a look', 'Far more fantasy points than usual.'],
       [/^minutes/i, 'Minutes to watch', 'Played more minutes than usual.'],
@@ -409,6 +410,27 @@
           }).join('') + '</ul></section>';
       }).join('');
     }
+    // D-219: "Trending down" from the feed's negative minutes_changes, after "More minutes to watch". Product's row rule
+    // (12/16): only players a manager might roster (season average 20+ FPTS); no panel when none is left.
+    function mins(n) { n = Math.round(n); return n + (n === 1 ? ' min' : ' mins'); }
+    function trendingDown(changes) {
+      var rows = (changes || []).filter(function (c) { return c.minutes_change < 0 && (c.avg_fpts || 0) >= 20; })
+        .sort(function (a, b) { return a.minutes_change - b.minutes_change; })
+        .map(function (c) {
+          return {player: c.player, team: c.team, fpts: (c.fpts || 0).toFixed(1), context: null, season: null,
+            line: mins(c.minutes) + ' (season average ' + mins(c.avg_min) + ') · ' + (c.pts || 0) + ' pts'};
+        });
+      return {key: 'down', title: 'Trending down', rows: rows};
+    }
+    function withTrendingDown(panels, changes) {
+      var down = trendingDown(changes), out = [], placed = false;
+      (panels || []).forEach(function (p) { out.push(p); if (p.key === 'role') { out.push(down); placed = true; } });
+      if (!placed) {
+        var i = out.findIndex(function (p) { return p.key === 'off'; });
+        if (i < 0) out.push(down); else out.splice(i, 0, down);
+      }
+      return out;
+    }
     // Every line, one game per fold, most fantasy points first. Same stat order as the panels: 3PM, pts, reb, ast, stl, blk.
     function statLine(l) {
       var parts = [[l.fg3m, '3PM'], [l.pts, 'pts'], [l.reb, 'reb'], [l.ast, 'ast'], [l.stl, 'stl'], [l.blk, 'blk']]
@@ -457,7 +479,7 @@
         document.getElementById('recap-sub').textContent = 'Who went off' + (latest ? '' : ' last night') +
           (off ? ', who\'s worth a look, whose minutes changed and who had an off night.' : ', who\'s worth a look and whose minutes changed.');
         el.className = '';
-        el.innerHTML = rows ? renderPanels(d.panels || []) + renderLines(d.lines || []) : sections.length ? renderSections(sections)
+        el.innerHTML = rows ? renderPanels(withTrendingDown(d.panels, d.minutes_changes)) + renderLines(d.lines || []) : sections.length ? renderSections(sections)
           : '<div class="feed">' + d.thread.map(function (t) { return F.card(t, null, ''); }).join('') + '</div>';
         if (d.first_tweet_id) { var a = document.getElementById('on-x'); a.href = F.X + d.first_tweet_id; a.style.display = 'flex'; }
       })
