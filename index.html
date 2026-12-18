@@ -406,7 +406,8 @@ Source: NBA injury report · #FantasyNBA</div>
             cls = p.kind === 'out' || p.kind === 'exit' ? 's-out' : p.kind === 'gtd' ? 's-gtd' : 's-ok';
             when = ago(latest.timestamp);
           } else what = 'No injury news this week';
-          var extra = pick ? ' · Pickup: +' + pick.fpts_delta.toFixed(1) + ' FPTS/g' : '';
+          var rv = pick && F.roleValue(pick);  // spec 29 role pick: no gain, his average since the absence began
+          var extra = pick ? ' · Pickup: ' + (rv ? esc(rv.text) : '+' + pick.fpts_delta.toFixed(1) + ' FPTS/g') : '';
           // his page when the status feed gives one (no page, or an older feed: the name stays plain text)
           var who = st && st.url ? F.nameLink(n, F.pageUrl(st, n)) : esc(n);
           return '<li>' + W.star(n) + '<div><div class="who">' + who + '</div><div class="what"><span class="' + cls + '">' + what + '</span>' + extra + '</div></div>' +

@@ -409,6 +409,7 @@
       return n.length < 3 ? n.join(' and ') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1];
     }
     function why(because) {
+      because = because || [];  // a spec 29 role pick can come without "because"
       var out = because.filter(function (b) { return b.status !== 'DOUBTFUL' && b.status !== 'QUESTIONABLE'; });
       var doubt = because.filter(function (b) { return b.status === 'DOUBTFUL'; });
       var q = because.filter(function (b) { return b.status === 'QUESTIONABLE'; });
@@ -416,7 +417,7 @@
       if (out.length) parts.push(names(out) + ' out');
       if (doubt.length) parts.push(names(doubt) + ' doubtful');
       if (q.length) parts.push(names(q) + ' questionable');
-      return 'With ' + parts.join(', and ') + '.';
+      return parts.length ? 'With ' + parts.join(', and ') + '.' : '';
     }
     var LIMIT = 25, showAll = false;
     // Count line under the league-size chips: total picks in this view, not just the first 25 shown.
@@ -441,13 +442,19 @@
       list.innerHTML = picks.map(function (p) {
         return '<li class="pick"><div class="pick-top">' + W.star(p.player) + '<span class="pick-who">' + pn(p, 'pick-name') + ' ' +
           '<span class="pick-meta">' + esc([p.team, p.position].filter(Boolean).join(' · ')) + '</span></span>' +
-          '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span></div>' +
-          '<div class="pick-why">' + why(p.because) + ' Projected for ' + p.avg_fpts.toFixed(1) + ' FPTS/g.' +
+          gainHtml(p) + '</div>' +
+          '<div class="pick-why">' + why(p.because) + (why(p.because) ? ' ' : '') + 'Projected for ' + p.avg_fpts.toFixed(1) + ' FPTS/g.' +
           (p.owned != null ? ' <span class="owned">Owned in ' + fmtOwned(p.owned) + ' of ESPN leagues.</span>' : '') + '</div>' +
           '<span class="pill">' + esc(p.icon + ' ' + p.tag) + '</span></li>';
       }).join('') + (total > picks.length ? '<li><button class="chip" id="more">Show all ' + total + '</button></li>' : '');
       var more = document.getElementById('more');
       if (more) more.addEventListener('click', function () { showAll = true; renderBoard(); });
+    }
+    // spec 29 role pick (no gain): "30.0 FPTS/g since Oct 26" in the gain's place; else "+N FPTS/g"
+    function gainHtml(p) {
+      var rv = window.NaismithFeed.roleValue(p);
+      return rv ? '<span class="pick-gain">' + esc(rv.num) + '<small> FPTS/g since ' + esc(rv.since) + '</small></span>'
+        : '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span>';
     }
     // Category line (server category_line, per injury only): a non-empty string, else nothing
     function catLine(p) { return typeof p.category_line === 'string' && p.category_line.trim() ? p.category_line.trim() : ''; }
@@ -466,7 +473,7 @@
             return '<li><span>' + esc(p.icon) + '</span><span>' + pn(p) + ' <span class="inj-meta">' +
               esc(p.tag) + (p.owned != null ? ' · ' + fmtOwned(p.owned) + ' owned' : '') +
               (catLine(p) ? '<small class="cat-line">' + esc(catLine(p)) + '</small>' : '') +
-              '</span></span><span>+' + p.fpts_delta.toFixed(1) + '</span></li>';
+              '</span></span><span>' + (window.NaismithFeed.roleValue(p) ? esc(window.NaismithFeed.roleValue(p).text) : '+' + p.fpts_delta.toFixed(1)) + '</span></li>';
           }).join('') + '</ul></details>';
       }).join('');
     }

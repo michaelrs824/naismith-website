@@ -1757,6 +1757,7 @@
         player: r.player || '',
         action: r.action || 'PICKUP',
         fpts_delta: r.fpts_delta || 0,
+        role: window.NaismithFeed && window.NaismithFeed.roleValue ? window.NaismithFeed.roleValue(r) : null,  // spec 29 role pick
         available_in_league: r.available_in_league ?? null,
         remaining_games: r.remaining_games || null,
         favorable_matchup: r.favorable_matchup || false,
@@ -1985,7 +1986,7 @@
           <span>${r.player}</span>
           ${r.available_in_league === true ? '<span class="yahoo-badge yahoo-fa">Yahoo FA</span>' : ''}
           ${r.available_in_league === false ? '<span class="yahoo-badge yahoo-rostered">Rostered</span>' : ''}
-          <span class="pickup-delta">${sign}${r.fpts_delta.toFixed(1)}</span>
+          <span class="pickup-delta">${r.role ? r.role.text : sign + r.fpts_delta.toFixed(1)}</span>
         </div>`;
       }).join('');
 
@@ -2018,8 +2019,8 @@
           </div>
           <div class="pickup-detail-right">
             <div class="pickup-stat">
-              <div class="pickup-stat-value" style="color: ${r.fpts_delta >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">${sign}${r.fpts_delta.toFixed(1)}</div>
-              <div class="pickup-stat-label">FPTS/G</div>
+              <div class="pickup-stat-value" style="color: ${r.role ? 'var(--text)' : r.fpts_delta >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">${r.role ? r.role.num : sign + r.fpts_delta.toFixed(1)}</div>
+              <div class="pickup-stat-label">${r.role ? 'FPTS/G since ' + r.role.since : 'FPTS/G'}</div>
             </div>
           </div>
         </div>`;

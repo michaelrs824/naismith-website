@@ -232,6 +232,20 @@
     MIA: 'Miami Heat', MIL: 'Milwaukee Bucks', MIN: 'Minnesota Timberwolves', NOP: 'New Orleans Pelicans', NYK: 'New York Knicks',
     OKC: 'Oklahoma City Thunder', ORL: 'Orlando Magic', PHI: 'Philadelphia 76ers', PHX: 'Phoenix Suns', POR: 'Portland Trail Blazers',
     SAC: 'Sacramento Kings', SAS: 'San Antonio Spurs', TOR: 'Toronto Raptors', UTA: 'Utah Jazz', WAS: 'Washington Wizards'};
+  // Spec 29 role picks (picks_engine_on): a pick with no gain ("fpts_delta": null) whose own average since the injured
+  // player's absence began is the point: basis "role" with role_since, or the same-position projection with
+  // absence_start. Approved shape (copy lane 12/15, Michael's 12/15 spec): "30.0 FPTS/g since Oct 26", no "+".
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function shortDay(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : '';
+  }
+  function roleValue(p) {
+    if (!p || (p.fpts_delta != null && p.fpts_delta !== '')) return null;
+    var v = Number(p.fppg_since_absence), day = shortDay(p.role_since || p.absence_start);
+    if (!isFinite(v) || !day || (p.basis !== 'role' && p.basis !== 'projected')) return null;
+    return {num: v.toFixed(1), since: day, text: v.toFixed(1) + ' FPTS/g since ' + day};
+  }
   function useLook(d) {
     LOOK = (d && d.look_e === true && typeof d.image_base === 'string' && d.image_base) ?
       {img: d.image_base, logo: typeof d.logo_base === 'string' ? d.logo_base.replace('/global/L/', '/global/D/') : '', colors: d.team_colors || {}} : null;
@@ -261,7 +275,7 @@
       (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
       (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
         return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) + nameLink(p.name, p.url, 'ac-pn') + '<span class="pill">' + esc(p.icon + ' ' + p.tag) +
-          '</span><span class="ac-pd">' + (p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
+          '</span><span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
           (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
       // he's back from this injury (feed injury_over, C-07): no pickups now; the green dot of a back card
@@ -311,8 +325,9 @@
     (Array.isArray(recs) ? recs : []).forEach(function (r) {
       if (!r || !r.player) return;
       var tag = r.tag || 'Deep league', d = Number(r.fpts_delta || 0), more = r.more_minutes === true;  // as the server's line prints it
-      if (!more && !isFinite(d)) return;
-      out.push({icon: MARK2[tag] || '👀', name: r.player, delta: more ? null : d.toFixed(1), more: more, tag: tag,
+      var rv = roleValue(r);
+      if (!more && !rv && !isFinite(d)) return;
+      out.push({icon: MARK2[tag] || '👀', name: r.player, delta: more || rv ? null : d.toFixed(1), more: more, role: rv, tag: tag,
                 url: pageUrl(r, r.player)});
     });
     return out;
@@ -334,6 +349,8 @@
     pageUrl: pageUrl, nameLink: nameLink,
     // Look E: pass each /public/alerts response before drawing its cards; off unless look_e is true (spec 22 C2)
     useLook: useLook,
+    // spec 29 role picks: {num, since, text} for a no-gain pick, else null
+    roleValue: roleValue,
     // Look E pieces for pages that draw their own rows (Tonight): '' while the switch is off
     lookHead: function (id, name, cls) { return LOOK ? lookImg(LOOK.img, id, cls || 'ac-ph', name) : ''; },
     lookLogo: function (id, team) { return LOOK ? lookImg(LOOK.logo, id, 'ac-logo', TEAM_NAMES[team] || team) : ''; },

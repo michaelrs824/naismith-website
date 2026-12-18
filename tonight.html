@@ -423,7 +423,8 @@
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(0) + '<small> FPTS/g</small></span></div>' +
               (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' ? 'Pick up:' : 'If he sits:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
                 // "+9.4 · 🔥 All leagues · under 1% owned": each "·" stays with the part before it, so no line starts with one
-                var bits = ['<span class="d">+' + k.fpts_delta.toFixed(1) + '</span>'];
+                var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
+                var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + '</span>'];
                 if (k.tag) bits.push('<span class="pill">' + esc((k.icon ? k.icon + ' ' : '') + k.tag) + '</span>');
                 if (k.owned != null) bits.push('<span class="owned">' + owned(k.owned) + '</span>');
                 var kh = F.lookHead(k.nba_id, k.player, 'ac-ph gp-phead');

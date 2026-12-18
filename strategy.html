@@ -524,6 +524,7 @@
     }
 
     function why(because) {
+      because = because || [];  // a spec 29 role pick can come without "because"
       var names = function (list) { return and(list.map(function (b) { var d = F.plainDuration(b.duration); return '<b>' + F.nameLink(b.player, F.pageUrl(b, b.player)) + '</b>' + (d ? ' (' + esc(d) + ')' : ''); })); };
       var out = because.filter(function (b) { return b.status !== 'DOUBTFUL' && b.status !== 'QUESTIONABLE'; });
       var doubt = because.filter(function (b) { return b.status === 'DOUBTFUL'; });
@@ -554,7 +555,8 @@
       document.getElementById('pk-list').innerHTML = P.map(function (p) {
         return '<li class="pick"><div class="pick-top"><span class="pick-who">' + playerLink(p, 'pick-name') +
           ' <span class="pick-meta">' + esc([p.team, p.position].filter(Boolean).join(' · ')) + '</span></span>' +
-          '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span></div>' +
+          (F.roleValue(p) ? '<span class="pick-gain">' + esc(F.roleValue(p).num) + '<small> FPTS/g since ' + esc(F.roleValue(p).since) + '</small></span>'
+            : '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span>') + '</div>' +
           '<div class="pick-why">' + why(p.because || []) + (p.owned != null ? 'Owned in ' + fmtOwned(p.owned) + ' of ESPN leagues.' : '') + '</div>' +
           '<div class="pick-foot">' + (p.tag ? '<span class="pill">' + esc((p.icon ? p.icon + ' ' : '') + p.tag) + '</span>' : '') + gamesLine(p) + '</div></li>';
       }).join('');
