@@ -414,8 +414,8 @@
     // (12/16): only players a manager might roster (season average 20+ FPTS); no panel when none is left.
     function mins(n) { n = Math.round(n); return n + (n === 1 ? ' min' : ' mins'); }
     function trendingDown(changes) {
-      // product 12/17: at most 5, biggest drop first; not a player who left the game hurt (Dev's left_injured, 6b24c4d)
-      var rows = (changes || []).filter(function (c) { return c.minutes_change < 0 && (c.avg_fpts || 0) >= 20 && c.left_injured !== true; })
+      // product 12/17: at most 5, biggest drop first; not a player who left the game hurt (Dev's left_injured, 6b24c4d) or changed teams that day (traded_today, b32c25f)
+      var rows = (changes || []).filter(function (c) { return c.minutes_change < 0 && (c.avg_fpts || 0) >= 20 && c.left_injured !== true && c.traded_today !== true; })
         .sort(function (a, b) { return a.minutes_change - b.minutes_change; })
         .slice(0, 5)
         .map(function (c) {
