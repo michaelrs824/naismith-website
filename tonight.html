@@ -183,6 +183,7 @@
     .game .gp-plist { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
     /* one pickup per row (name, then the gain line); two to a row only where a game card is full width */
     @media (min-width: 600px) and (max-width: 759px) { .game .gp-plist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .game .gp-avail { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-2); }
     .game .gp-pk { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 3px 0; text-decoration: none; line-height: 1.3; }
     .game .gp-pk b { overflow-wrap: anywhere; }
     .game .gp-pn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
@@ -433,6 +434,9 @@
               }).join('') + '</ul></div>' : '') + '</li>';
           }).join('') + '</ul>' : '<p class="game-quiet">No injury news for either team.</p>') + '</article>';
       }).join('');
+      // spec 28 part 1 (D-226): the server's line, once per page, under the first pickup list; none unless the feed carries it
+      var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.gp-plist');
+      if (first) first.insertAdjacentHTML('afterend', '<p class="gp-avail">' + esc(av) + '</p>');
     }
     function chips() {
       Array.prototype.forEach.call(document.querySelectorAll('.chip[data-v]'), function (b) {
