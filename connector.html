@@ -306,22 +306,13 @@
         <p class="ask-sub">Choose yours to see the steps.</p>
 
         <div class="pickers">
-          <details class="picker" name="assistant">
-            <summary>ChatGPT</summary>
-            <div class="picker-body">
-              <ol class="steps">
-                <li>Open Naismith AI in ChatGPT.
-                  <a class="btn btn-primary ask-btn" href="https://chatgpt.com/plugins/plugin_asdk_app_6aff73a914608191bb59bfcefb3b625f" target="_blank" rel="noopener">Add to ChatGPT</a></li>
-                <li>Press <b>Install plugin</b>.</li>
-              </ol>
-              <p class="steps-next">Done. <a href="#try">Try it below</a>.</p>
-            </div>
-          </details>
-
-          <details class="picker" name="assistant">
+          <details class="picker" name="assistant" open>
             <summary>Claude</summary>
             <div class="picker-body">
-              <p class="steps-next"><a href="https://claude.ai/directory/naismith-ai" target="_blank" rel="noopener">Find Naismith AI in Claude's connector directory</a></p>
+              <ol class="steps">
+                <li>Open Naismith AI in Claude.
+                  <a class="btn btn-primary ask-btn" href="https://claude.ai/directory/naismith-ai" target="_blank" rel="noopener">Add to Claude</a></li>
+              </ol>
               <p class="steps-note">Or add it by address:</p>
               <ol class="steps">
                 <li>Open <b>Settings</b>, then <b>Connectors</b>.</li>
@@ -330,6 +321,18 @@
                 <li>Paste this address:
                   <span class="addr"><code id="mcp-url">https://www.naismithai.com/<wbr>mcp/v1</code><button type="button" class="copy-btn" data-copy="https://www.naismithai.com/mcp/v1">Copy</button></span></li>
                 <li>Press <b>Add</b> or a similar button to finish.</li>
+              </ol>
+              <p class="steps-next">Done. <a href="#try">Try it below</a>.</p>
+            </div>
+          </details>
+
+          <details class="picker" name="assistant">
+            <summary>ChatGPT</summary>
+            <div class="picker-body">
+              <ol class="steps">
+                <li>Open Naismith AI in ChatGPT.
+                  <a class="btn btn-primary ask-btn" href="https://chatgpt.com/plugins/plugin_asdk_app_6aff73a914608191bb59bfcefb3b625f" target="_blank" rel="noopener">Add to ChatGPT</a></li>
+                <li>Press <b>Install plugin</b>.</li>
               </ol>
               <p class="steps-next">Done. <a href="#try">Try it below</a>.</p>
             </div>
