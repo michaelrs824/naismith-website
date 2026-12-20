@@ -411,8 +411,12 @@ code { overflow-wrap: anywhere; word-break: break-word; }
 ul.tagkey { list-style: none; display: grid; gap: 2px; margin-top: 4px; line-height: 1.45; }
 .key-cat { color: var(--text); }
 details.key-d { margin-top: 8px; padding: 0 0 4px; border-bottom: 0; }
-.key-d summary { min-height: 44px; align-items: center; justify-content: flex-start; gap: 8px; font-size: 0.9rem; color: var(--text-2); }
-.key-d summary::after { font-size: 1.1rem; }
+/* 12/20 (Michael: is it obvious you can tap it?): the summary reads as a small button; it still opens in place */
+.key-d summary { display: inline-flex; min-height: 40px; align-items: center; justify-content: flex-start; gap: 8px; font-size: 0.85rem; font-weight: 600;
+  color: var(--text); padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); width: auto; }
+.key-d summary:hover { background: var(--accent-bg); }
+.key-d summary::after { font-size: 1rem; color: var(--text-2); }
+.key-d[open] summary { margin-bottom: 8px; }
 @media (min-width: 760px) { .key-d ul.tagkey { grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-template-columns: auto minmax(0, 1fr); column-gap: 32px; max-width: 60rem; } }
 /* Star line: same as pickups.html */
 .star-note { color: var(--text-2); font-size: 0.85rem; margin-top: 14px; }

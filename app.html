@@ -1341,7 +1341,8 @@
     .sim-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 100px; font-size: 0.72rem; font-weight: 700;
       background: rgba(63,185,80,0.14); color: var(--accent-green); vertical-align: 1px; white-space: nowrap; }
     .tag-key { margin: 0 0 0.75rem; font-size: 0.88rem; color: var(--text-secondary); }
-    .tag-key summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--text-primary); font-weight: 600; }
+    .tag-key summary { cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 600; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-elevated, #161B22); }  /* a small button, as on the other pages (12/20) */
+    .tag-key[open] summary { margin-bottom: 8px; }
     .tag-key ul { margin: 0 0 0.25rem; padding-left: 1.1rem; line-height: 1.5; }
     .sim-more { margin: 0.5rem 0 0; }
     .sim-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-2); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
@@ -1476,7 +1477,6 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
-            <a href="/players">Injuries by player</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
             <a class="nav-more-x" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
@@ -1496,7 +1496,6 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
-            <a href="/players">Injuries by player</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
             <a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
@@ -1672,7 +1671,6 @@
           <ul>
             <li><a href="/app.html#lookup" aria-current="page">Player lookup</a></li>
             <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/players">Injuries by player</a></li>
           </ul>
         </div>
         <div class="foot-group">
@@ -1681,7 +1679,7 @@
             <li><a href="/connector.html">Ask AI</a></li>
             <li><a href="/help.html">Help</a></li>
             <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:naismithai@gmail.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
+            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
             <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
           </ul>
         </div>
