@@ -1223,28 +1223,32 @@
 
     /* Footer: 4 short groups. Phones: 2 columns filled top to bottom (Today over Players,
        Help & more over Legal) so each column is an evenly spaced stack; 4 columns from 760px. */
-    .site-footer { border-top: 1px solid var(--border, rgba(139,148,158,0.16)); padding: 24px 0 40px; margin-top: 8px; color: var(--text-3, #848D97); font-size: 0.9rem; }
-    .site-footer .foot-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; gap: 18px 16px; margin: 0 0 14px; padding: 0; position: static; background: none; border: 0; }
+    .site-footer { border-top: 1px solid var(--border, rgba(139,148,158,0.16)); padding: 28px 0 44px; margin-top: 8px; color: var(--text-3, #848D97); font-size: 0.9rem; }
+    /* Footer, tidied 12/20 (Michael: "awkward and unprofessional" on a phone): tighter rows, a steady gap between groups,
+       and the two notes set apart under a rule as one small block. CSS only, so the server pages' footer follows. */
+    .site-footer .foot-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; gap: 24px 20px; margin: 0; padding: 0; position: static; background: none; border: 0; }
     .site-footer .foot-h {
-      font-family: var(--display, 'Barlow Condensed', 'Inter', system-ui, sans-serif); font-size: 0.8rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.12em; line-height: 1.2; color: var(--text-3, #848D97); margin: 0;
+      font-family: var(--display, 'Barlow Condensed', 'Inter', system-ui, sans-serif); font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.2; color: var(--text-3, #848D97); margin: 0 0 4px;
     }
     .site-footer ul { list-style: none; margin: 0; padding: 0; }
     .site-footer li a {
-      display: flex; align-items: center; min-height: 36px; padding: 0;   /* compact rows, still an easy tap */
+      display: flex; align-items: center; min-height: 32px; padding: 0;
       color: var(--text-2, #8B949E); text-decoration: none; overflow-wrap: anywhere; line-height: 1.25;
     }
     .site-footer li a:hover { color: var(--text, #E6EDF3); }
     .site-footer li a[aria-current="page"] { color: var(--text, #E6EDF3); }
-    .site-footer .foot-note { color: var(--text-3, #848D97); font-size: 0.85rem; margin: 0; }
+    .site-footer .foot-note { color: var(--text-3, #848D97); font-size: 0.8rem; line-height: 1.5; margin: 0; max-width: 60ch; }
+    .site-footer .foot-nav { padding-bottom: 24px; margin-bottom: 18px; border-bottom: 1px solid var(--border, rgba(139,148,158,0.16)); }
+    .site-footer .foot-note + .foot-note { margin-top: 4px; }
     @media (min-width: 760px) {
       .site-footer .foot-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; gap: 20px 28px; }
     }
-    /* Touch screens, every width (device QA, Nov 26): 44px link rows; groups get a little more space between them
-       than the rows inside a group, so each heading still reads with its own links */
+    /* Touch screens: 36px rows (well above the 24px target minimum, WCAG 2.2) with a little space between them; the
+       Nov 26 device-QA 44px rows read as a sparse list on a phone (12/20) */
     @media (pointer: coarse) {
-      .site-footer li a { min-height: 44px; }
-      .site-footer .foot-nav { row-gap: 26px; }
+      .site-footer li a { min-height: 36px; }
+      .site-footer li + li { margin-top: 2px; }
     }
     @media (min-width: 1000px) { .wrap { max-width: 1180px; padding: 0 40px; } }
     /* QA: readable contrast for purple text and muted labels */
