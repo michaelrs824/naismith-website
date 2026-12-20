@@ -1309,6 +1309,9 @@
     .compare-input-row, .sim-input-row { margin-bottom: 1rem; }
     .form-hint.neutral { color: var(--text-secondary); }
     .compare-player-header { gap: 10px; }
+    .cmp-head { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--team, rgba(139,148,158,0.3)); flex: none; }
+    .compare-player-card[style*="--team"] { border-top: 3px solid var(--team); }
+    .cmp-id { min-width: 0; flex: 1; }
     .compare-player-name, .sim-ripple-player { overflow-wrap: anywhere; }
     .compare-player-status { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
     .compare-player-status.is-out { color: #FF7B72; font-weight: 600; }
@@ -1817,6 +1820,7 @@
         const res = await fetchT(`${API_BASE}/public/alerts?tweeted_only=true`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        try { if (window.NaismithFeed && NaismithFeed.useLook) NaismithFeed.useLook(data); } catch (e) {}  // look E for Compare (12/20)
 
         document.getElementById('statusDot').classList.remove('offline');
         // Show when the last alert went out, so a quiet night doesn't look like a dead feed
@@ -2274,8 +2278,14 @@
       {key: 'avg_pts', label: 'Points'},
       {key: 'avg_reb', label: 'Rebounds'},
       {key: 'avg_ast', label: 'Assists'},
-      {key: 'stocks', label: 'Steals + blocks'},
+      {key: 'avg_stl', label: 'Steals'},  // split 12/20 (Michael): category leagues count them apart
+      {key: 'avg_blk', label: 'Blocks'},
     ];
+
+    // Look E on Compare (12/20, Michael: headshots and colours on every page): the alerts feed sets it (look_e);
+    // off, or no id, the card is as before
+    const cmpHead = P => (window.NaismithFeed && NaismithFeed.lookHead && P.pid) ? NaismithFeed.lookHead(P.pid, P.name, 'cmp-head') : '';
+    const cmpTeamStyle = team => { const c = window.NaismithFeed && NaismithFeed.lookColor ? NaismithFeed.lookColor(team) : ''; return c ? ` style="--team:${c}"` : ''; };
 
     async function runComparison() {
       const inA = document.getElementById('comparePlayerA'), inB = document.getElementById('comparePlayerB');
@@ -2329,9 +2339,9 @@
         if (both) CMP_ROWS.forEach(r => { if (A[r.key] > B[r.key]) aheadA++; else if (B[r.key] > A[r.key]) aheadB++; });
 
         const card = (P, O, me) => `
-          <div class="compare-player-card ${top === me ? 'winner' : ''}">
+          <div class="compare-player-card ${top === me ? 'winner' : ''}"${cmpTeamStyle(P.team)}>
             <div class="compare-player-header">
-              <div>
+              ${cmpHead(P)}<div class="cmp-id">
                 <div class="compare-player-name">${plink(P.name)}</div>
                 <div class="compare-player-team">${escH(P.team)}${P.position ? ' · ' + escH(P.position) : ''}</div>
                 <div class="compare-player-status ${P.st.status === 'out' ? 'is-out' : ''}">${escH(statusWords(P.st))}</div>
@@ -2407,7 +2417,8 @@
         team: ri.team || st.team || '',
         position: ri.position || '',
         avg_fpts: n(ri.avg_fpts), avg_min: n(ri.avg_min), avg_pts: n(ri.avg_pts), avg_reb: n(ri.avg_reb), avg_ast: n(ri.avg_ast),
-        stocks: n(ri.avg_stl) + n(ri.avg_blk),
+        avg_stl: n(ri.avg_stl), avg_blk: n(ri.avg_blk),
+        pid: ri.player_id || null,  // NBA person id: the headshot (look E)
         games_current: games,
         // One rule for everyone (C-12): the server's stats_basis ("current" or "projection") isn't the games count
         // (Jenkins and Reed, both 17 games, had one each), and both are projection numbers (Jenkins "current":
