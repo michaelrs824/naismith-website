@@ -575,8 +575,8 @@
       var sign = function (x) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1); };
       var g = r.games_min != null ? (r.games_min === r.games_max ? games(r.games_min) : r.games_min + ' or ' + games(r.games_max)) : '';
       document.getElementById('rec-body').innerHTML =
-        '<p>We graded ' + r.count + ' pickups we posted on X' + when + '. For each, we compared his fantasy points per game while the ' +
-        'injured player was out (up to ' + r.eval_days + ' days, at least ' + games(r.min_games) + ') with his games alongside that player in the ' +
+        '<p>We graded ' + r.count + ' pickups we posted on X' + when + '. For each, we compared the pickup\'s fantasy points per game while the ' +
+        'injured player was out (up to ' + r.eval_days + ' days, at least ' + games(r.min_games) + ') with the pickup\'s games alongside that player in the ' +
         r.baseline_days + ' days before.</p>' +
         '<p class="stat"><b>' + sign(r.avg_actual) + ' FPTS/g</b>average gain (we projected ' + sign(r.avg_projected) + '). ' +
         r.gained + ' of ' + r.count + ' scored more than before.</p>' +

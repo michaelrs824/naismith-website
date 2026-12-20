@@ -285,15 +285,15 @@
             <li>🎯 <b>12+ team:</b> worth adding in 12+ team leagues</li>
             <li>👀 <b>Deep league:</b> only worth adding in 14+ team leagues</li>
             <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
-            <li><b>2% owned:</b> share of ESPN leagues that roster him</li>
-            <li><b>Proj. 30 FPTS/g</b> (example): his projected fantasy points per game.</li>
+            <li><b>2% owned:</b> share of ESPN leagues that roster the player</li>
+            <li><b>Proj. 30 FPTS/g</b> (example): projected fantasy points per game.</li>
             <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
           </ul>
         </details>
       </div>
       <section aria-label="Games" style="border-top:0;padding-top:0">
         <div class="games" id="games"><p class="empty needs-js">Loading tonight's games…</p><noscript><p class="noscript-msg">This page needs JavaScript to load tonight's games. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
-        <p class="star-note needs-js" id="t-star">☆ <b>Star a player</b> to save him on this device. Find him under Your players on the <a href="/">home page</a> and Your players on this page.</p>
+        <p class="star-note needs-js" id="t-star">☆ <b>Star a player</b> to save it on this device. Starred players show under Your players on the <a href="/">home page</a> and on this page.</p>
       </section>
       <section class="next" id="next" aria-labelledby="next-h">
         <h2 id="next-h">Next</h2>
@@ -419,7 +419,7 @@
         return {g: g, ps: ps};
       }).filter(function (x) { return view === 'all' || x.ps.length; });
       if (!games.length) {
-        if (view === 'mine' && !W.names().length) return empty('You haven\'t starred anyone yet. Under All games, tap ☆ next to a player to save him on this device.');
+        if (view === 'mine' && !W.names().length) return empty('You haven\'t starred anyone yet. Under All games, tap ☆ next to a player to save it on this device.');
         return empty(view === 'mine' ? 'None of your players have injury news in tonight\'s games.' : 'No injury news for tonight\'s games yet.');
       }
       // 12/20 (Michael: "a bit much on nights with a lot of games"): under All games each game folds to its header,
@@ -446,7 +446,7 @@
               wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
               '<span class="gp-status ' + p.status + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(0) + '<small> FPTS/g</small></span></div>' +
-              (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' ? 'Pick up:' : 'If he sits:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
+              (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' ? 'Pick up:' : 'If out:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
                 // "+9.4 · 🔥 All leagues · under 1% owned": each "·" stays with the part before it, so no line starts with one
                 var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
                 var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + '</span>'];

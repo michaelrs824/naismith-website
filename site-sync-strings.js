@@ -18,7 +18,7 @@ window.NAI_STRINGS = {
   // #3  injury line: when the news was updated ({time} = "4:12 PM ET")
   s3: "as of {time}",
   // #4  signed out pickup line, before the pickup's name
-  s4: "If he sits: add",
+  s4: "If out: add",
   // #5  after the pickup's gain
   s5: "likely available",
   // #6  player's team has no game tonight
@@ -92,7 +92,7 @@ window.NAI_STRINGS = {
   s35: "Starter in {league} · bench in {league}",
   s35_bench: "bench in {league}",
   // #36 before the bench player's name
-  s36: "If he sits: start",
+  s36: "If out: start",
   // #37 after the bench player's name: {league} = "Hoops"; the standby add follows
   s37: "from your {league} bench, or add",
   // #38 {league}
@@ -133,7 +133,7 @@ window.NAI_STRINGS = {
   r_ans_probable: "Likely · Probable",            // player page answers (guide)
   r_ans_available: "Yes · Available",             // player page answers (guide)
   r_ans_none: "No injury reported",               // player page answers (guide)
-  r_star_line: "Star a player to save him on this device. Find him under Your players on the home page and Your players on Tonight.", // Star line (guide; "Your players" everywhere, Michael 12/11)
+  r_star_line: "Star a player to save it on this device. Starred players show under Your players on the home page and on Tonight.", // Star line (guide; "Your players" everywhere, Michael 12/11)
   r_gain: "+{gain} FPTS/g",                       // gain format (guide)
   r_cancel: "Cancel",                             // standard
 
@@ -151,7 +151,7 @@ window.NAI_STRINGS = {
   // slot phrases the mock had no case for
   n_slot_il: "on IL in {league}",                         // "Starter in Hoops · on IL in Work league"
   n_slot_none: "in {league}",                             // a pasted team has no slots: "In Work league"
-  n_bench_end: "from your {league} bench",                // "If he sits: start Isaiah Joe from your Hoops bench"
+  n_bench_end: "from your {league} bench",                // "If out: start Isaiah Joe from your Hoops bench"
   // NEW (desk D-65 follow-up): a starred player's row with no game tonight; the player pages' "Next game {game}" form. Approved as written 12/6 (desk D-102)
   //   {game} = "Thu vs SAS" or "Thu at HOU" (weekday, then vs for home or at for away, as the player pages write it)
   n_next_game: "Next game {game}",

@@ -254,8 +254,8 @@
       var q = clean(input.value);
       if (busy) return;
       close();
-      if (!q) { say("Type a player's name to look him up."); input.focus(); return; }
-      if (q.length < MIN) { say('Type at least 2 letters of his name.'); input.focus(); return; }
+      if (!q) { say("Type a player's name."); input.focus(); return; }
+      if (q.length < MIN) { say('Type at least 2 letters of the name.'); input.focus(); return; }
       var k = key(q), exact = null;
       items.forEach(function (p) { if (!exact && key(p.name) === k) exact = p; });
       if (exact && shownFor !== null) { go(exact, replace); return; }

@@ -278,7 +278,7 @@
     <main id="main">
       <div class="hero" style="padding-bottom:8px">
         <h1>Today's best pickups</h1>
-        <p class="lede">Every player we project to gain from a current injury, ranked by fantasy points per game (FPTS/g) he should add while the injured player is out.</p>
+        <p class="lede">Every player we project to gain from a current injury, ranked by the fantasy points per game (FPTS/g) each should add while the injured player is out.</p>
         <div class="live-row">
           <div class="live"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
           <nav class="onpage" aria-label="On this page"><a href="#by-injury">By injury</a><a href="#losing-sec" id="jump-losing">Losing minutes</a></nav>
@@ -303,19 +303,19 @@
             <li>If the injured player has already missed games, the number leans on what each pickup actually did in those games.</li>
             <li>With little history, it's a conservative model projection.</li>
             <li>Numbers use points scoring: points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
-            <li>Owned is the share of ESPN leagues that roster him.</li>
+            <li>Owned is the share of ESPN leagues that roster the player.</li>
           </ul>
         </details>
       </div>
 
       <section id="board" aria-label="Pickups" style="border-top:0;padding-top:0">
         <ul class="picks" id="picks"><li class="empty needs-js">Loading pickups…</li></ul><noscript><p class="noscript-msg">This page needs JavaScript to load the pickups. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript>
-        <p class="star-note needs-js">☆ <b>Star a player</b> to save him on this device. Find him under Your players on the <a href="/">home page</a> and Your players on <a href="/tonight.html">Tonight</a>.</p>
+        <p class="star-note needs-js">☆ <b>Star a player</b> to save it on this device. Starred players show under Your players on the <a href="/">home page</a> and on <a href="/tonight.html">Tonight</a>.</p>
       </section>
 
       <section id="by-injury" class="needs-js" aria-labelledby="inj-h">
         <h2 id="inj-h">By injury</h2>
-        <p class="sub">Tap a player to see everyone who gains while he's out.</p>
+        <p class="sub">Tap a player to see everyone who gains from the absence.</p>
         <div id="injuries"><p class="empty">Loading…</p></div>
       </section>
 
@@ -499,8 +499,8 @@
       var tags = ['All leagues', '12+ team', 'Deep league'].filter(function (t) { return d.by_tag[t]; });
       el.innerHTML =
         '<p class="sub">Every pickup we posted on X for a player ruled out in the last ' + d.window_days + ' days, graded on ' +
-        'his fantasy points per game while the injured player was out (up to ' + d.eval_days + ' days, ' + d.min_games +
-        '+ games), compared with his previous 10 games.</p>' +
+        'the pickup\'s fantasy points per game while the injured player was out (up to ' + d.eval_days + ' days, ' + d.min_games +
+        '+ games), compared with the pickup\'s previous 10 games.</p>' +
         '<p class="stat"><b>' + (o.avg_actual >= 0 ? '+' : '') + o.avg_actual.toFixed(1) + ' FPTS/g</b>average gain across ' +
         o.count + ' pickups (we projected +' + o.avg_projected.toFixed(1) + '). ' + o.gained + ' of ' + o.count + ' improved.</p>' +
         '<table><thead><tr><th>Tag</th><th class="num">Pickups</th><th class="num">Projected</th><th class="num">Actual</th></tr></thead><tbody>' +

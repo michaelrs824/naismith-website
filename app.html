@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Player lookup · Naismith AI</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236C3CE1'/><text x='50' y='68' font-size='60' font-family='Arial' font-weight='800' text-anchor='middle' fill='white'>N</text></svg>">
-  <meta name="description" content="Look up any NBA player's status and who gains when he's out, or compare two players.">
+  <meta name="description" content="Look up any NBA player's status and who gains from an absence, or compare two players.">
   <link rel="canonical" href="https://www.naismithai.com/app.html">
   <link rel="apple-touch-icon" href="/logo.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.naismithai.com/app.html">
   <meta property="og:title" content="Player lookup">
-  <meta property="og:description" content="Look up any NBA player's status and who gains when he's out.">
+  <meta property="og:description" content="Look up any NBA player's status and who gains from an absence.">
   <meta property="og:image" content="https://www.naismithai.com/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@NaismithAIApp">
@@ -1571,7 +1571,7 @@
     <div class="page active" id="page-lookup">
       <div class="lookup-container">
         <h1 class="lookup-title">Player Lookup</h1>
-        <p class="lookup-subtitle">Search any NBA player to open his page: injury status, recent games and who gains when he's out.</p>
+        <p class="lookup-subtitle">Search any NBA player to open the player page: injury status, recent games and who gains from an absence.</p>
 
         <form class="lookup-search-row" id="lookupForm" action="/app.html" method="get" role="search" data-player-search data-ps-msg="lookupHint">
           <input type="search" name="player" class="lookup-input" id="lookupInput" aria-label="Player name" placeholder="e.g. LeBron James, KAT, Wemby" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="40">
@@ -1621,8 +1621,8 @@
     <!-- ═══ SIMULATOR PAGE ═══ -->
     <div class="page" id="page-simulator">
       <div class="sim-container">
-        <h2 class="sim-title">What if he's out?</h2>
-        <p class="sim-subtitle">Pick a player to see which teammates gain while he is out, and by how much. FPTS/g = fantasy points per game.</p>
+        <h2 class="sim-title">What if a player sits?</h2>
+        <p class="sim-subtitle">Pick a player to see which teammates gain during the absence, and by how much. FPTS/g = fantasy points per game.</p>
 
         <form id="simForm" class="tab-form" novalidate>
         <div class="sim-input-row">
@@ -1634,7 +1634,7 @@
             </div>
           </div>
           <div class="sim-input-group">
-            <label for="simDuration">How long he's out</label>
+            <label for="simDuration">How long out</label>
             <select class="sim-input" id="simDuration">
               <option value="tonight">Out tonight</option>
               <option value="1-2games">1-2 games</option>
@@ -2357,7 +2357,7 @@
               <span class="compare-stat-name">Games this season</span>
               <span class="compare-stat-val">${P.games_current}</span>
             </div>
-            <p class="compare-basis">${escH(P.basisNote)}</p>` : `<p class="compare-basis">No stats for him yet.</p>`}
+            <p class="compare-basis">${escH(P.basisNote)}</p>` : `<p class="compare-basis">No stats yet.</p>`}
           </div>`;
 
         const lines = [];
@@ -2366,7 +2366,7 @@
           const st = P.st;
           if (isSeasonOut(st)) lines.push(`<strong>${escH(P.name)} is out for the season</strong>.`);
           else if (st.status === 'out' && /season/i.test(plainTl(st))) lines.push(`<strong>${escH(P.name)} is out</strong> (${escH(plainTl(st))}).`);
-          else if (st.status === 'out') lines.push(`<strong>${escH(P.name)} is out</strong>${hasTimeline(st) ? ' (' + escH(plainTl(st)) + ')' : ', with no timeline reported'}. He adds nothing until he's back.`);
+          else if (st.status === 'out') lines.push(`<strong>${escH(P.name)} is out</strong>${hasTimeline(st) ? ' (' + escH(plainTl(st)) + ')' : ', with no timeline reported'}. No fantasy points until the return.`);
         });
         if (!both) {
           [A, B].filter(P => !P.hasStats).forEach(P => lines.push(`${plink(P.name)} has no stats yet, so there's nothing to compare.`));
@@ -2383,7 +2383,7 @@
         [A, B].forEach(P => {
           const st = P.st;
           if (st.status === 'doubtful' || st.status === 'questionable')
-            lines.push(`Check ${escH(P.name)}'s status before lineups lock: he's ${escH(st.status)}.`);
+            lines.push(`${escH(P.name)} is ${escH(st.status)}: check the status before lineups lock.`);
         });
 
         results.innerHTML = `
@@ -2422,7 +2422,7 @@
         // (Jenkins and Reed, both 17 games, had one each), and both are projection numbers (Jenkins "current":
         // 30.0 here, 28.5 FPTS/g season on his page). So the note says that, the same for every player.
         basisNote: games === 0 ? 'No games this season. These numbers are from earlier seasons.'
-          : 'Per-game numbers from his projection.',
+          : 'Per-game numbers from the projection.',
       };
     }
 
@@ -2458,11 +2458,11 @@
       'Deep league': 'Deep league: only worth adding in 14+ team leagues',
     };
     const DUR = {
-      'tonight': {label: 'out tonight', line: "Out tonight is one game, so each number is his teammate's expected gain for that game."},
-      '1-2games': {label: 'out 1-2 games', line: 'These are per game: each teammate gains this much in every game he misses.'},
-      '1-2weeks': {label: 'out 1-2 weeks', line: 'These are per game. The total depends on how many games he misses.'},
-      '3-4weeks': {label: 'out 3-4 weeks', line: 'These are per game. The total depends on how many games he misses.'},
-      'indefinite': {label: 'out indefinitely', line: 'These are per game. The total depends on how many games he misses.'},
+      'tonight': {label: 'out tonight', line: "Out tonight is one game, so each number is a teammate's expected gain for that game."},
+      '1-2games': {label: 'out 1-2 games', line: 'These are per game: each teammate gains this much in every missed game.'},
+      '1-2weeks': {label: 'out 1-2 weeks', line: 'These are per game. The total depends on how many games are missed.'},
+      '3-4weeks': {label: 'out 3-4 weeks', line: 'These are per game. The total depends on how many games are missed.'},
+      'indefinite': {label: 'out indefinitely', line: 'These are per game. The total depends on how many games are missed.'},
     };
 
     async function runSimulation() {
@@ -2491,12 +2491,12 @@
         let statusLine;
         // Already out: the heading says "X is out", so this line is just the timeline
         if (already) statusLine = hasTimeline(st) ? `${escH(plainTl(st).charAt(0).toUpperCase() + plainTl(st).slice(1))}${st.injury ? ' (' + escH(injCaps(st.injury)) + ')' : ''}.` : 'No return date reported.';
-        else if (['doubtful', 'questionable', 'probable'].includes(st.status)) statusLine = `He is ${escH(st.status)}${st.injury ? ' (' + escH(injCaps(st.injury)) + ')' : ''} right now.`;
-        else statusLine = 'He has no injury reported right now.';
+        else if (['doubtful', 'questionable', 'probable'].includes(st.status)) statusLine = `${escH(full)} is ${escH(st.status)}${st.injury ? ' (' + escH(injCaps(st.injury)) + ')' : ''} right now.`;
+        else statusLine = 'No injury reported right now.';
 
         const list = g.gains.length ? `
-          <h4 class="sim-list-h">Who gains while he's out</h4>
-          <p class="sim-note">Extra FPTS/g each teammate is projected to add while he is out.</p>
+          <h4 class="sim-list-h">Teammates who gain</h4>
+          <p class="sim-note">Extra FPTS/g each teammate is projected to add during the absence.</p>
           <ul class="sim-ripple-list">
             ${g.gains.map(x => `<li class="sim-ripple">
               <div>
@@ -2506,23 +2506,23 @@
               <div class="sim-ripple-change change-up">${escH(x.gain)} <span class="u">FPTS/g</span></div>
             </li>`).join('')}
           </ul>
-          <p class="sim-note">${already ? 'These are per game. The total depends on how many games he misses.' : dur.line}</p>
+          <p class="sim-note">${already ? 'These are per game. The total depends on how many games are missed.' : dur.line}</p>
           ${tags.length ? `<details class="tag-key"><summary>What the tags mean</summary><ul>
             ${tags.map(t => `<li>${escH(TAG_KEY[t])}</li>`).join('')}
             <li>+5.3 (example): extra FPTS/g while the injured player is out</li>
           </ul></details>` : ''}
           <p class="sim-note">Category league? Read the numbers as a guide to who's getting more minutes.</p>`
           : `<p class="sim-note sim-empty">${g.losersOnly
-              ? "He's just back from an absence, so his page lists who loses value now that he's playing."
-              : 'No teammate is projected to gain while he is out.'}</p>`;
+              ? "Just back from an absence: the player page lists who loses value now."
+              : 'No teammate is projected to gain from this absence.'}</p>`;
 
         results.innerHTML = `
           <div class="sim-scenario" style="margin-top: 1rem;">
             <h3 class="sim-scenario-title">${already ? `${plink(full)} is out` : `If ${plink(full)} is ${escH(dur.label)}`}</h3>
             ${typed ? `<p class="sim-note">Showing ${escH(full)} for "${escH(name)}".</p>` : ''}
-            <p class="sim-note">${statusLine}${g.proj ? ` He is projected for <strong>${escH(g.proj)}</strong> FPTS/g${st.team ? ' for ' + escH(st.team) : ''}.` : ''}</p>
+            <p class="sim-note">${statusLine}${g.proj ? ` Projected for <strong>${escH(g.proj)}</strong> FPTS/g${st.team ? ' with ' + escH(st.team) : ''}.` : ''}</p>
             ${list}
-            <p class="sim-more"><a href="${escH(pageUrl(full))}">His player page: injury news and recent games →</a></p>
+            <p class="sim-more"><a href="${escH(pageUrl(full))}">Player page: injury news and recent games →</a></p>
           </div>
           <nav class="tab-next" aria-label="Next">
             <a href="/rankings">Rankings →</a>
