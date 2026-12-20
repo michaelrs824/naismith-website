@@ -111,8 +111,9 @@
           });
         }
       });
-      google.accounts.id.renderButton(box, {type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
-        shape: 'rectangular', logo_alignment: 'left', width: Math.max(200, Math.min(400, box.clientWidth || 300))});
+      // 12/20 (Michael: make it sit in the page): Google's dark button on our dark cards, rounded like our buttons
+      google.accounts.id.renderButton(box, {type: 'standard', theme: 'filled_black', size: 'large', text: 'signin_with',
+        shape: 'pill', logo_alignment: 'left', width: Math.max(200, Math.min(400, box.clientWidth || 300))});
     });
   }
 
