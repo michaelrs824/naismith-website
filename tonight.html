@@ -183,6 +183,20 @@
     .game .gp-plist { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
     /* one pickup per row (name, then the gain line); two to a row only where a game card is full width */
     @media (min-width: 600px) and (max-width: 759px) { .game .gp-plist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    details.game-fold > summary { list-style: none; cursor: pointer; min-height: 44px; flex-wrap: nowrap; }
+    details.game-fold > summary::-webkit-details-marker { display: none; }
+    details.game-fold > summary:focus-visible { outline: 2px solid var(--accent, #8B5CF6); outline-offset: 4px; border-radius: 8px; }
+    .game-fold .game-teams { white-space: nowrap; }
+    .gs-faces { display: inline-flex; align-items: center; margin-left: 4px; flex: none; }
+    .gs-head { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--card, #161B22); }
+    .gs-head + .gs-head { margin-left: -8px; }
+    .gs-more { margin-left: 4px; font-size: 0.75rem; color: var(--text-2); font-weight: 600; }
+    @media (max-width: 420px) {
+      .game-fold .game-teams { font-size: 1.2rem; white-space: nowrap; }
+      .gs-head { width: 24px; height: 24px; }
+      .gs-faces .gs-head:nth-child(n+4) { display: none; }
+      .game-fold .game-time { font-size: 0.8rem; }
+    }
     .game .gp-avail { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-2); }
     .game .gp-pk { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 3px 0; text-decoration: none; line-height: 1.3; }
     .game .gp-pk b { overflow-wrap: anywhere; }
@@ -395,6 +409,8 @@
         document.querySelector('#next .next-links').outerHTML;
     }
 
+    var openGames = {};  // game key -> open (true/false) once the reader taps it
+    function gameKey(g) { return (g.teams || []).join('-') + '|' + (g.start || ''); }
     function render() {
       var el = document.getElementById('games');
       if (!data || !data.games) return;
@@ -409,11 +425,22 @@
         if (view === 'mine' && !W.names().length) return empty('You haven\'t starred anyone yet. Under All games, tap ☆ next to a player to save him on this device.');
         return empty(view === 'mine' ? 'None of your players have injury news in tonight\'s games.' : 'No injury news for tonight\'s games yet.');
       }
+      // 12/20 (Michael: "a bit much on nights with a lot of games"): under All games each game folds to its header,
+      // with the faces of the players who have news; tap to open. Open by default: a game with one of your starred
+      // players, or a night with 3 games or fewer. What you open or close stays that way through the 2-minute refresh.
+      var fold = view === 'all' && games.length > 3;
       el.innerHTML = games.map(function (x) {
-        var g = x.g;
+        var g = x.g, key = gameKey(g);
         var state = g.state === 'live' ? '<span class="game-state live">Live</span>' : g.state === 'final' ? '<span class="game-state final">Final</span>' : '';
-        return '<article class="game"><div class="game-head"><span class="game-teams">' + esc(g.teams.join(' vs ')) + '</span>' + state +
-          '<span class="game-time">' + (g.state === 'upcoming' ? esc(time(g.start, true)) : esc(detail(g))) + '</span></div>' +
+        var mineHere = x.ps.some(function (p) { return W.has(p.player) || p.pickups.some(function (k) { return W.has(k.player); }); });
+        var open = !fold || (key in openGames ? openGames[key] : mineHere);
+        var faces = x.ps.slice(0, 4).map(function (p) { return F.lookHead(p.nba_id, p.player, 'gs-head'); }).join('');
+        var more = x.ps.length > 4 && faces ? '<span class="gs-more">+' + (x.ps.length - 4) + '</span>' : '';
+        var head = '<span class="game-teams">' + esc(g.teams.join(' vs ')) + '</span>' + state +
+          (fold && faces ? '<span class="gs-faces" aria-hidden="true">' + faces + more + '</span>' : '') +
+          '<span class="game-time">' + (g.state === 'upcoming' ? esc(time(g.start, true)) : esc(detail(g))) + '</span>';
+        return (fold ? '<details class="game game-fold" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="game-head">' + head + '</summary>'
+          : '<article class="game"><div class="game-head">' + head + '</div>') +
           (x.ps.length ? '<ul class="game-players">' + x.ps.map(function (p) {
             var mine = W.has(p.player);
             var col = F.lookColor(p.team);
@@ -432,8 +459,11 @@
                 return '<li>' + wrap('gp-pk' + (kh ? ' has-head' : ''), link(k)) + kh + '<b>' + esc(k.player) + '</b><span class="gp-pn">' +
                   bits.map(function (b, i) { return '<span>' + b + (i < bits.length - 1 ? '\u00a0·' : '') + '</span>'; }).join(' ') + '</span>' + (link(k) ? '</a>' : '</span>') + '</li>';
               }).join('') + '</ul></div>' : '') + '</li>';
-          }).join('') + '</ul>' : '<p class="game-quiet">No injury news for either team.</p>') + '</article>';
+          }).join('') + '</ul>' : '<p class="game-quiet">No injury news for either team.</p>') + (fold ? '</details>' : '</article>');
       }).join('');
+      Array.prototype.forEach.call(el.querySelectorAll('details.game-fold'), function (d) {
+        d.addEventListener('toggle', function () { openGames[d.dataset.key] = d.open; });
+      });
       // spec 28 part 1 (D-226): the server's line, once per page, under the first pickup list; none unless the feed carries it
       var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.gp-plist');
       if (first) first.insertAdjacentHTML('afterend', '<p class="gp-avail">' + esc(av) + '</p>');
