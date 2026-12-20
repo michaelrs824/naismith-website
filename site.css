@@ -246,6 +246,8 @@ section { border-top: 0; }
 .ac-picks { list-style: none; margin-top: 12px; border-top: 1px solid var(--border); }
 .ac-picks li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.93rem; }
 .ac-pn { font-weight: 600; }
+.ac-verb { font-size: 0.78rem; font-weight: 700; color: var(--text-2); white-space: nowrap; }  /* 12/20: Add for the lead pick, Watch for the rest */
+.ac-verb.v-add { color: var(--accent-2, #A78BFA); }
 .ac-picks .pill { margin-top: 0; font-size: 0.7rem; white-space: nowrap; }
 .ac-pd { margin-left: auto; font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--accent-2); }
 .ac-foot { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; gap: 10px; font-size: 0.82rem; color: var(--text-3); }

@@ -174,6 +174,10 @@
   var HEAD2 = /^(\S+)\s+([^:]+):\s+(.+?)\s+\(([A-Z]{2,4})(?:,\s*([A-Z]{1,2}(?:\/[A-Z]{1,2})*))?\)(?:\s+·\s+(.+))?$/;
   // "🎯 Add: Baylor Scheierman (SF), +6.3 FPTS/g (12+ team leagues) · 61% rostered"
   var PICK2 = /^(🎯|👀)\s+(Add|Watch):\s+(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+(?:\+([\d.]+) FPTS\/g|(more minutes))(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+\d+% rostered)?$/;
+  // spec 29 G role pick on X (12/18+): "👀 Kris Murray (PF), 20.4 FPTS/g since Nov 21", with or without "Add:"/"Watch:"
+  // and a tag/rostered tail. Unread, these lines fell into the card's news paragraph and the picks showed twice (12/20).
+  var PICK3 = /^(🔥|🎯|👀)\s+(?:(Add|Watch):\s+)?(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+([\d.]+) FPTS\/g since ([A-Z][a-z]{2} \d{1,2})(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+\d+% rostered)?$/;
+  var VERB = {Add: 'Add', Watch: 'Watch'};  // the server's verb for a pick (as X prints it); anything else: no verb
   var TAG2 = {'all leagues': 'All leagues', '12+ team leagues': '12+ team', 'deep leagues': 'Deep league'};
   // D-198 (Michael 12/13): site cards keep the tag key's marks, so the mark follows the tag (X keeps 🎯 for all leagues).
   var MARK2 = {'All leagues': '🔥', '12+ team': '🎯', 'Deep league': '👀'};
@@ -205,7 +209,9 @@
       var l = raw.trim(), p;
       if (!l) return;
       if ((p = l.match(PICK))) a.picks.push({icon: p[1], name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
-      else if ((p = l.match(PICK2))) a.picks.push({icon: MARK2[TAG2[p[7]]] || p[1], name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || ''});
+      else if ((p = l.match(PICK2))) a.picks.push({icon: MARK2[TAG2[p[7]]] || p[1], name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || '', verb: p[2]});
+      else if ((p = l.match(PICK3))) a.picks.push({icon: MARK2[TAG2[p[7]]] || p[1], name: p[3], delta: null, more: false, tag: TAG2[p[7]] || '',
+                                                   role: {num: p[5], since: p[6], text: p[5] + ' FPTS/g since ' + p[6]}, verb: p[2] || ''});
       else if (/^📰/.test(l)) a.source = cleanSource(l.replace(/^📰\s*/, ''));
       else if ((p = l.match(SOURCE2))) a.source = cleanSource(p[1].replace(/\s*·\s*$/, ''));  // the hashtag strip leaves " ·"
       else if (SKIP2.test(l)) return;
@@ -274,7 +280,7 @@
         (a.fpts ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div>' +
       (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
       (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
-        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) + nameLink(p.name, p.url, 'ac-pn') + '<span class="pill">' + esc(p.icon + ' ' + p.tag) +
+        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) + (p.verb ? '<span class="ac-verb v-' + p.verb.toLowerCase() + '">' + esc(p.verb) + ':</span>' : '') + nameLink(p.name, p.url, 'ac-pn') + '<span class="pill">' + esc(p.icon + ' ' + p.tag) +
           '</span><span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
           (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
@@ -328,7 +334,7 @@
       var rv = roleValue(r);
       if (!more && !rv && !isFinite(d)) return;
       out.push({icon: MARK2[tag] || '👀', name: r.player, delta: more || rv ? null : d.toFixed(1), more: more, role: rv, tag: tag,
-                url: pageUrl(r, r.player)});
+                url: pageUrl(r, r.player), verb: VERB[r.verb] || ''});  // spec 29 G: the X verb (Michael 12/20: cards follow Add/Watch)
     });
     return out;
   }
