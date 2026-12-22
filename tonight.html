@@ -187,6 +187,8 @@
     details.game-fold > summary::-webkit-details-marker { display: none; }
     details.game-fold > summary:focus-visible { outline: 2px solid var(--accent, #8B5CF6); outline-offset: 4px; border-radius: 8px; }
     .game-fold .game-teams { white-space: nowrap; }
+    #games details.game-fold { margin-top: 0; }  /* the page's details:first-of-type rule pushed the first card 8px down */
+    @media (max-width: 350px) { .game-fold .gs-faces .gs-head:nth-child(n+3) { display: none; } details.game-fold > summary { column-gap: 4px; } .gs-faces { margin-left: 0; } .game-fold .game-time { font-size: 0.74rem; } }  /* 320px: the + stays inside the card */
     .gs-faces { display: inline-flex; align-items: center; margin-left: 4px; flex: none; }
     .gs-head { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--card, #161B22); }
     .gs-head + .gs-head { margin-left: -8px; }
