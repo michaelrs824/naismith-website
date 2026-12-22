@@ -280,8 +280,9 @@
         (a.fpts ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div>' +
       (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
       (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
-        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) + (p.verb ? '<span class="ac-verb v-' + p.verb.toLowerCase() + '">' + esc(p.verb) + ':</span>' : '') + nameLink(p.name, p.url, 'ac-pn') + '<span class="pill">' + esc(p.icon + ' ' + p.tag) +
-          '</span><span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
+        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) + (p.verb ? '<span class="ac-verb v-' + p.verb.toLowerCase() + '">' + esc(p.verb) + ':</span>' : '') + nameLink(p.name, p.url, 'ac-pn') + (p.tag ? '<span class="pill">' + esc(p.icon + ' ' + p.tag) + '</span>' : '') +
+          '<span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
+          (p.owned ? '<span class="ac-cat">' + esc(p.owned) + '</span>' : '') +  // likely rostered (D-186), own row like the category line
           (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
       // he's back from this injury (feed injury_over, C-07): no pickups now; the green dot of a back card
@@ -305,6 +306,15 @@
       if (r && r.player && typeof c === 'string' && c.trim()) by[nkey(r.player)] = c.trim();
     });
     parts.picks.forEach(function (p) { p.cat = by[nkey(p.name)] || ''; });
+  }
+  // D-186, DP-14: the feed sends "owned" (share of ESPN leagues) only for a pick who is likely rostered already, and then
+  // often no league tag. Say so in the approved words; a missing tag shows no pill, never a default "Deep league".
+  function addOwned(parts, recs) {
+    var by = {};
+    (Array.isArray(recs) ? recs : []).forEach(function (r) {
+      if (r && r.player && typeof r.owned === 'number' && isFinite(r.owned)) by[nkey(r.player)] = 'Rostered in ' + Math.round(r.owned) + '% of ESPN leagues';
+    });
+    parts.picks.forEach(function (p) { p.owned = by[nkey(p.name)] || ''; });
   }
   // Each name on a card gets its page: the alert's player from event.player_url, each pickup from the
   // url of the recommendation with his name (nkey). A name the feed doesn't list: no link once the feed
@@ -330,7 +340,7 @@
     var out = [];
     (Array.isArray(recs) ? recs : []).forEach(function (r) {
       if (!r || !r.player) return;
-      var tag = r.tag || 'Deep league', d = Number(r.fpts_delta || 0), more = r.more_minutes === true;  // as the server's line prints it
+      var tag = r.tag || '', d = Number(r.fpts_delta || 0), more = r.more_minutes === true;
       var rv = roleValue(r);
       if (!more && !rv && !isFinite(d)) return;
       out.push({icon: MARK2[tag] || '👀', name: r.player, delta: more || rv ? null : d.toFixed(1), more: more, role: rv, tag: tag,
@@ -379,6 +389,7 @@
       if (parts && !parts.source) parts.source = cleanSource((a.event || {}).source);  // the tweet had no room for it, or predates saved text
       if (parts && a.injury_over === true && !parts.picks.length) parts.over = true;
       if (parts && parts.picks.length && !parts.over) addCats(parts, a.recommendations);
+      if (parts) addOwned(parts, a.recommendations);
       addLook(parts, a);
       return parts ? structured(parts, link, when, label, look) : card(text, link, when, label, look);
     }
