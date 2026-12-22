@@ -236,52 +236,66 @@
     <main id="main" class="help-page">
       <div class="hero legal help-hero">
         <h1>Help</h1>
-        <p class="lede">Using Naismith AI in an AI assistant? Start with <a href="#start">Getting started</a>. Using this website? See <a href="#website">Using the website</a>.</p>
+        <p class="lede">New here? Start with <a href="#pickups">How to read a pickup</a>. Something look wrong? <a href="#wrong">Tell us</a>. Using an AI assistant? See <a href="#start">Ask AI</a>.</p>
       </div>
 
       <div class="legal">
-      <h2 id="start">Getting started</h2>
-      <p>Naismith AI works inside ChatGPT, Claude, Gemini and Grok. Add it once, then ask about NBA injuries in plain words. The steps for each assistant are on the Ask AI page.</p>
-      <a class="btn btn-primary help-btn" href="/connector.html">Open the setup page</a>
+      <h2 id="pickups">How to read a pickup</h2>
+      <p>When a player is out, someone else plays more. A pickup is a teammate who should gain from it.</p>
 
-      <h2 id="fix">If something isn't working</h2>
-      <dl class="faq">
-        <dt>My assistant isn't using Naismith AI.</dt>
-        <dd>Mention it by name: "Ask Naismith AI who's out tonight." In ChatGPT or Gemini, type @ and pick Naismith AI.</dd>
-        <dt>It says a player is out, but I heard otherwise.</dt>
-        <dd>News moves fast. Every answer says when it was last updated and where the news came from. Check again before your lineup locks, and tell us if we got it wrong.</dd>
-        <dt>It can't find a player.</dt>
-        <dd>Partial or misspelled names work. Some two-way and newly signed players may not be listed yet.</dd>
-        <dt>It says it's busy.</dt>
-        <dd>We briefly limit very heavy use. Try again in a minute.</dd>
-        <dt>The numbers don't match my league.</dt>
-        <dd>Numbers use points scoring: points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1. In a category league, read them as a guide to who gets more minutes.</dd>
-      </dl>
+      <h3 class="help-h3">The number</h3>
+      <ul class="tag-list">
+        <li><strong>FPTS/g</strong>: fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
+        <li><strong>+5.3</strong> (example): extra FPTS/g while the injured player is out. Under +3 is a small gain.</li>
+        <li><strong>20.4 FPTS/g since Nov 21</strong> (example): the player's own average since that date, not a gain.</li>
+        <li><strong>+2.4 pts, +1.9 ast</strong> (example): extra stats per game, for category leagues.</li>
+      </ul>
 
-      <h2 id="limits">What it doesn't do</h2>
-      <p>It doesn't connect to your fantasy league, so it can't see your roster or matchups. You can paste your players into the chat and it will check them.</p>
-      <p>It doesn't give betting odds or standings. It covers player availability, the pickups an injury creates, rankings for your league settings, and comparing players.</p>
+      <h3 class="help-h3">The label</h3>
+      <ul class="tag-list">
+        <li><span aria-hidden="true">🔥</span> <strong>All leagues</strong>: worth adding in any league. In a 10-team league, look for this one.</li>
+        <li><span aria-hidden="true">🎯</span> <strong>12+ team</strong>: worth adding in 12+ team leagues</li>
+        <li><span aria-hidden="true">👀</span> <strong>Deep league</strong>: only worth adding in 14+ team leagues, even when the number is big</li>
+        <li><strong>Rostered in 72% of ESPN leagues</strong> (example): probably already taken in yours</li>
+      </ul>
+
+      <h3 class="help-h3">How long it lasts</h3>
+      <p>A gain lasts only while the injured player is out. Open the injured player's page to see the timeline, if one has been reported, and the next game.</p>
 
       <h2 id="website">Using the website</h2>
-      <p>You don't need an AI assistant to use the site.</p>
       <ul class="site-list">
         <li><a href="/tonight.html">Tonight's games</a>: every game tonight, with each team's injury news and who to pick up if a player sits.</li>
         <li><a href="/alerts.html">Alerts</a>: every injury alert from the last week. Filter by status or search a player or team.</li>
         <li><a href="/rankings">Rankings</a>: the waiver pickups for your league and how much each player helps across your league's categories, for your league type and size. Numbers are current form, not a rest-of-season projection.</li>
+        <li><a href="/strategy.html">Weekly strategy</a>: which teams play the most and fewest games this week.</li>
         <li><a href="/app.html#lookup">Lookup</a>: type a player's name to see the status and who gains from an absence.</li>
         <li><a href="/recap.html">Recap</a>: last night's top performers, breakouts and minutes to watch.</li>
       </ul>
-
-      <h3 class="help-h3">The star</h3>
       <p><span aria-hidden="true">☆</span> Star a player to save it on this device. Starred players show under Your players on the home page and on Tonight.</p>
 
-      <h3 class="help-h3">Labels on pickups</h3>
-      <ul class="tag-list">
-        <li><span aria-hidden="true">🔥</span> <strong>All leagues</strong>: worth adding in any league</li>
-        <li><span aria-hidden="true">🎯</span> <strong>12+ team</strong>: worth adding in 12+ team leagues</li>
-        <li><span aria-hidden="true">👀</span> <strong>Deep league</strong>: only worth adding in 14+ team leagues</li>
-        <li><strong>FPTS/g</strong>: fantasy points per game</li>
-      </ul>
+      <h2 id="wrong">If something looks wrong</h2>
+      <dl class="faq">
+        <dt>It says a player is out, but I heard otherwise.</dt>
+        <dd>News moves fast. The player's page shows when the status was last confirmed and where it came from. Check it again before your lineup locks. If it's still wrong, <a href="mailto:support@naismithai.com?subject=Wrong%20status">email us the player's name</a>.</dd>
+        <dt>The numbers don't match my league.</dt>
+        <dd>The + numbers use the points scoring above. For your own league, use <a href="/rankings">Rankings</a>, or tell your AI assistant your settings: "12 teams, 9 categories, I punt FT%."</dd>
+        <dt>It can't find a player.</dt>
+        <dd>Partial or misspelled names work. Some two-way and newly signed players may not be listed yet.</dd>
+      </dl>
+
+      <h2 id="start">Ask AI</h2>
+      <p>Naismith AI works inside ChatGPT, Claude, Gemini and Grok. Add it once, then ask about NBA injuries in plain words. The steps for each assistant are on the Ask AI page.</p>
+      <a class="btn btn-primary help-btn" href="/connector.html">Open the Ask AI page</a>
+      <dl class="faq">
+        <dt>My assistant isn't using Naismith AI.</dt>
+        <dd>Mention it by name: "Ask Naismith AI who's out tonight." In ChatGPT or Gemini, type @ and pick Naismith AI.</dd>
+        <dt>It says it's busy.</dt>
+        <dd>We briefly limit very heavy use. Try again in a minute.</dd>
+      </dl>
+
+      <h2 id="limits">What it doesn't do</h2>
+      <p>The website and Ask AI don't connect to your fantasy league, so they can't see your roster or matchups. In an AI assistant, you can paste your players into the chat and it will check them.</p>
+      <p>There are no betting odds or standings.</p>
 
       <h2 id="contact">Contact</h2>
       <p>Email <a href="mailto:support@naismithai.com?subject=Naismith%20AI%20help">support@naismithai.com</a> or message <a href="https://x.com/NaismithAIApp">@NaismithAIApp</a> on X. We read every message.</p>
