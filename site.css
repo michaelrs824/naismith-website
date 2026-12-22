@@ -619,3 +619,20 @@ a.pn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; bo
 .gp-phead { width: 28px; height: 28px; margin-right: 6px; vertical-align: middle; }
 @media (min-width: 900px) { .gp-phead { width: 30px; height: 30px; } }
 
+/* A team's abbreviation as a link to its page (D-274, feed.js teamLink). It keeps the look of the text it replaces,
+   with a quiet underline, because on Tonight and Recap the rest of the same row folds the game. */
+a.tlink { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--text-3); text-underline-offset: 4px; }
+a.tlink:hover { text-decoration-color: currentColor; }
+a.tlink:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; border-radius: 6px; }
+/* game headers: a 44px tap area around the text that moves nothing */
+summary a.tlink, .game-head a.tlink { position: relative; }
+summary a.tlink::after, .game-head a.tlink::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(44px, 100%); height: 44px; transform: translate(-50%, -50%); }
+/* Weekly strategy: lists read "LAC, PHX" with a mouse; on touch each team is its own 44px target */
+@media (pointer: coarse) {
+  .blk .teams { display: flex; flex-wrap: wrap; column-gap: 4px; }
+  .blk .teams .tsep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .blk .teams a.tlink { display: inline-flex; align-items: center; min-width: 48px; min-height: 44px; }
+}
+.grid tbody .t a.tlink { display: flex; align-items: center; min-height: 29px; }
+@media (pointer: coarse) { table.grid .t { width: 44px; } .grid tbody .t a.tlink { min-height: 44px; } }
+

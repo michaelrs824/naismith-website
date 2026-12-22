@@ -2,6 +2,7 @@
    Upgrades every <form data-player-search> that holds a text/search input:
    - suggestions as you type (min 2 letters, 250 ms debounce, stale requests cancelled, answers cached per query)
    - picking a suggestion opens /players/<slug>
+   - a team's name, city or abbreviation offers that team first and opens /teams/<slug> (D-274, 2026-12-22)
    - Search/Enter on part of a name opens the best match; no match shows a message under the box
    Without JavaScript the form still submits to /app.html?player=..., which redirects the same way.
    No dependencies. Text from the API is set with textContent, never as HTML. */
@@ -32,6 +33,37 @@
   function fits(name, words) {
     var nw = key(name).split(' ');
     return words.every(function (t) { return nw.some(function (w) { return w.indexOf(t) === 0; }); });
+  }
+  // Teams (D-274): name, city, abbreviation, then the short names people type. The list is here, so no server change.
+  var TEAMS = [['Atlanta', 'Hawks', 'ATL'], ['Boston', 'Celtics', 'BOS'], ['Brooklyn', 'Nets', 'BKN'], ['Charlotte', 'Hornets', 'CHA'],
+    ['Chicago', 'Bulls', 'CHI'], ['Cleveland', 'Cavaliers', 'CLE', 'cavs'], ['Dallas', 'Mavericks', 'DAL', 'mavs'], ['Denver', 'Nuggets', 'DEN'],
+    ['Detroit', 'Pistons', 'DET'], ['Golden State', 'Warriors', 'GSW'], ['Houston', 'Rockets', 'HOU'], ['Indiana', 'Pacers', 'IND'],
+    ['LA', 'Clippers', 'LAC', 'los angeles clippers'], ['Los Angeles', 'Lakers', 'LAL', 'la lakers'], ['Memphis', 'Grizzlies', 'MEM'],
+    ['Miami', 'Heat', 'MIA'], ['Milwaukee', 'Bucks', 'MIL'], ['Minnesota', 'Timberwolves', 'MIN', 'wolves'], ['New Orleans', 'Pelicans', 'NOP', 'pels'],
+    ['New York', 'Knicks', 'NYK'], ['Oklahoma City', 'Thunder', 'OKC'], ['Orlando', 'Magic', 'ORL'], ['Philadelphia', '76ers', 'PHI', 'sixers', 'philly'],
+    ['Phoenix', 'Suns', 'PHX'], ['Portland', 'Trail Blazers', 'POR', 'blazers'], ['Sacramento', 'Kings', 'SAC'], ['San Antonio', 'Spurs', 'SAS'],
+    ['Toronto', 'Raptors', 'TOR'], ['Utah', 'Jazz', 'UTA'], ['Washington', 'Wizards', 'WAS']].map(function (t) {
+      var full = t[0] + ' ' + t[1];
+      return {name: full, team: t[2], status: '', url: '/teams/' + slug(full), isTeam: true, city: key(t[0]),
+              words: [full, t[0], t[1]].concat(t.slice(2)).map(key)};
+    });
+  // {first: [...], last: [...]}: typed in full (or 4+ letters in) the team leads; three letters into a name ("bro",
+  // "mil") the players stay on top; two letters are always about players ("ja", "la").
+  function teamsFor(q) {
+    var k = key(q), whole = [], part = [];
+    if (k.length >= 3) TEAMS.forEach(function (t) {
+      if (t.words.indexOf(k) >= 0) whole.push(t);
+      else if (t.words.some(function (w) { return w.indexOf(k) === 0; })) part.push(t);
+    });
+    return k.length > 3 ? {first: whole.concat(part), last: []} : {first: whole, last: part};
+  }
+  function withTeams(q, players) { var t = teamsFor(q); return t.first.concat(players, t.last); }
+  // Search/Enter on a team typed in full opens it. A city that is also a found player's last name ("Washington") stays his.
+  function teamTyped(q, players) {
+    var k = key(q), hit = k.length < 3 ? [] : TEAMS.filter(function (t) { return t.words.indexOf(k) >= 0; });
+    if (hit.length !== 1) return null;
+    var his = hit[0].city === k && players.some(function (p) { var w = key(p.name).split(' '); return w.length > 1 && w.slice(1).indexOf(k) >= 0; });
+    return his ? null : hit[0];
   }
   function pageFor(name) { return '/players/' + slug(name); }
   function statusWord(s) {
@@ -112,7 +144,7 @@
     list.className = 'ps-list';
     list.id = listId;
     list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', 'Players');
+    list.setAttribute('aria-label', 'Players and teams');
     list.hidden = true;
     wrap.appendChild(list);
 
@@ -236,7 +268,7 @@
       clearTimeout(timer);
       if (ctl) { ctl.abort(); ctl = null; }
       if (q.length < MIN) { close(); items = []; shownFor = null; return; }
-      if (cache[key(q)]) { render(cache[key(q)], q); return; }
+      if (cache[key(q)]) { render(withTeams(q, cache[key(q)]), q); return; }
       timer = setTimeout(function () {
         ctl = window.AbortController ? new AbortController() : null;
         var mine = ctl;
@@ -244,8 +276,12 @@
           // a late answer for an older query never replaces a newer one
           if (mine !== ctl || clean(input.value) !== q) return;
           ctl = null;
-          if (document.activeElement === input) render(res, q);
-        }, function () { if (mine === ctl) ctl = null; });  // suggestions are optional; Search still works
+          if (document.activeElement === input) render(withTeams(q, res), q);
+        }, function (err) {  // suggestions are optional; Search still works, and a team needs no answer from the server
+          if (mine !== ctl) return;
+          ctl = null;
+          if (err !== 'aborted' && clean(input.value) === q && document.activeElement === input) render(withTeams(q, []), q);
+        });
       }, WAIT);
     }
 
@@ -257,7 +293,7 @@
       if (!q) { say("Type a player's name."); input.focus(); return; }
       if (q.length < MIN) { say('Type at least 2 letters of the name.'); input.focus(); return; }
       var k = key(q), exact = null;
-      items.forEach(function (p) { if (!exact && key(p.name) === k) exact = p; });
+      items.forEach(function (p) { if (!exact && key(p.name) === k) exact = p; });  // a player's or team's full name
       if (exact && shownFor !== null) { go(exact, replace); return; }
       clearTimeout(timer);
       if (ctl) { ctl.abort(); ctl = null; }
@@ -273,12 +309,14 @@
         if (mySeq !== seq) return;
         var best = null;
         res.forEach(function (p) { if (!best && key(p.name) === k) best = p; });
-        best = best || res[0];
+        best = best || teamTyped(q, res) || res[0] || teamsFor(q).first[0];
         if (best) { go(best, replace); return; }
         reset();
         say('No player found for "' + q + '". Check the spelling or try a last name.');
       }, function (err) {
         if (mySeq !== seq) return;
+        var team = teamTyped(q, []);
+        if (team) { go(team, replace); return; }
         reset();
         say(err === 'busy' ? 'Too many searches. Try again in a minute.'
                            : "Couldn't search right now. Check your connection and try again.");

@@ -270,6 +270,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
             <a class="nav-more-x" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
@@ -289,6 +290,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
             <a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
@@ -378,6 +380,7 @@
           <ul>
             <li><a href="/app.html#lookup">Player lookup</a></li>
             <li><a href="/injuries">Injury report</a></li>
+            <li><a href="/teams">Teams</a></li>
           </ul>
         </div>
         <div class="foot-group">
@@ -430,6 +433,9 @@
     function label(w) { return w.key === 'next' ? 'Next week' : (data.weeks.length > 1 ? 'Rest of this week' : 'This week'); }
     function wide() { return window.matchMedia && window.matchMedia('(min-width: 760px)').matches; }
 
+    // "LAC, PHX", each opening its team's page (D-274). On touch screens the commas give way to 44px targets (site.css).
+    function teamList(ts) { return ts.map(F.teamLink).join('<span class="tsep">, </span>'); }
+
     // Teams grouped by their count: "<b>4 games</b> LAC, PHX"
     function byCount(by, left) {
       var groups = {};
@@ -437,7 +443,7 @@
       return Object.keys(groups).sort(function (a, b) { return b - a; }).map(function (n) {
         n = +n;
         return '<li><b>' + (left ? (n === 0 ? 'None left' : n + ' left') : games(n)) + '</b> <span class="teams">' +
-          esc(groups[n].sort().join(', ')) + '</span></li>';
+          teamList(groups[n].sort()) + '</span></li>';
       }).join('');
     }
     function block(title, why, items) {
@@ -486,12 +492,12 @@
           pairs[k].push(b.team);
         });
         bl.push(block('Back-to-backs', 'Two games on back-to-back nights. Check the injury report before the second one.',
-          order.map(function (k) { return '<li><b>' + k + '</b> <span class="teams">' + esc(pairs[k].sort().join(', ')) + '</span></li>'; }).join('')));
+          order.map(function (k) { return '<li><b>' + k + '</b> <span class="teams">' + teamList(pairs[k].sort()) + '</span></li>'; }).join('')));
       }
       if (w.light && w.light.length) bl.push(block('Light nights',
         'Few teams play, so a player who does is easier to fit into your lineup.',
         w.light.map(function (n) { return '<li><b>' + n.dow + ' ' + md(n.date) + ' · ' + games(n.games) + '</b> <span class="teams">' +
-          esc(n.teams.join(', ')) + '</span></li>'; }).join('')));
+          teamList(n.teams) + '</span></li>'; }).join('')));
       if (w.heavy && w.heavy.length) bl.push(block('Busy nights',
         'Most teams play, so you may have more players than lineup spots.',
         w.heavy.map(function (n) { return '<li><b>' + n.dow + ' ' + md(n.date) + '</b> ' + games(n.games) + '</li>'; }).join('')));
@@ -507,7 +513,7 @@
       var rows = w.teams.map(function (r) {
         var n = left ? r.left : r.games, split = prev !== null && n !== prev;
         prev = n;
-        return '<tr' + (split ? ' class="split"' : '') + '><th scope="row" class="t">' + esc(r.team) + '</th>' +
+        return '<tr' + (split ? ' class="split"' : '') + '><th scope="row" class="t">' + F.teamLink(r.team) + '</th>' +
           r.slots.split('').map(function (s) {
             return '<td>' + (s === '1' ? '<span class="dot-g"></span><span class="vh">game</span>' :
                              s === '2' ? '<span class="dot-p"></span><span class="vh">played</span>' : '') + '</td>';

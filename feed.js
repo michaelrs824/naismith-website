@@ -238,6 +238,13 @@
     MIA: 'Miami Heat', MIL: 'Milwaukee Bucks', MIN: 'Minnesota Timberwolves', NOP: 'New Orleans Pelicans', NYK: 'New York Knicks',
     OKC: 'Oklahoma City Thunder', ORL: 'Orlando Magic', PHI: 'Philadelphia 76ers', PHX: 'Phoenix Suns', POR: 'Portland Trail Blazers',
     SAC: 'Sacramento Kings', SAS: 'San Antonio Spurs', TOR: 'Toronto Raptors', UTA: 'Utah Jazz', WAS: 'Washington Wizards'};
+  // D-274: a team's page, /teams/<full name> (the same slug rule as player pages; /teams/raptors is a 404).
+  // An abbreviation we don't know (a TBD opponent) stays plain text, never a dead link.
+  function teamUrl(t) { return TEAM_NAMES[t] ? '/teams/' + slug(TEAM_NAMES[t]) : ''; }
+  function teamLink(t) {
+    var u = teamUrl(t);
+    return u ? '<a class="tlink" href="' + u + '" aria-label="' + esc(t + ', ' + TEAM_NAMES[t]) + '">' + esc(t) + '</a>' : esc(t);
+  }
   // Spec 29 role picks (picks_engine_on): a pick with no gain ("fpts_delta": null) whose own average since the injured
   // player's absence began is the point: basis "role" with role_since, or the same-position projection with
   // absence_start. Approved shape (copy lane 12/15, Michael's 12/15 spec): "30.0 FPTS/g since Oct 26", no "+".
@@ -362,7 +369,7 @@
     CAT_NOTE: CAT_NOTE, hasCat: hasCat,
     catNote: function () { return '<p class="cat-note">' + esc(CAT_NOTE) + '</p>'; },
     esc: esc, ago: ago, card: card, X: X, parse: parse, cleanSource: cleanSource, slug: slug, plainDuration: plainDuration,
-    pageUrl: pageUrl, nameLink: nameLink,
+    pageUrl: pageUrl, nameLink: nameLink, teamUrl: teamUrl, teamLink: teamLink,
     // Look E: pass each /public/alerts response before drawing its cards; off unless look_e is true (spec 22 C2)
     useLook: useLook,
     // spec 29 role picks: {num, since, text} for a no-gain pick, else null

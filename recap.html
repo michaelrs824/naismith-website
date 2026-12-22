@@ -206,6 +206,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html" aria-current="page">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
             <a class="nav-more-x" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
@@ -225,6 +226,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html" aria-current="page">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
             <a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
@@ -285,6 +287,7 @@
           <ul>
             <li><a href="/app.html#lookup">Player lookup</a></li>
             <li><a href="/injuries">Injury report</a></li>
+            <li><a href="/teams">Teams</a></li>
           </ul>
         </div>
         <div class="foot-group">
@@ -440,13 +443,13 @@
       var games = [], byKey = {};
       lines.filter(function (l) { return l.minutes > 0; }).forEach(function (l) {
         var key = [l.team, l.opponent].sort().join('|');
-        if (!byKey[key]) { byKey[key] = {title: l.team + ' vs ' + l.opponent, rows: []}; games.push(byKey[key]); }
+        if (!byKey[key]) { byKey[key] = {teams: [l.team, l.opponent], rows: []}; games.push(byKey[key]); }
         byKey[key].rows.push(l);
       });
       if (!games.length) return '';
       return '<section class="rsec"><h2>Every line</h2>' + games.map(function (g) {
         g.rows.sort(function (a, b) { return (b.fpts || 0) - (a.fpts || 0); });
-        return '<details><summary>' + esc(g.title) + '</summary><ul class="rrows">' +
+        return '<details><summary><span>' + g.teams.map(F.teamLink).join(' vs ') + '</span></summary><ul class="rrows">' +
           g.rows.map(function (l) { return rowHtml(l.player, l.team, (l.fpts || 0).toFixed(1), statLine(l), ''); }).join('') +
           '</ul></details>';
       }).join('') + '</section>';
