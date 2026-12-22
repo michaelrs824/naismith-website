@@ -47,8 +47,8 @@
       return {name: full, team: t[2], status: '', url: '/teams/' + slug(full), isTeam: true, city: key(t[0]),
               words: [full, t[0], t[1]].concat(t.slice(2)).map(key)};
     });
-  // {first: [...], last: [...]}: typed in full (or 4+ letters in) the team leads; three letters into a name ("bro",
-  // "mil") the players stay on top; two letters are always about players ("ja", "la").
+  // {first: [...], last: [...]}: typed in full (or 4+ letters in) the team leads; three letters into a name ("bro")
+  // the players stay on top, while three that are a team's abbreviation ("mil", "den") count as typed in full; two letters are always about players ("ja", "la").
   function teamsFor(q) {
     var k = key(q), whole = [], part = [];
     if (k.length >= 3) TEAMS.forEach(function (t) {
