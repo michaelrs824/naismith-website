@@ -160,7 +160,8 @@
     var r = h('div', {class: 'nai-pl'});
     var star = o.star ? [] : [];
     r.appendChild(h('div', {class: 'nai-pl-top'}, pageLink(entry.name, p || news.s), h('span', {class: 'nai-pl-game'}, g ? gameText(team, g) : team)));
-    if (!g && o.noGame) {
+    if (!g && o.noGame && !team && news.kind === 'unread') { /* no answer about him: say nothing about a game either */ }
+    else if (!g && o.noGame) {
       var nx = nextGameWords(statusByKey[key(entry.name)]);   // the status feed's row, whatever his news
       r.appendChild(h('div', {class: 'nai-pl-line'}, nx ? t('s6') + ' · ' + t('n_next_game', {game: nx}) : t('s6')));
     }
@@ -168,6 +169,7 @@
       if (news.kind !== 'unread') r.appendChild(h('div', {class: 'nai-pl-st ' + cls}, answer(news.kind)));
       var bits = [], hurt = ['out', 'doubtful', 'questionable', 'probable'].indexOf(news.kind) >= 0;
       var part = hurt && ((p && p.injury) || (news.s && news.s.injury));
+      if (/^not reported$/i.test(part || '')) part = null;   // the status feed's word for "none given"
       if (part) bits.push(N.upperFirst(String(part)));
       // out: the Rankings words, "about 2 months (earliest back Dec 26)", when the feed sends them (out_length); else his length
       var dur = p ? F.plainDuration(p.duration) : (news.s ? F.plainDuration(news.s.timeline) : '');
@@ -265,7 +267,9 @@
   function drawList(into, entries, ix) {
     var g = drawGroups(into, entries, ix);
     // "Nothing to do tonight" needs an answer about every player with a game (RS-02)
-    var unsure = g.quiet.some(function (e) { return newsOf(e.name, ix).kind !== 'none'; });
+    var unsure = entries.some(function (e) {   // bench players too: the sentence says "all your players"
+      return ix.byTeam[e.team] && ['none', 'probable'].indexOf(newsOf(e.name, ix).kind) < 0;
+    });
     if (entries.length && !g.move.length && !unsure && (g.play.length || g.quiet.length)) into.appendChild(h('p', {class: 'nai-empty'}, t('s43')));
   }
   // 2 or more teams: All teams (today's merged list) and one tab per team; the last tab used on this browser opens
@@ -360,10 +364,21 @@
   // Players of his teams with a game tonight whom the Tonight feed doesn't name: their own status is asked for (RS-02)
   function unnamedNames() {
     var ix = index();
-    return accountEntries().filter(function (e) { return ix.byTeam[e.team] && !ix.inj[key(e.name)]; }).map(function (e) { return e.name; });
+    return accountEntries().filter(function (e) {
+      // a bench player the feed does name is asked for too: benchFor needs his form on the first draw
+      return ix.byTeam[e.team] && (!ix.inj[key(e.name)] || e.leagues.some(function (l) { return l.slot === 'bench'; }));
+    }).map(function (e) { return e.name; });
   }
   var PER_CALL = 30, MAX_CALLS = 5;   // the feed reads 30 names a call; anyone past the last call shows no word
+  var CALL_MS = 8000, statusSeq = 0;  // a call that hangs counts as no answer; an older round never overwrites a newer one
+  function within(promise, stop) {
+    return new Promise(function (done) {
+      var timer = setTimeout(function () { if (stop) stop.abort(); done(null); }, CALL_MS);
+      promise.then(function (d) { clearTimeout(timer); done(d); }, function () { clearTimeout(timer); done(null); });
+    });
+  }
   function starredStatus() {
+    var my = ++statusSeq;
     var seen = {}, names = W.names().concat(mode === 'in' && tonight ? unnamedNames().concat(benchNames()) : []).filter(function (n) {
       var k = typeof n === 'string' ? key(n) : '';
       if (!k || seen[k]) return false;
@@ -373,9 +388,11 @@
     var calls = [];
     for (var i = 0; i < names.length && calls.length < MAX_CALLS; i += PER_CALL) calls.push(names.slice(i, i + PER_CALL));
     return Promise.all(calls.map(function (some) {
-      return fetch(TAPI + '/public/status', {method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({players: some})}).then(function (r) { return r.ok ? r.json() : null; }).then(null, function () { return null; });
+      var stop = window.AbortController ? new AbortController() : null;
+      return within(fetch(TAPI + '/public/status', {method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({players: some}), signal: stop ? stop.signal : undefined}).then(function (r) { return r.ok ? r.json() : null; }), stop);
     })).then(function (all) {
+      if (my !== statusSeq) return;
       var fresh = {};
       all.forEach(function (d) {
         ((d && d.players) || []).forEach(function (p) { fresh[key(p.player)] = p; if (p.matched_from) fresh[key(p.matched_from)] = p; });
