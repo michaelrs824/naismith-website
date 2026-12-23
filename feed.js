@@ -282,15 +282,20 @@
     var L = a.look;
     return '<article class="acard k-' + a.kind + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
       '<div class="ac-top"><span class="ac-status"><i></i>' + esc(a.status) + '</span><span class="ac-time">' + esc(when) + '</span></div>' +
-      '<div class="ac-player">' + (L ? lookImg(LOOK.img, L.head, 'ac-head', a.player) : '') + W.star(a.player) + nameLink(a.player, a.url, 'ac-name') +
+      '<div class="ac-player">' + (L ? lookImg(LOOK.img, L.head, 'ac-head', a.player) : '') + W.star(a.player) +
+        // the name, then his team and FPTS/g on one line under it, however long the name is (SW-08)
+        '<div class="ac-who">' + nameLink(a.player, a.url, 'ac-name') + '<div class="ac-sub">' +
         (L ? lookImg(LOOK.logo, L.logo, 'ac-logo', TEAM_NAMES[a.team] || a.team) : '') + '<span class="ac-team">' + esc(a.team) + '</span>' +
-        (a.fpts ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div>' +
+        (a.fpts ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div></div></div>' +
       (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
       (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
-        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) + (p.verb ? '<span class="ac-verb v-' + p.verb.toLowerCase() + '">' + esc(p.verb) + ':</span>' : '') + nameLink(p.name, p.url, 'ac-pn') + (p.tag ? '<span class="pill">' + esc(p.icon + ' ' + p.tag) + '</span>' : '') +
-          '<span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta)) + '</span>' +
+        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) +
+          // the pickup, then his number with its unit and the league tag under it, as on Tonight (SW-08)
+          '<div class="ac-pb"><div class="ac-pl">' + (p.verb ? '<span class="ac-verb v-' + p.verb.toLowerCase() + '">' + esc(p.verb) + ':</span> ' : '') + nameLink(p.name, p.url, 'ac-pn') + '</div>' +
+          '<div class="ac-pv"><span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta) + '<small> FPTS/g</small>') + '</span>' +
+          (p.tag ? '<span class="pill">' + esc(p.icon + ' ' + p.tag) + '</span>' : '') + '</div>' +
           (p.owned ? '<span class="ac-cat">' + esc(p.owned) + '</span>' : '') +  // likely rostered (D-186), own row like the category line
-          (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</li>';  // category line, own row (site.css)
+          (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</div></li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
       // he's back from this injury (feed injury_over, C-07): no pickups now; the green dot of a back card
       (a.over ? '<p class="ac-over"><i></i>No longer out. No pickups now.</p>' : '') +

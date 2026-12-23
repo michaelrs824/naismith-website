@@ -1522,53 +1522,6 @@
   </div>
 
   <main id="main">
-    <!-- ═══ INJURIES PAGE ═══ -->
-    <div class="page" id="page-injuries">
-      <div class="feed-header">
-        <div class="feed-title-row">
-          <h2 class="feed-title">Injury feed</h2>
-          <div class="feed-stats">
-            <div class="feed-stat">
-              <div class="feed-stat-value red" id="statOut">—</div>
-              <div class="feed-stat-label">Out</div>
-            </div>
-            <div class="feed-stat">
-              <div class="feed-stat-value amber" id="statGTD">—</div>
-              <div class="feed-stat-label">GTD</div>
-            </div>
-            <div class="feed-stat">
-              <div class="feed-stat-value green" id="statAlerts">—</div>
-              <div class="feed-stat-label">Alerts Today</div>
-            </div>
-          </div>
-        </div>
-        <div class="feed-filters">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="critical">Critical</button>
-          <button class="filter-btn" data-filter="out">Out</button>
-          <button class="filter-btn" data-filter="gtd">GTD</button>
-          <button class="filter-btn" data-filter="returning">Returning</button>
-          <div class="sort-dropdown" id="sortDropdown" onclick="toggleSortMenu()">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h12M3 18h6"/></svg>
-            <span id="sortLabel">Recent</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-            <div class="sort-menu" id="sortMenu">
-              <div class="sort-option active" data-sort="recent">Most Recent<span class="sort-desc">Newest updates first</span></div>
-              <div class="sort-option" data-sort="severity">Severity<span class="sort-desc">Critical alerts first</span></div>
-              <div class="sort-option" data-sort="impact">Biggest Impact<span class="sort-desc">Highest FPTS upside first</span></div>
-            </div>
-          </div>
-          <input type="text" class="feed-search" id="feedSearch" placeholder="Search player or team...">
-        </div>
-      </div>
-      <div class="feed-list" id="feedList">
-        <div class="loading-state" id="feedLoading">
-          <div class="loading-spinner"></div>
-          <p>Loading injury feed...</p>
-        </div>
-      </div>
-    </div>
-
     <!-- ═══ LOOKUP PAGE ═══ -->
     <div class="page active" id="page-lookup">
       <div class="lookup-container">
@@ -1752,71 +1705,10 @@
     });
 
     // ═══════════════════════════════════════════
-    //  INJURY FEED
+    //  LAST ALERT (the dot beside the tabs)
     // ═══════════════════════════════════════════
-    let allAlerts = [];
-    let activeFilter = 'all';
-    let activeSort = 'recent'; // 'recent' | 'severity' | 'impact'
-
-    // Normalize the nested API response into a flat structure
-    function normalizeAlert(raw) {
-      const evt = raw.event || {};
-      const rawRecs = (raw.top_recommendations || raw.recommendations || []).map(r => ({
-        player: r.player || '',
-        action: r.action || 'PICKUP',
-        fpts_delta: r.fpts_delta || 0,
-        role: window.NaismithFeed && window.NaismithFeed.roleValue ? window.NaismithFeed.roleValue(r) : null,  // spec 29 role pick
-        available_in_league: r.available_in_league ?? null,
-        remaining_games: r.remaining_games || null,
-        favorable_matchup: r.favorable_matchup || false,
-        tough_matchup: r.tough_matchup || false,
-      }));
-      // Deduplicate pickup recs by player name
-      const seenRecs = new Set();
-      const recs = rawRecs.filter(r => {
-        const k = r.player.toLowerCase();
-        if (seenRecs.has(k)) return false;
-        seenRecs.add(k);
-        return true;
-      });
-
-      // Detect transactions
-      const evtType = evt.event_type || '';
-      const isTransaction = evtType.includes('WAIV') || evtType.includes('TRADE') || evtType.includes('TRANSACTION');
-
-      // Map event_type to a display status
-      const typeMap = {
-        'INJURY_OUT': 'OUT',
-        'INJURY_RETURN': 'RETURNING',
-        'INJURY_QUESTIONABLE': 'QUESTIONABLE',
-        'RETURNING_TO_ACTIVE': 'RETURNING',
-        'INJURY_DOUBTFUL': 'DOUBTFUL',
-        'INJURY_DTD': 'DAY-TO-DAY',
-        'INJURY_SUSPENDED': 'SUSPENDED',
-      };
-      const status = typeMap[evtType] || evtType || 'UNKNOWN';
-
-      return {
-        id: raw.id,
-        player_name: evt.player_name || '',
-        team: evt.player_team || '',
-        status: status,
-        severity: (evt.severity || 'MEDIUM').toUpperCase(),
-        detail: evt.detail || '',
-        duration_estimate: evt.duration_estimate || null,
-        source: evt.source || '',
-        matchup: evt.matchup || null,
-        timestamp: raw.timestamp || raw.source_timestamp || '',
-        source_timestamp: raw.source_timestamp || '',
-        recommendations: recs,
-        avg_fpts: raw.graph_match?.avg_fpts || raw.avg_fpts || 0,
-        is_transaction: isTransaction,
-      };
-    }
-
+    // The injury feed itself lives on /alerts.html. Its old hidden copy here drew the feed's text as HTML (RS-09): removed.
     async function fetchAlerts() {
-      const feedList = document.getElementById('feedList');
-
       try {
         const res = await fetchT(`${API_BASE}/public/alerts?tweeted_only=true`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1831,316 +1723,16 @@
           live = mins < 60 ? `Last alert ${mins}m ago` : mins < 1440 ? `Last alert ${Math.round(mins / 60)}h ago` : `Last alert ${Math.round(mins / 1440)}d ago`;
         }
         document.getElementById('statusText').textContent = live;
-
-        const rawAlerts = data.alerts || [];
-        // Deduplicate: keep the first (most recent) alert per player+status
-        const seen = new Set();
-        const deduped = rawAlerts.filter(raw => {
-          const key = `${(raw.event?.player_name || '').toLowerCase()}:${raw.event?.event_type || ''}`;
-          if (seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-        allAlerts = deduped.map(normalizeAlert);
-        updateStats();
-        renderAlerts();
       } catch (err) {
         console.error('Feed fetch error:', err);
         document.getElementById('statusDot').classList.add('offline');
         document.getElementById('statusText').textContent = 'Offline';
-        feedList.innerHTML = `
-          <div class="error-state">
-            <p>Couldn't load. Try again in a minute.</p>
-            <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-muted);">${err.message}</p>
-            <button class="retry-btn" onclick="fetchAlerts()">Retry</button>
-          </div>`;
       }
     }
-
-    function updateStats() {
-      let outCount = 0, gtdCount = 0;
-      const today = new Date().toISOString().split('T')[0];
-      let todayCount = 0;
-
-      allAlerts.forEach(a => {
-        const status = a.status;
-        if (status === 'OUT' || status === 'SUSPENDED') outCount++;
-        else if (['QUESTIONABLE', 'DAY-TO-DAY', 'DOUBTFUL'].includes(status)) gtdCount++;
-
-        if (a.timestamp && a.timestamp.startsWith(today)) todayCount++;
-      });
-
-      document.getElementById('statOut').textContent = outCount;
-      document.getElementById('statGTD').textContent = gtdCount;
-      document.getElementById('statAlerts').textContent = todayCount || allAlerts.length;
-    }
-
-    function renderAlerts() {
-      const feedList = document.getElementById('feedList');
-      const search = (document.getElementById('feedSearch').value || '').toLowerCase();
-
-      let filtered = allAlerts;
-
-      if (activeFilter === 'critical') {
-        filtered = filtered.filter(a => a.severity === 'HIGH' || a.severity === 'CRITICAL');
-      } else if (activeFilter === 'out') {
-        filtered = filtered.filter(a => a.status === 'OUT' || a.status === 'SUSPENDED');
-      } else if (activeFilter === 'gtd') {
-        filtered = filtered.filter(a => ['QUESTIONABLE', 'DAY-TO-DAY', 'DOUBTFUL'].includes(a.status));
-      } else if (activeFilter === 'returning') {
-        filtered = filtered.filter(a => a.status === 'RETURNING');
-      }
-
-      if (search) {
-        filtered = filtered.filter(a => {
-          return a.player_name.toLowerCase().includes(search)
-            || a.team.toLowerCase().includes(search)
-            || a.detail.toLowerCase().includes(search);
-        });
-      }
-
-      // Sort — matches iOS app sort modes exactly
-      if (activeSort === 'severity') {
-        const sevOrder = { 'CRITICAL': 0, 'HIGH': 1, 'MEDIUM': 2, 'LOW': 3 };
-        filtered = [...filtered].sort((a, b) => {
-          const sa = sevOrder[a.severity] ?? 4;
-          const sb = sevOrder[b.severity] ?? 4;
-          if (sa !== sb) return sa - sb;
-          return new Date(b.source_timestamp || b.timestamp) - new Date(a.source_timestamp || a.timestamp);
-        });
-      } else if (activeSort === 'impact') {
-        filtered = [...filtered].sort((a, b) => {
-          const da = (a.recommendations?.[0]?.fpts_delta) || 0;
-          const db = (b.recommendations?.[0]?.fpts_delta) || 0;
-          if (da !== db) return db - da; // highest impact first
-          return new Date(b.source_timestamp || b.timestamp) - new Date(a.source_timestamp || a.timestamp);
-        });
-      }
-      // 'recent' = default API order (newest first), no re-sort needed
-
-      if (filtered.length === 0) {
-        feedList.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-icon">&#x1F3C0;</div>
-            <p>${search ? 'No alerts matching your search' : 'No injury alerts right now'}</p>
-          </div>`;
-        return;
-      }
-
-      feedList.innerHTML = filtered.map((alert, i) => renderAlertCard(alert, i)).join('');
-    }
-
-    function formatDateFull(ts) {
-      if (!ts) return { text: '', stale: false };
-      try {
-        const dt = new Date(ts);
-        const local = dt;
-        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        const datePart = `${months[local.getMonth()]} ${local.getDate()}`;
-        const diff = Date.now() - dt.getTime();
-        const mins = Math.floor(diff / 60000);
-        let relative;
-        if (mins < 1) relative = 'Just now';
-        else if (mins < 60) relative = `${mins}m ago`;
-        else if (mins < 1440) relative = `${Math.floor(mins / 60)}h ago`;
-        else if (mins < 2880) relative = 'Yesterday';
-        else {
-          const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-          relative = days[local.getDay()];
-        }
-        return { text: `${datePart} · ${relative}`, stale: mins > 1440 };
-      } catch (e) { return { text: '', stale: false }; }
-    }
-
-    function renderAlertCard(alert, index) {
-      const { player_name, status, team, detail, recommendations, timestamp, severity, source, matchup, is_transaction } = alert;
-
-      // Severity bar — matches iOS: CRITICAL=red, HIGH=orange, MEDIUM=yellow, LOW=blue, transaction=purple
-      let sevClass = 'severity-medium';
-      let badgeClass = 'badge-dtd';
-      let badgeText = status;
-
-      if (is_transaction) {
-        sevClass = 'severity-transaction';
-        badgeClass = 'badge-dtd';
-      } else if (severity === 'CRITICAL' || status === 'OUT' || status === 'SUSPENDED') {
-        sevClass = 'severity-critical';
-        badgeClass = 'badge-out';
-      } else if (severity === 'HIGH' || status === 'DOUBTFUL') {
-        sevClass = 'severity-high';
-        badgeClass = 'badge-doubtful';
-      } else if (status === 'QUESTIONABLE' || status === 'DAY-TO-DAY') {
-        sevClass = 'severity-medium';
-        badgeClass = 'badge-questionable';
-        badgeText = status === 'DAY-TO-DAY' ? 'GTD' : status;
-      } else if (status === 'RETURNING') {
-        sevClass = 'severity-low';
-        badgeClass = 'badge-returning';
-        badgeText = 'RETURNING';
-      }
-
-      // Full date (iOS style: "Mar 20 · 3h ago")
-      const dateInfo = formatDateFull(alert.source_timestamp || timestamp);
-      const dateStr = dateInfo.text;
-      const staleClass = dateInfo.stale ? ' stale' : '';
-
-      // Pickup chips with action badges
-      const chips = recommendations.slice(0, 3).map(r => {
-        const sign = r.fpts_delta >= 0 ? '+' : '';
-        const isSell = r.action === 'SELL' || r.action === 'MONITOR_DOWN';
-        const actionClass = r.action === 'PICKUP' ? 'action-pickup' : isSell ? 'action-sell' : 'action-monitor';
-        const actionText = r.action === 'PICKUP' ? 'PICKUP' : isSell ? 'SELL' : 'MONITOR';
-        return `<div class="pickup-chip">
-          <span class="action-badge ${actionClass}">${actionText}</span>
-          <span>${r.player}</span>
-          ${r.available_in_league === true ? '<span class="yahoo-badge yahoo-fa">Yahoo FA</span>' : ''}
-          ${r.available_in_league === false ? '<span class="yahoo-badge yahoo-rostered">Rostered</span>' : ''}
-          <span class="pickup-delta">${r.role ? r.role.text : sign + r.fpts_delta.toFixed(1)}</span>
-        </div>`;
-      }).join('');
-
-      // Expanded detail rows with full badges
-      const detailRows = recommendations.map((r, ri) => {
-        const sign = r.fpts_delta >= 0 ? '+' : '';
-        const isSell = r.action === 'SELL' || r.action === 'MONITOR_DOWN';
-        const actionClass = r.action === 'PICKUP' ? 'action-pickup' : isSell ? 'action-sell' : 'action-monitor';
-        const actionText = r.action === 'PICKUP' ? 'PICKUP' : isSell ? 'SELL' : 'MONITOR';
-        const yahooHtml = r.available_in_league === true
-          ? '<span class="yahoo-badge yahoo-fa" style="margin-left:6px">Yahoo FA</span>'
-          : r.available_in_league === false
-          ? '<span class="yahoo-badge yahoo-rostered" style="margin-left:6px">Rostered</span>'
-          : '';
-        const gamesHtml = r.remaining_games ? `<span class="games-badge" style="margin-left:4px">${r.remaining_games}G</span>` : '';
-        const matchupHtml = r.favorable_matchup
-          ? '<span class="ease-badge ease-easy" style="margin-left:4px">EASY</span>'
-          : r.tough_matchup
-          ? '<span class="ease-badge ease-tough" style="margin-left:4px">TOUGH</span>'
-          : '';
-        return `<div class="pickup-detail-row">
-          <div class="pickup-detail-left">
-            <div class="pickup-rank">${ri + 1}</div>
-            <div>
-              <div class="pickup-detail-name">
-                <span class="action-badge ${actionClass}" style="margin-right:6px">${actionText}</span>
-                ${r.player}${yahooHtml}${gamesHtml}${matchupHtml}
-              </div>
-            </div>
-          </div>
-          <div class="pickup-detail-right">
-            <div class="pickup-stat">
-              <div class="pickup-stat-value" style="color: ${r.role ? 'var(--text)' : r.fpts_delta >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">${r.role ? r.role.num : sign + r.fpts_delta.toFixed(1)}</div>
-              <div class="pickup-stat-label">${r.role ? 'FPTS/G since ' + r.role.since : 'FPTS/G'}</div>
-            </div>
-          </div>
-        </div>`;
-      }).join('');
-
-      // Footer: matchup + source + date
-      const matchupHtml = matchup ? `<span class="matchup-badge">${matchup}</span>` : '';
-      const sourceHtml = source ? `<span class="alert-source">${source}</span>` : '';
-
-      return `<div class="alert-card" id="alert-${index}">
-        <div class="alert-main" onclick="toggleAlert(${index})">
-          <div class="alert-severity ${sevClass}"></div>
-          <div class="alert-body">
-            <div class="alert-top-row">
-              <span class="alert-player-name">${player_name} — ${badgeText}</span>
-              <span class="alert-time${staleClass}">${dateStr}</span>
-            </div>
-            <div class="alert-meta">
-              <span class="alert-badge ${badgeClass}">${badgeText}</span>
-              ${team ? `<span class="alert-team">${team}</span>` : ''}
-              ${alert.avg_fpts >= 10 ? `<span class="alert-fpts">${alert.avg_fpts.toFixed(1)} FPTS/g</span>` : ''}
-            </div>
-            ${detail ? `<div class="alert-detail">${detail}</div>` : ''}
-            ${chips ? `<div class="alert-pickups">${chips}</div>` : ''}
-            <div class="alert-footer">
-              ${matchupHtml}
-              ${sourceHtml}
-            </div>
-          </div>
-          <div class="alert-expand">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-          </div>
-        </div>
-        ${recommendations.length > 0 ? `
-        <div class="alert-detail-panel">
-          <div class="detail-section">
-            <div class="detail-section-title">Waiver targets</div>
-            ${detailRows}
-          </div>
-        </div>` : ''}
-      </div>`;
-    }
-
-    function toggleAlert(index) {
-      document.getElementById(`alert-${index}`).classList.toggle('expanded');
-    }
-
-    // Filters
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeFilter = btn.dataset.filter;
-        renderAlerts();
-      });
-    });
-
-    document.getElementById('feedSearch').addEventListener('input', renderAlerts);
-
-    // Sort dropdown
-    function toggleSortMenu() {
-      document.getElementById('sortMenu').classList.toggle('open');
-    }
-    document.querySelectorAll('.sort-option').forEach(opt => {
-      opt.addEventListener('click', (e) => {
-        e.stopPropagation();
-        activeSort = opt.dataset.sort;
-        document.getElementById('sortLabel').textContent =
-          activeSort === 'recent' ? 'Recent' : activeSort === 'severity' ? 'Severity' : 'Impact';
-        document.querySelectorAll('.sort-option').forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-        document.getElementById('sortMenu').classList.remove('open');
-        renderAlerts();
-      });
-    });
-    // Close sort menu on outside click
-    document.addEventListener('click', (e) => {
-      const dd = document.getElementById('sortDropdown');
-      if (dd && !dd.contains(e.target)) {
-        document.getElementById('sortMenu').classList.remove('open');
-      }
-    });
 
     // ═══════════════════════════════════════════
     //  PLAYER SEARCH (uses /search/players — same as iOS app)
     // ═══════════════════════════════════════════
-    let playerIndex = []; // kept for What-If beneficiary fallback
-
-    function buildPlayerIndexFromAlerts() {
-      const seen = new Set();
-      allAlerts.forEach(a => {
-        if (a.player_name) seen.add(a.player_name);
-        (a.recommendations || []).forEach(r => {
-          if (r.player) seen.add(r.player);
-        });
-      });
-      seen.forEach(name => {
-        if (!playerIndex.find(p => p.name.toLowerCase() === name.toLowerCase())) {
-          const alert = allAlerts.find(a => a.player_name === name);
-          playerIndex.push({
-            key: name.toLowerCase().replace(/\s+/g, '-'),
-            name: name,
-            team: alert?.team || '',
-            position: '',
-            avg_fpts: alert?.avg_fpts || 0,
-            avg_min: 0,
-          });
-        }
-      });
-    }
-
     async function searchPlayers(query) {
       if (!query || query.trim().length < 2) return [];
       try {
@@ -2549,7 +2141,7 @@
     // ═══════════════════════════════════════════
     //  INIT
     // ═══════════════════════════════════════════
-    fetchAlerts().then(buildPlayerIndexFromAlerts);
+    fetchAlerts();
     // Suggestions don't wait for the alerts feed (they use /public/search)
     setupAutocomplete('comparePlayerA', 'acListA');
     setupAutocomplete('comparePlayerB', 'acListB');
@@ -2593,9 +2185,9 @@
       if (b) b.focus();
     })();
 
-    // Auto-refresh feed every 2 minutes
+    // Refresh the "Last alert" line every 2 minutes
     setInterval(() => {
-      fetchAlerts().then(buildPlayerIndexFromAlerts);
+      fetchAlerts();
     }, 120000);
   </script>
 

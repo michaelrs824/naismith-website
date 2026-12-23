@@ -379,7 +379,10 @@ Source: NBA injury report · #FantasyNBA</div>
         fetch(API + '/public/alerts?site=true&hours=168&limit=200').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }),
         fetch(API + '/public/pickups').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
         // each player's status now, the same answer as his page and the connector (DP-01)
-        fetch(API + '/public/status?players=' + encodeURIComponent(names.join(','))).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+        // The feed answers 30 names at a time. If it fails, the list says it couldn't load, never "no injury news" (RS-24)
+        Promise.all(names.reduce(function (g, n, i) { if (i % 30) g[g.length - 1].push(n); else g.push([n]); return g; }, []).map(function (g) {
+          return fetch(API + '/public/status?players=' + encodeURIComponent(g.join(','))).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+        })).then(function (all) { return {players: all.reduce(function (o, d) { return o.concat(d.players || []); }, [])}; })
       ]).then(function (res) {
         var alerts = res[0].alerts || [], board = res[1] || {}, now = {};
         ((res[2] || {}).players || []).forEach(function (p) { now[W.key(p.player)] = p; if (p.matched_from) now[W.key(p.matched_from)] = p; });

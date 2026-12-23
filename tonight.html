@@ -188,17 +188,25 @@
     details.game-fold > summary:focus-visible { outline: 2px solid var(--accent, #8B5CF6); outline-offset: 4px; border-radius: 8px; }
     .game-fold .game-teams { white-space: nowrap; }
     #games details.game-fold { margin-top: 0; }  /* the page's details:first-of-type rule pushed the first card 8px down */
-    @media (max-width: 350px) { .game-fold .gs-faces .gs-head:nth-child(n+3) { display: none; } details.game-fold > summary { column-gap: 4px; } .gs-faces { margin-left: 0; } .game-fold .game-time { font-size: 0.74rem; } }  /* 320px: the + stays inside the card */
     .gs-faces { display: inline-flex; align-items: center; margin-left: 4px; flex: none; }
     .gs-head { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--card, #161B22); }
     .gs-head + .gs-head { margin-left: -8px; }
     .gs-more { margin-left: 4px; font-size: 0.75rem; color: var(--text-2); font-weight: 600; }
-    @media (max-width: 420px) {
+    .gs-more.m3, .gs-more.m2, .gs-more.m1 { display: none; }
+    @media (max-width: 480px), (min-width: 760px) and (max-width: 899px) {  /* a phone, or two columns on an upright iPad (SW-14) */
+      details.game-fold > summary { column-gap: 7px; }
+      .gs-more.m4 { display: none; } .gs-more.m3 { display: inline; }
       .game-fold .game-teams { font-size: 1.2rem; white-space: nowrap; }
       .gs-head { width: 24px; height: 24px; }
       .gs-faces .gs-head:nth-child(n+4) { display: none; }
       .game-fold .game-time { font-size: 0.8rem; }
     }
+    @media (max-width: 374px) {  /* the + stays inside the card, also for a live game with a long clock */
+      details.game-fold > summary { column-gap: 4px; }
+      .game-fold .gs-faces .gs-head:nth-child(n+3), .gs-more.m3 { display: none; } .gs-more.m2 { display: inline; }
+      .gs-faces { margin-left: 0; } .game-fold .game-time { font-size: 0.74rem; }
+    }
+    @media (max-width: 335px) { .game-fold .gs-faces .gs-head:nth-child(n+2), .gs-more.m2 { display: none; } .gs-more.m1 { display: inline; } }
     .game .gp-avail { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-2); }
     .game .gp-pk { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 3px 0; text-decoration: none; line-height: 1.3; }
     .game .gp-pk b { overflow-wrap: anywhere; }
@@ -437,7 +445,8 @@
         var mineHere = x.ps.some(function (p) { return W.has(p.player) || p.pickups.some(function (k) { return W.has(k.player); }); });
         var open = !fold || (key in openGames ? openGames[key] : mineHere);
         var faces = x.ps.slice(0, 4).map(function (p) { return F.lookHead(p.nba_id, p.player, 'gs-head'); }).join('');
-        var more = x.ps.length > 4 && faces ? '<span class="gs-more">+' + (x.ps.length - 4) + '</span>' : '';
+        // how many more than the faces shown: 4, fewer where the header is narrow (the styles above hide the rest)
+        var more = !faces ? '' : [4, 3, 2, 1].map(function (k) { return x.ps.length > k ? '<span class="gs-more m' + k + '">+' + (x.ps.length - k) + '</span>' : ''; }).join('');
         var head = '<span class="game-teams">' + g.teams.map(F.teamLink).join(' vs ') + '</span>' + state +
           (fold && faces ? '<span class="gs-faces" aria-hidden="true">' + faces + more + '</span>' : '') +
           '<span class="game-time">' + (g.state === 'upcoming' ? esc(time(g.start, true)) : esc(detail(g))) + '</span>';
@@ -454,7 +463,7 @@
               (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' ? 'Pick up:' : 'If out:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
                 // "+9.4 · 🔥 All leagues · under 1% owned": each "·" stays with the part before it, so no line starts with one
                 var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
-                var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + '</span>'];
+                var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + ' FPTS/g</span>'];
                 if (k.tag) bits.push('<span class="pill">' + esc((k.icon ? k.icon + ' ' : '') + k.tag) + '</span>');
                 if (k.owned != null) bits.push('<span class="owned">' + owned(k.owned) + '</span>');
                 var kh = F.lookHead(k.nba_id, k.player, 'ac-ph gp-phead');
@@ -489,10 +498,18 @@
     });
     chips();
 
+    // Two refreshes in a row missed (or never answered): no green dot over old statuses; say when they are from (RS-10)
+    var okAt = 0, tries = 0;
+    function old() {
+      if (!data || !data.generated_at || Date.now() - okAt < 230000) return;
+      document.getElementById('dot').className = 'dot';
+      document.getElementById('live').hidden = false;
+      document.getElementById('updated').textContent = 'Could not refresh. Showing ' + time(data.generated_at, true) + '.';
+    }
     function load() {
       fetch(API + '/public/tonight').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(function (d) {
-          data = d;
+          data = d; okAt = Date.now();
           F.useLook(d);  // look E: off unless the server's look_e is on
           var gs = d.games || [];
           var starts = gs.map(function (g) { return g.start; }).filter(Boolean).sort();
@@ -508,15 +525,20 @@
             (up.length ? (begun ? ' · next tip ' : ' · first tip ') + time(up[0], true) : '');
           render();
         })
-        .catch(function () {
-          if (data) return;  // a failed refresh keeps the games already on screen
+        .catch(function (why) {
+          if (data) return old();  // a failed refresh keeps the games already on screen
+          // not loaded yet: again in about 10 s, a few times, before the 2-minute refresh. 503 is the server saying it's
+          // still loading after a restart, so "Loading…" stays up for the first of those (QA-196).
+          tries += 1;
+          if (tries <= 8) setTimeout(function () { if (!data) load(); }, 9000 + Math.random() * 3000);
+          if (why === 503 && tries <= 3) return;
           slate(false, 'Couldn\'t load tonight\'s games. Try again in a minute.');
           document.getElementById('live').hidden = true;
         });
     }
     if (window.matchMedia && window.matchMedia('(min-width: 760px)').matches) document.getElementById('t-key').open = true;
     load();
-    setInterval(load, 120000);  // statuses change fast before tip-off
+    setInterval(function () { old(); load(); }, 120000);  // statuses change fast before tip-off
   })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>

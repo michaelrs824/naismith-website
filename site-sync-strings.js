@@ -194,7 +194,7 @@ window.NAI_STRINGS = {
   n_paste_espn: "ESPN: paste for now.",                   // replaces #31 ("ESPN and Fantrax: paste for now.") now Fantrax has its own box
   e_fx_bad: "That doesn't look like a Fantrax Secret ID.",
   e_fx_refused: "Fantrax didn't accept that Secret ID.",
-  e_fx_down: "Fantrax isn't answering right now. Try again in a minute.",
+  e_fx_down: "Fantrax isn't answering right now. Try again later.",
   e_fx_none: "No NBA leagues came back for that Secret ID.",
   e_fx_many: "Too many tries. Wait an hour and try again.",
 

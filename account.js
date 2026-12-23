@@ -70,6 +70,7 @@
 
   // ---- sign in (screen 2) ----
   function signInView() {
+    feed = null; found = null; sleeperUser = ''; replacing = null; openCards = {}; forgetFx();   // signed out or expired: forget it all
     setHeader(t('s1')); title(t('s1'));
     var box = h('div', {class: 'nai-gbtn'}), err = msg();
     show(
@@ -299,7 +300,8 @@
     out.addEventListener('click', function () {
       busy(out, true);
       N.request('POST', '/me/signout', {}).then(function (res) {
-        if (res.status === 200) { feed = null; return signInView(); }
+        // a fresh page: nothing the last person typed or found stays in memory on a shared computer (RS-25)
+        if (res.status === 200) { signInView(); location.reload(); return; }
         busy(out, false); say(addMsg, N.errorText(res, 'signout'));
       });
     });
