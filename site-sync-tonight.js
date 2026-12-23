@@ -363,11 +363,14 @@
   }
   // Players of his teams with a game tonight whom the Tonight feed doesn't name: their own status is asked for (RS-02)
   function unnamedNames() {
-    var ix = index();
-    return accountEntries().filter(function (e) {
-      // a bench player the feed does name is asked for too: benchFor needs his form on the first draw
-      return ix.byTeam[e.team] && (!ix.inj[key(e.name)] || e.leagues.some(function (l) { return l.slot === 'bench'; }));
-    }).map(function (e) { return e.name; });
+    var ix = index(), first = [], last = [];
+    accountEntries().forEach(function (e) {
+      if (!ix.byTeam[e.team]) return;
+      if (!ix.inj[key(e.name)]) first.push(e.name);
+      // a bench player the feed does name is asked for too, after the others: benchFor needs his form on the first draw
+      else if (e.leagues.some(function (l) { return l.slot === 'bench'; })) last.push(e.name);
+    });
+    return first.concat(last);
   }
   var PER_CALL = 30, MAX_CALLS = 5;   // the feed reads 30 names a call; anyone past the last call shows no word
   var CALL_MS = 8000, statusSeq = 0;  // a call that hangs counts as no answer; an older round never overwrites a newer one
