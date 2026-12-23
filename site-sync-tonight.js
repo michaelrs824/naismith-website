@@ -56,17 +56,20 @@
     var dow = new Date(date).getUTCDay();
     return DAYS[dow] + ' ' + m[3] + ' ' + m[4];
   }
-  // {kind: out|doubtful|questionable|probable|none, p: feed row or null}
+  // {kind: out|doubtful|questionable|probable|none|noreport|unread, p: feed row or null}. The Tonight feed leaves out
+  // injured players under 12 FPTS/g, so "not in the feed" is not "no injury reported" (RS-02): that takes his own row from
+  // the status feed. noreport: his last ruling was for a finished game. unread: no answer about him, so no word is shown.
   function newsOf(name, ix) {
     var p = ix.inj[key(name)];
     if (p) return {kind: p.status === 'QUESTIONABLE' && p.probable ? 'probable' : p.status.toLowerCase(), p: p};
     var s = statusByKey[key(name)];
     if (s && ['out', 'doubtful', 'questionable', 'probable'].indexOf(s.status) >= 0) return {kind: s.status, p: null, s: s};
-    return {kind: 'none', p: null};
+    if (!s) return {kind: 'unread', p: null};
+    return {kind: s.stale ? 'noreport' : 'none', p: null, s: s};
   }
   function answer(kind) {
     return {out: t('r_ans_out'), doubtful: t('r_ans_doubtful'), questionable: t('r_ans_questionable'),
-      probable: t('r_ans_probable'), none: t('r_ans_none')}[kind];
+      probable: t('r_ans_probable'), none: t('r_ans_none'), noreport: t('r_ans_no_report')}[kind];
   }
   function pageLink(name, o) {
     var u = F.pageUrl(o || null, name);
@@ -153,7 +156,7 @@
   function row(entry, ix, o) {
     var news = newsOf(entry.name, ix), p = news.p, team = entry.team || (news.s && news.s.team) || '';
     var g = ix.byTeam[team];
-    var cls = {out: 'out', doubtful: 'doubtful', questionable: 'questionable', probable: 'ok', none: 'quiet'}[news.kind];
+    var cls = {out: 'out', doubtful: 'doubtful', questionable: 'questionable', probable: 'ok', none: 'quiet', noreport: 'quiet'}[news.kind];
     var r = h('div', {class: 'nai-pl'});
     var star = o.star ? [] : [];
     r.appendChild(h('div', {class: 'nai-pl-top'}, pageLink(entry.name, p || news.s), h('span', {class: 'nai-pl-game'}, g ? gameText(team, g) : team)));
@@ -162,20 +165,20 @@
       r.appendChild(h('div', {class: 'nai-pl-line'}, nx ? t('s6') + ' · ' + t('n_next_game', {game: nx}) : t('s6')));
     }
     else {
-      r.appendChild(h('div', {class: 'nai-pl-st ' + cls}, answer(news.kind)));
-      var bits = [];
-      var part = (p && p.injury) || (news.s && news.s.injury);
+      if (news.kind !== 'unread') r.appendChild(h('div', {class: 'nai-pl-st ' + cls}, answer(news.kind)));
+      var bits = [], hurt = ['out', 'doubtful', 'questionable', 'probable'].indexOf(news.kind) >= 0;
+      var part = hurt && ((p && p.injury) || (news.s && news.s.injury));
       if (part) bits.push(N.upperFirst(String(part)));
       // out: the Rankings words, "about 2 months (earliest back Dec 26)", when the feed sends them (out_length); else his length
       var dur = p ? F.plainDuration(p.duration) : (news.s ? F.plainDuration(news.s.timeline) : '');
       var len = news.kind === 'out' && ((p && p.out_length) || (news.s && news.s.out_length)) || dur;
       if (len && (news.kind === 'out' || news.kind === 'doubtful')) bits.push(len);
       var upd = (p && p.updated) || (news.s && news.s.status_updated_at);
-      if (upd && news.kind !== 'none') bits.push(t('s3', {time: N.etWhen(upd)}));
+      if (upd && hurt) bits.push(t('s3', {time: N.etWhen(upd)}));
       if (bits.length) r.appendChild(h('div', {class: 'nai-pl-line'}, bits.join(' · ')));
     }
     if (entry.leagues && entry.leagues.length) r.appendChild(h('div', {class: 'nai-pl-line'}, slotLine(entry.leagues)));
-    if (news.kind !== 'none' && news.kind !== 'probable' && g) { var s = sitsLine(entry, news, ix, !!entry.leagues); if (s) r.appendChild(s); }
+    if (['out', 'doubtful', 'questionable'].indexOf(news.kind) >= 0 && g) { var s = sitsLine(entry, news, ix, !!entry.leagues); if (s) r.appendChild(s); }
     return r;
   }
 
@@ -261,7 +264,9 @@
   }
   function drawList(into, entries, ix) {
     var g = drawGroups(into, entries, ix);
-    if (entries.length && !g.move.length && (g.play.length || g.quiet.length)) into.appendChild(h('p', {class: 'nai-empty'}, t('s43')));
+    // "Nothing to do tonight" needs an answer about every player with a game (RS-02)
+    var unsure = g.quiet.some(function (e) { return newsOf(e.name, ix).kind !== 'none'; });
+    if (entries.length && !g.move.length && !unsure && (g.play.length || g.quiet.length)) into.appendChild(h('p', {class: 'nai-empty'}, t('s43')));
   }
   // 2 or more teams: All teams (today's merged list) and one tab per team; the last tab used on this browser opens
   // (naismith.tonightTab; All teams when that team is gone). Tabs: buttons, aria-selected, arrows / Home / End.
@@ -352,18 +357,30 @@
     });
     return out;
   }
+  // Players of his teams with a game tonight whom the Tonight feed doesn't name: their own status is asked for (RS-02)
+  function unnamedNames() {
+    var ix = index();
+    return accountEntries().filter(function (e) { return ix.byTeam[e.team] && !ix.inj[key(e.name)]; }).map(function (e) { return e.name; });
+  }
+  var PER_CALL = 30, MAX_CALLS = 5;   // the feed reads 30 names a call; anyone past the last call shows no word
   function starredStatus() {
-    statusByKey = {};
-    var seen = {}, names = W.names().concat(mode === 'in' && tonight ? benchNames() : []).filter(function (n) {
+    var seen = {}, names = W.names().concat(mode === 'in' && tonight ? unnamedNames().concat(benchNames()) : []).filter(function (n) {
       var k = typeof n === 'string' ? key(n) : '';
       if (!k || seen[k]) return false;
       seen[k] = true;
       return n.trim() && n.length <= 60 && n.indexOf(',') < 0;
-    }).slice(0, 40);
-    if (!names.length) return Promise.resolve();
-    return fetch(TAPI + '/public/status', {method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({players: names})}).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (d) {
-      ((d && d.players) || []).forEach(function (p) { statusByKey[key(p.player)] = p; if (p.matched_from) statusByKey[key(p.matched_from)] = p; });
+    });
+    var calls = [];
+    for (var i = 0; i < names.length && calls.length < MAX_CALLS; i += PER_CALL) calls.push(names.slice(i, i + PER_CALL));
+    return Promise.all(calls.map(function (some) {
+      return fetch(TAPI + '/public/status', {method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({players: some})}).then(function (r) { return r.ok ? r.json() : null; }).then(null, function () { return null; });
+    })).then(function (all) {
+      var fresh = {};
+      all.forEach(function (d) {
+        ((d && d.players) || []).forEach(function (p) { fresh[key(p.player)] = p; if (p.matched_from) fresh[key(p.matched_from)] = p; });
+      });
+      statusByKey = fresh;
     });
   }
   var seq = 0;
