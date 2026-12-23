@@ -1,17 +1,17 @@
 # Naismith AI
 
-> Naismith AI turns NBA news into fantasy moves: who gains, who loses, and what to do, in plain words. On X, at naismithai.com, and in ChatGPT, Claude, Gemini and Grok. Free, no account. Each alert shows the injured player's fantasy points per game and up to three pickups, tagged by league size.
+> Naismith AI turns NBA news into fantasy moves: who gains, who loses, and what to do, in plain words. On X, at naismithai.com, and in ChatGPT, Claude, Gemini and Grok. Free, no account. Each alert shows the injured player's status and injury, and up to three pickups, tagged by league size.
 
-Last updated: 2026-12-01
+Last updated: 2026-12-23
 
 ## Facts
 
 - Free. No app, no account. Alerts are on X; naismithai.com has Rankings and a player lookup.
 - Posts when a player is ruled out, listed doubtful or questionable, gets a new timeline, or leaves a game. If the player returns within about four hours, it replies under that post.
-- Each pickup shows a projected fantasy-points-per-game gain (leaning on what the pickup actually did in games the injured player already missed; otherwise a conservative model projection), and a tag from strongest to weakest: All leagues, 12+ team, Deep league. Players averaging 32+ aren't suggested.
+- Each pickup shows a projected fantasy-points-per-game gain (leaning on what the pickup actually did in games the injured player already missed; otherwise a conservative model projection), and a tag from strongest to weakest: All leagues, 12+ team, Deep league.
 - Sources: the official NBA injury report and trusted NBA reporters.
 - An AI model writes each one-line summary, and it is checked against the original report. Mistakes still happen.
-- A recap thread follows each night's games: top performers, breakouts and minutes to watch, with full stat lines.
+- A recap follows each night's games: top performers, breakouts and minutes to watch. Every line from last night is at naismithai.com/recap.
 - Scoring: points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, three-pointers 0.5, turnovers -1.
 - Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.
 
