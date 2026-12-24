@@ -301,7 +301,7 @@
       busy(out, true);
       N.request('POST', '/me/signout', {}).then(function (res) {
         // a fresh page: nothing the last person typed or found stays in memory on a shared computer (RS-25)
-        if (res.status === 200) { signInView(); location.reload(); return; }
+        if (res.status === 200 || res.status === 401) { signInView(); location.reload(); return; }   // 401: already signed out
         busy(out, false); say(addMsg, N.errorText(res, 'signout'));
       });
     });

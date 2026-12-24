@@ -229,7 +229,7 @@ section { border-top: 0; }
 /* Alert cards: structured, equal height in the grid */
 .acard { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
 .ac-top { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; }
-.ac-status { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text); }
+.ac-status { min-width: 0; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text); }
 .ac-status i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--text-3); }
 .k-out .ac-status i { background: #F85149; }
 .k-gtd .ac-status i { background: #D29922; }
@@ -241,7 +241,7 @@ section { border-top: 0; }
 .ac-name { font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.05; }
 .ac-team { color: var(--text-2); font-size: 0.85rem; font-weight: 600; }
 .ac-who { flex: 1; min-width: 0; }
-.ac-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.ac-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .ac-fp { margin-left: 4px; font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1; white-space: nowrap; color: var(--text); }
 .ac-fp small { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.72rem; color: var(--text-2); }
 .ac-news { color: var(--text-2); font-size: 0.93rem; margin-top: 8px; }
@@ -254,7 +254,7 @@ section { border-top: 0; }
 .ac-pb { flex: 1; min-width: 0; }
 .ac-pl { overflow-wrap: anywhere; }
 .ac-pv { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 1px; }
-.ac-pd { font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--accent-2); white-space: nowrap; }
+.ac-pd { font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--accent-2); }   /* wraps: a dated number is long at 200% text */
 .ac-pd small { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.75rem; color: var(--text-2); }
 .ac-foot { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; gap: 10px; font-size: 0.82rem; color: var(--text-3); }
 .ac-foot a { color: var(--accent-2); text-decoration: none; font-weight: 600; white-space: nowrap; }

@@ -192,21 +192,16 @@
     .gs-head { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--card, #161B22); }
     .gs-head + .gs-head { margin-left: -8px; }
     .gs-more { margin-left: 4px; font-size: 0.75rem; color: var(--text-2); font-weight: 600; }
-    .gs-more.m3, .gs-more.m2, .gs-more.m1 { display: none; }
+    .gs-head[hidden], .gs-faces[hidden] { display: none; }
+    details.game-fold > summary.tight { flex-wrap: wrap; }  /* no room even without faces (large text): the time goes under the teams */
+    .game-head .game-state.live { margin-top: 0; }  /* .live is also the page's status line, with a top margin */
     @media (max-width: 480px), (min-width: 760px) and (max-width: 899px) {  /* a phone, or two columns on an upright iPad (SW-14) */
       details.game-fold > summary { column-gap: 7px; }
-      .gs-more.m4 { display: none; } .gs-more.m3 { display: inline; }
       .game-fold .game-teams { font-size: 1.2rem; white-space: nowrap; }
       .gs-head { width: 24px; height: 24px; }
-      .gs-faces .gs-head:nth-child(n+4) { display: none; }
       .game-fold .game-time { font-size: 0.8rem; }
     }
-    @media (max-width: 374px) {  /* the + stays inside the card, also for a live game with a long clock */
-      details.game-fold > summary { column-gap: 4px; }
-      .game-fold .gs-faces .gs-head:nth-child(n+3), .gs-more.m3 { display: none; } .gs-more.m2 { display: inline; }
-      .gs-faces { margin-left: 0; } .game-fold .game-time { font-size: 0.74rem; }
-    }
-    @media (max-width: 335px) { .game-fold .gs-faces .gs-head:nth-child(n+2), .gs-more.m2 { display: none; } .gs-more.m1 { display: inline; } }
+    @media (max-width: 374px) { details.game-fold > summary { column-gap: 4px; } .gs-faces { margin-left: 0; } .game-fold .game-time { font-size: 0.74rem; } }
     .game .gp-avail { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-2); }
     .game .gp-pk { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 3px 0; text-decoration: none; line-height: 1.3; }
     .game .gp-pk b { overflow-wrap: anywhere; }
@@ -214,7 +209,7 @@
     .game .gp-pk .owned { font-size: 0.78rem; }
     /* League tag: same pill as pickups.html (icon + tag), sized to sit on the gain line */
     .game .gp-pk .pill { display: inline-block; font-size: 0.72rem; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 0 7px; line-height: 1.45; white-space: nowrap; }
-    .game .gp-pn > span { white-space: nowrap; }
+    .game .gp-pn > span { min-width: 0; }  /* each part moves down whole; one wider than the row (200% text) wraps */
     section .star-note { margin-top: 18px; }
     .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
     .next-links a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-decoration: none; }
@@ -408,6 +403,7 @@
     function detail(g) {
       var t = String(g.detail || '');
       if (g.state === 'final') t = t.replace(/^final\s*\/?\s*/i, '');
+      if (g.state === 'live' && /^in progress$/i.test(t)) t = '';  // the Live mark beside it says so
       return t;
     }
     function empty(html) { document.getElementById('games').innerHTML = '<p class="empty">' + html + '</p>'; }
@@ -418,6 +414,26 @@
       if (!on) document.getElementById('games').innerHTML = '<p class="empty">' + msg + '</p>' +
         document.querySelector('#next .next-links').outerHTML;
     }
+
+    // A folded game's header stays on one line inside its card: as many faces as fit (up to 4), and "+N" for the rest (SW-14)
+    function fit() {
+      Array.prototype.forEach.call(document.querySelectorAll('#games .gs-faces'), function (box) {
+        var head = box.parentNode, imgs = box.querySelectorAll('.gs-head'), more = box.querySelector('.gs-more'), n = imgs.length;
+        head.classList.remove('tight');
+        for (;; n--) {
+          Array.prototype.forEach.call(imgs, function (im, i) { im.hidden = i >= n; });
+          more.textContent = box.dataset.n > n ? '+' + (box.dataset.n - n) : '';
+          box.hidden = !n;
+          if (!n) { head.classList.add('tight'); return; }
+          if (head.scrollWidth <= head.clientWidth) return;
+        }
+      });
+    }
+    window.addEventListener('resize', fit);
+    document.getElementById('games').addEventListener('error', function () { setTimeout(fit, 0); }, true);  // a photo that didn't load is removed
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    // the reader's text size changed while the page is open
+    if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(fit); }).observe(document.getElementById('games'));
 
     var openGames = {};  // game key -> open (true/false) once the reader taps it
     function gameKey(g) { return (g.teams || []).join('-') + '|' + (g.start || ''); }
@@ -445,10 +461,8 @@
         var mineHere = x.ps.some(function (p) { return W.has(p.player) || p.pickups.some(function (k) { return W.has(k.player); }); });
         var open = !fold || (key in openGames ? openGames[key] : mineHere);
         var faces = x.ps.slice(0, 4).map(function (p) { return F.lookHead(p.nba_id, p.player, 'gs-head'); }).join('');
-        // how many more than the faces shown: 4, fewer where the header is narrow (the styles above hide the rest)
-        var more = !faces ? '' : [4, 3, 2, 1].map(function (k) { return x.ps.length > k ? '<span class="gs-more m' + k + '">+' + (x.ps.length - k) + '</span>' : ''; }).join('');
         var head = '<span class="game-teams">' + g.teams.map(F.teamLink).join(' vs ') + '</span>' + state +
-          (fold && faces ? '<span class="gs-faces" aria-hidden="true">' + faces + more + '</span>' : '') +
+          (fold && faces ? '<span class="gs-faces" aria-hidden="true" data-n="' + x.ps.length + '">' + faces + '<span class="gs-more"></span></span>' : '') +
           '<span class="game-time">' + (g.state === 'upcoming' ? esc(time(g.start, true)) : esc(detail(g))) + '</span>';
         return (fold ? '<details class="game game-fold" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="game-head">' + head + '</summary>'
           : '<article class="game"><div class="game-head">' + head + '</div>') +
@@ -458,7 +472,7 @@
             var head = F.lookHead(p.nba_id, p.player, 'ac-ph gp-head');
             return '<li class="' + (mine ? 'mine-row' : '') + (head ? ' look-e' : '') + '"' + (col ? ' style="--team:' + col + '"' : '') + '><div class="gp-top">' + head + W.star(p.player) +
               wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
-              '<span class="gp-status ' + p.status + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
+              '<span class="gp-status ' + esc(p.status) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(0) + '<small> FPTS/g</small></span></div>' +
               (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' ? 'Pick up:' : 'If out:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
                 // "+9.4 · 🔥 All leagues · under 1% owned": each "·" stays with the part before it, so no line starts with one
@@ -472,6 +486,7 @@
               }).join('') + '</ul></div>' : '') + '</li>';
           }).join('') + '</ul>' : '<p class="game-quiet">No injury news for either team.</p>') + (fold ? '</details>' : '</article>');
       }).join('');
+      fit();
       Array.prototype.forEach.call(el.querySelectorAll('details.game-fold'), function (d) {
         d.addEventListener('toggle', function () { openGames[d.dataset.key] = d.open; });
       });
@@ -499,17 +514,18 @@
     chips();
 
     // Two refreshes in a row missed (or never answered): no green dot over old statuses; say when they are from (RS-10)
-    var okAt = 0, tries = 0;
+    var missed = 0, tries = 0;
     function old() {
-      if (!data || !data.generated_at || Date.now() - okAt < 230000) return;
+      if (!data || !data.generated_at || missed < 2) return;
       document.getElementById('dot').className = 'dot';
       document.getElementById('live').hidden = false;
       document.getElementById('updated').textContent = 'Could not refresh. Showing ' + time(data.generated_at, true) + '.';
     }
     function load() {
+      missed += 1;  // back to 0 when it answers
       fetch(API + '/public/tonight').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(function (d) {
-          data = d; okAt = Date.now();
+          data = d; missed = 0;
           F.useLook(d);  // look E: off unless the server's look_e is on
           var gs = d.games || [];
           var starts = gs.map(function (g) { return g.start; }).filter(Boolean).sort();

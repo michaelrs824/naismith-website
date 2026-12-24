@@ -392,7 +392,7 @@
       opts = opts || {};
       var text = a.tweet_text || headline(a);
       if (!text) return null;
-      var link = a.tweet_id ? X + a.tweet_id : null, label = 'Original post';  // its numbers are as posted (C-07)
+      var link = /^\d+$/.test(a.tweet_id || '') ? X + a.tweet_id : null, label = 'Original post';  // its numbers are as posted (C-07)
       var parts = cardParts(a), when = opts.when || ago(a.timestamp);
       var who = (parts && parts.player) || (a.event || {}).player_name;
       if (parts) addUrls(parts, a);
