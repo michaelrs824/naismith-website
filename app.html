@@ -1866,7 +1866,7 @@
     //  COMPARE
     // ═══════════════════════════════════════════
     const CMP_ROWS = [
-      {key: 'avg_fpts', label: 'Projected FPTS/g'},
+      {key: 'avg_fpts', label: 'FPTS/g'},
       {key: 'avg_min', label: 'Minutes'},
       {key: 'avg_pts', label: 'Points'},
       {key: 'avg_reb', label: 'Rebounds'},
@@ -1922,7 +1922,7 @@
         const A = buildPlayerStats(stA, dA), B = buildPlayerStats(stB, dB);
         const both = A.hasStats && B.hasStats;
 
-        // Higher projected FPTS/g gets the badge, only when both have numbers and neither is out (L-11)
+        // Higher FPTS/g gets the badge, only when both have numbers and neither is out (L-11)
         // No green and no badge at all when either player is out
         const noneOut = both && stA.status !== 'out' && stB.status !== 'out';
         let top = null;
@@ -1966,10 +1966,10 @@
         if (!both) {
           [A, B].filter(P => !P.hasStats).forEach(P => lines.push(`${plink(P.name)} has no stats yet, so there's nothing to compare.`));
         } else {
-          if (A.avg_fpts === B.avg_fpts) lines.push(`Both are projected for <strong>${A.avg_fpts.toFixed(1)}</strong> FPTS/g.`);
+          if (A.avg_fpts === B.avg_fpts) lines.push(`Both are at <strong>${A.avg_fpts.toFixed(1)}</strong> FPTS/g.`);
           else {
             const [hi, lo] = A.avg_fpts > B.avg_fpts ? [A, B] : [B, A];
-            lines.push(`${plink(hi.name)} is projected for more FPTS/g: <strong>${hi.avg_fpts.toFixed(1)}</strong> to ${lo.avg_fpts.toFixed(1)}.`);
+            lines.push(`${plink(hi.name)} is higher in FPTS/g: <strong>${hi.avg_fpts.toFixed(1)}</strong> to ${lo.avg_fpts.toFixed(1)}.`);
           }
           if (!aheadA || !aheadB) { const lead = aheadA ? A : aheadB ? B : null;
             if (lead) lines.push(`${escH(lead.name)} is higher in ${Math.max(aheadA, aheadB) === CMP_ROWS.length ? 'all ' + CMP_ROWS.length : Math.max(aheadA, aheadB) + ' of ' + CMP_ROWS.length} per-game stats.`); }
@@ -2014,10 +2014,10 @@
         pid: ri.player_id || null,  // NBA person id: the headshot (look E)
         games_current: games,
         // One rule for everyone (C-12): the server's stats_basis ("current" or "projection") isn't the games count
-        // (Jenkins and Reed, both 17 games, had one each), and both are projection numbers (Jenkins "current":
-        // 30.0 here, 28.5 FPTS/g season on his page). So the note says that, the same for every player.
+        // (Jenkins and Reed, both 17 games, had one each), and both are the connector's current form, 6 of 6
+        // players on 12/23 (D-299, D-302: never "projected"). So the note says that, the same for every player.
         basisNote: games === 0 ? 'No games this season. These numbers are from earlier seasons.'
-          : 'Per-game numbers from the projection.',
+          : 'Per-game numbers on current form.',
       };
     }
 
