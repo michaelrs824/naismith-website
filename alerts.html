@@ -375,6 +375,7 @@
       document.getElementById('list').innerHTML = view.length
         ? (F.hasCat(html) ? F.catNote() : '') + '<div class="feed" style="margin-top:0">' + html.join('') + '</div>'
         : emptyText();
+      if (F.settleOver) F.settleOver(document.getElementById('list'), API);
       var more = document.getElementById('more');
       more.style.display = shown < view.length ? 'flex' : 'none';
       more.textContent = 'Show more (' + (view.length - shown) + ' left)';

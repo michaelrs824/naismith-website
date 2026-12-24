@@ -278,6 +278,64 @@
       for (var i = 0; i < recs.length; i++) if (recs[i] && nkey(recs[i].player) === nkey(p.name)) { p.head = recs[i].nba_id; break; }
     });
   }
+  // The line under a card whose injury isn't current any more (feed injury_over, C-07). That flag also comes on when a
+  // ruling was only for a game that is over, and then nobody has said he is back (SW-20: Anthony Davis, the morning after).
+  // 'back': he has played or been cleared, with the green dot of a back card. 'norule': his page's words, no dot.
+  // Until his status is read ('ask') the line keeps its height and says nothing.
+  var OVER = {};   // nkey(name) -> 'back', 'norule' or '' (his status fits neither: no line); 'ask' while it is being read
+  function overLine(kind, name) {
+    if (kind === 'back') return '<p class="ac-over"><i></i>No longer out. No pickups now.</p>';
+    if (kind === 'norule') return '<p class="ac-over">No ruling yet for the next game.</p>';
+    return '<p class="ac-over" data-over="' + esc(name) + '">&nbsp;</p>';
+  }
+  // This feed doesn't say why a row is stale, and the official report for a game (out from the evening before) may list him
+  // available or leave him out. So "No ruling yet" is said only while his next game is after tomorrow; nearer, no line.
+  // now: a Date, only for tests.
+  function rulingDue(st, now) {
+    var m = /^(\d\d)\/(\d\d) /.exec(st.next_game || '');   // "12/26 at UTA, 5:00 PM ET"
+    if (!m) return true;
+    var d = {};
+    new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric'})
+      .formatToParts(now || new Date()).forEach(function (p) { d[p.type] = +p.value; });
+    var today = Date.UTC(d.year, d.month - 1, d.day), game = Date.UTC(d.year, m[1] - 1, +m[2]);
+    if (game < today - 60 * 864e5) game = Date.UTC(d.year + 1, m[1] - 1, +m[2]);   // December to January
+    return game - today <= 864e5;
+  }
+  function overKind(st) {
+    if (st.stale) return rulingDue(st) ? '' : 'norule';
+    return st.status === 'available' || st.status === 'no_current_injury_news' ? 'back' : '';
+  }
+  // Call after putting cards in the page: fills the blank lines in root from /public/status (30 names at a time), once
+  // per player and visit. If it can't be read the line goes, until the next visit: never "No longer out" unread.
+  function settleOver(root, api) {
+    function each(fn) {
+      Array.prototype.forEach.call(root.querySelectorAll('.ac-over[data-over]'), function (el) { fn(el, nkey(el.getAttribute('data-over'))); });
+    }
+    function paint() {
+      each(function (el, k) {
+        if (OVER[k] === 'ask') return;
+        if (OVER[k]) el.outerHTML = overLine(OVER[k]); else el.remove();
+      });
+    }
+    var names = [];
+    each(function (el, k) {
+      if (OVER[k] === undefined) { OVER[k] = 'ask'; names.push(el.getAttribute('data-over')); }
+    });
+    paint();
+    for (var i = 0; i < names.length; i += 30) (function (g) {
+      fetch(api + '/public/status?players=' + encodeURIComponent(g.join(',')))
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+        .then(function (d) {
+          (d.players || []).forEach(function (p) { OVER[nkey(p.player)] = overKind(p); if (p.matched_from) OVER[nkey(p.matched_from)] = overKind(p); });
+          g.forEach(function (n) { if (OVER[nkey(n)] === 'ask') OVER[nkey(n)] = ''; });
+          paint();
+        })
+        .catch(function () {
+          g.forEach(function (n) { if (OVER[nkey(n)] === 'ask') OVER[nkey(n)] = ''; });
+          paint();
+        });
+    })(names.slice(i, i + 30));
+  }
   function structured(a, link, when, linkLabel, look) {
     var L = a.look;
     return '<article class="acard k-' + a.kind + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
@@ -297,8 +355,8 @@
           (p.owned ? '<span class="ac-cat">' + esc(p.owned) + '</span>' : '') +  // likely rostered (D-186), own row like the category line
           (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</div></li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
-      // he's back from this injury (feed injury_over, C-07): no pickups now; the green dot of a back card
-      (a.over ? '<p class="ac-over"><i></i>No longer out. No pickups now.</p>' : '') +
+      // no pickups now: he's back from this injury, or his last ruling was for a finished game (SW-20)
+      (a.over ? overLine(a.over, a.player) : '') +
       (look
         ? '<div class="ac-foot has-links">' + (a.source ? '<span>' + esc(a.source) + '</span>' : '') + '<span class="ac-links">' + look +
             (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(linkLabel) + ' →</a>' : '') + '</span></div>'
@@ -383,6 +441,8 @@
     lookHead: function (id, name, cls) { return LOOK ? lookImg(LOOK.img, id, cls || 'ac-ph', name) : ''; },
     lookLogo: function (id, team) { return LOOK ? lookImg(LOOK.logo, id, 'ac-logo', TEAM_NAMES[team] || team) : ''; },
     lookColor: function (team) { var c = LOOK && LOOK.colors[team]; return LOOK && /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : ''; },
+    // After drawing cards: the lines that need the player's status (SW-20)
+    settleOver: settleOver, rulingDue: rulingDue,
     // The parsed parts behind a card (also for alerts posted before tweet text was saved)
     info: function (a) { return cardParts(a); },
     // One posted alert as a card; null when there's nothing to show.
@@ -399,7 +459,11 @@
       var lookUrl = parts ? parts.url : pageUrl(a.event, who, 'player_url');
       var look = opts.lookup && who && lookUrl ? lookupLink(who, lookUrl) : '';  // never a link to a page that 404s
       if (parts && !parts.source) parts.source = cleanSource((a.event || {}).source);  // the tweet had no room for it, or predates saved text
-      if (parts && a.injury_over === true && !parts.picks.length) parts.over = true;
+      // the feed's own no_ruling_yet (true or false) settles which line it is; without it, settleOver asks
+      if (parts && !parts.picks.length) {
+        if (a.no_ruling_yet === true) parts.over = 'norule';
+        else if (a.injury_over === true) parts.over = a.no_ruling_yet === false ? 'back' : 'ask';
+      }
       if (parts && parts.picks.length && !parts.over) addCats(parts, a.recommendations);
       if (parts) addOwned(parts, a.recommendations);
       addLook(parts, a);

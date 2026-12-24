@@ -443,6 +443,7 @@ Source: NBA injury report · #FantasyNBA</div>
         if (html.length) {
           var feed = document.getElementById('feed');
           feed.innerHTML = html.join('');
+          if (F.settleOver) F.settleOver(feed, API);
           // one small explainer above the cards when any shows a category line; phones show 5 cards (site.css),
           // so a line only on the 6th card gets a note that phones hide too
           if (F.hasCat(html) && !document.getElementById('feed-cat')) {
