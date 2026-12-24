@@ -24,7 +24,7 @@ window.NAI_STRINGS = {
   // #6  player's team has no game tonight
   s6: "No game tonight",
   // #7  the Sync a league box
-  s7: "Sign in to bring in your Sleeper league, or paste your team from Fantrax, ESPN or Yahoo. Starred players keep working without an account.",
+  s7: "Sign in to bring in your Sleeper or Fantrax league, or paste your team from ESPN or Yahoo. Starred players keep working without an account.",
 
   /* ===== 2. Sign in ===== */
   // #8
