@@ -399,7 +399,8 @@ Source: NBA injury report · #FantasyNBA</div>
               what = LABEL[st.status] + (st.status === 'out' || st.status === 'doubtful' ? tl : '');
               cls = st.status === 'out' || st.status === 'doubtful' ? 's-out' : st.status === 'probable' ? 's-ok' : 's-gtd';
               if (latest) when = ago(latest.timestamp);
-            } else what = st.status === 'available' ? 'Available' : (latest ? 'No current news' : 'No injury news this week');
+            } else if (st.stale) { what = 'No report yet'; cls = ''; }   // last ruled on for a finished game: his page's answer (SA-24)
+            else what = st.status === 'available' ? 'Available' : (latest ? 'No current news' : 'No injury news this week');
           } else if (inj) {
             what = (inj.status === 'DOUBTFUL' ? 'Doubtful' : 'Out') + (F.plainDuration(inj.duration) ? ' (' + esc(F.plainDuration(inj.duration)) + ')' : ''); cls = 's-out';
             if (latest) when = ago(latest.timestamp);
