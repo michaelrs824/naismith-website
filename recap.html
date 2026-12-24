@@ -415,12 +415,14 @@
     function mins(n) { n = Math.round(n); return n + (n === 1 ? ' min' : ' mins'); }
     function trendingDown(changes) {
       // product 12/17: at most 5, biggest drop first; not a player who left the game hurt (Dev's left_injured, 6b24c4d) or changed teams that day (traded_today, b32c25f)
-      var rows = (changes || []).filter(function (c) { return c.minutes_change < 0 && (c.avg_fpts || 0) >= 20 && c.left_injured !== true && c.traded_today !== true; })
+      // DP-15: "season average" is season_min and season_fpts (his page's Season row); avg_min and avg_fpts are his current form, for a feed without them
+      function season(c, k) { return c['season_' + k] != null ? c['season_' + k] : c['avg_' + k]; }
+      var rows = (changes || []).filter(function (c) { return c.minutes_change < 0 && (season(c, 'fpts') || 0) >= 20 && c.left_injured !== true && c.traded_today !== true; })
         .sort(function (a, b) { return a.minutes_change - b.minutes_change; })
         .slice(0, 5)
         .map(function (c) {
           return {player: c.player, team: c.team, fpts: (c.fpts || 0).toFixed(1), context: null, season: null,
-            line: mins(c.minutes) + ' (season average ' + mins(c.avg_min) + ') · ' + (c.pts || 0) + ' pts'};
+            line: mins(c.minutes) + ' (season average ' + mins(season(c, 'min')) + ') · ' + (c.pts || 0) + ' pts'};
         });
       return {key: 'down', title: 'Trending down', rows: rows};
     }
