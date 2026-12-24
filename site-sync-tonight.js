@@ -264,17 +264,41 @@
     var count = {};
     return named.map(function (b) { var k = low(b); count[k] = (count[k] || 0) + 1; return count[k] > 1 ? b + ' ' + count[k] : b; });
   }
-  function drawList(into, entries, ix) {
-    var g = drawGroups(into, entries, ix);
+  // Names on these teams that we couldn't match, once each. We know nothing about them (LT-14).
+  function unmatchedNames(lgs) {
+    var seen = {}, out = [];
+    lgs.forEach(function (lg) {
+      ((lg.roster && lg.roster.unmatched) || []).forEach(function (x) {
+        var n = x && typeof x.name === 'string' ? x.name.trim() : '', k = n.toLowerCase();
+        if (n && !seen[k]) { seen[k] = true; out.push(n); }
+      });
+    });
+    return out;
+  }
+  // When these teams were last read: one team's own time; for several, the oldest (LT-13)
+  function readAt(lgs) {
+    var at = lgs.map(function (lg) { return Date.parse(lg.last_synced_at); }).filter(function (x) { return !isNaN(x); });
+    return at.length ? N.etWhen(new Date(Math.min.apply(null, at)).toISOString()) : '';
+  }
+  // lgs: the teams these entries come from
+  function drawList(into, entries, ix, lgs) {
+    if (lgs.length === 1 && lgs[0].status === 'error' && lgs[0].source === 'sleeper') into.appendChild(h('p', {class: 'nai-msg'}, t('e_link_error')));
+    var g = drawGroups(into, entries, ix), un = unmatchedNames(lgs);
+    if (un.length) {
+      var label = t(un.length === 1 ? 's18' : 'n_18_plural', {n: un.length});
+      if (un.length <= 5) into.appendChild(h('p', {class: 'nai-note'}, label + ' ' + un.join(', ')));
+      else collapsed(label, un.map(function (n) { return h('div', {class: 'nai-note'}, n); })).forEach(function (n) { into.appendChild(n); });
+    }
     // "Nothing to do tonight" needs an answer about every player with a game (RS-02)
     var unsure = entries.some(function (e) {   // bench players too: the sentence says "all your players"
       return ix.byTeam[e.team] && ['none', 'probable'].indexOf(newsOf(e.name, ix).kind) < 0;
     });
-    if (entries.length && !g.move.length && !unsure && (g.play.length || g.quiet.length)) into.appendChild(h('p', {class: 'nai-empty'}, t('s43')));
+    if (entries.length && !g.move.length && !unsure && !un.length && (g.play.length || g.quiet.length)) into.appendChild(h('p', {class: 'nai-empty'}, t('s43')));
   }
   // 2 or more teams: All teams (today's merged list) and one tab per team; the last tab used on this browser opens
   // (naismith.tonightTab; All teams when that team is gone). Tabs: buttons, aria-selected, arrows / Home / End.
-  function drawTabs(out, ls, ix) {
+  // onPick(teams): the teams now shown
+  function drawTabs(out, ls, ix, onPick) {
     var labels = tabLabels(ls), items = [{id: 'all', label: t('n_all_teams'), lg: null}].concat(ls.map(function (lg, i) {
       return {id: lg.link_id, label: labels[i], lg: lg};
     }));
@@ -292,7 +316,8 @@
       btns.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
       pane.setAttribute('aria-labelledby', 'nai-tab-' + i);
       N.clear(pane);
-      drawList(pane, items[i].lg ? teamEntries(items[i].lg) : accountEntries(), ix);
+      drawList(pane, items[i].lg ? teamEntries(items[i].lg) : accountEntries(), ix, items[i].lg ? [items[i].lg] : ls);
+      onPick(items[i].lg ? [items[i].lg] : ls);
       if (byUser) { N.setTab(items[i].id); btns[i].focus(); }
     }
     list.addEventListener('keydown', function (e) {
@@ -307,13 +332,16 @@
   }
   function drawSigned() {
     var ix = index(), lgs = (acct && acct.leagues) || [], ls = lgs.map(function (lg) { return N.leagueName(lg); });
-    var sub = [];
-    if (ls.length) sub.push(t('s33', {leagues: N.listJoin(ls)}));
-    if (acct && acct.updated_at) sub.push(t('s34', {time: N.etWhen(acct.updated_at)}));
-    var out = h('div', {class: 'nai-panel'}, h('div', null, h('h2', {id: 'nai-yp'}, t('r_your_players')), sub.length ? h('p', {class: 'nai-sub'}, sub.join(' · ')) : null));
+    var sub = h('p', {class: 'nai-sub'});
+    function stamp(teams) {
+      var at = readAt(teams);
+      sub.textContent = [t('s33', {leagues: N.listJoin(ls)}), at ? t('s34', {time: at}) : ''].filter(Boolean).join(' · ');
+    }
+    stamp(lgs);
+    var out = h('div', {class: 'nai-panel'}, h('div', null, h('h2', {id: 'nai-yp'}, t('r_your_players')), ls.length ? sub : null));
     if (!ls.length) out.appendChild(h('a', {class: 'nai-btn nai-btn-start', href: '/account.html'}, t('s21')));
-    if (lgs.length >= 2) drawTabs(out, lgs, ix);
-    else drawList(out, accountEntries(), ix);
+    if (lgs.length >= 2) drawTabs(out, lgs, ix, stamp);
+    else drawList(out, accountEntries(), ix, lgs);
     // starred players: their own section under the tabs, the same on every tab
     var stars = W.names();
     if (stars.length) {
@@ -342,6 +370,7 @@
     if (!box) { box = h('div', {id: 'nai-tonight'}); host.parentNode.insertBefore(box, host.nextSibling); }
     var a = document.activeElement, onTab = a && box.contains(a) && a.getAttribute('role') === 'tab';
     N.clear(box);
+    if (mode === 'in' && !acct) return;   // just back from the Back button and his teams aren't read yet: nothing, not an empty account
     box.appendChild(mode === 'in' ? drawSigned() : drawOut());
     if (onTab) { var sel = box.querySelector('[role="tab"][aria-selected="true"]'); if (sel) sel.focus(); }   // the 2-minute redraw keeps the focus
   }
@@ -410,7 +439,7 @@
       if (my !== seq) return null;      // a newer refresh is on its way: this answer may be older than the page
       if (r[0]) tonight = r[0];
       if (r[1] && r[1].status === 200) acct = r[1].data;
-      if (r[1] && r[1].status === 401) { mode = 'out'; headerLinks(t('s1')); }
+      if (r[1] && r[1].status === 401) { mode = 'out'; acct = null; headerLinks(t('s1')); }
       return starredStatus().then(function () { return true; });   // after the two above: the bench names depend on them
     }).then(function (ok) { if (ok && my === seq && tonight) render(); });
   }
@@ -435,6 +464,12 @@
     refresh();
     setInterval(refresh, 120000);
     window.addEventListener('storage', function (e) { if (e.key === N.CHANGED_KEY) wake(); });
+    // LT-03: the page the browser keeps for Back holds nobody's players; they are read again when it comes back
+    window.addEventListener('pagehide', function (e) {
+      if (!e.persisted) return;
+      acct = null; statusByKey = {}; seq++; statusSeq++;   // an answer still on its way is dropped too
+      var box = document.getElementById('nai-tonight'); if (box) N.clear(box);
+    });
     window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
     document.addEventListener('watchchange', function () { starredStatus().then(render); });
   });

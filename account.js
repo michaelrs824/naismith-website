@@ -106,7 +106,7 @@
           gsiBusy = true; say(err, '');
           N.request('POST', '/auth/google', {id_token: r.credential, nonce: nonce}).then(function (a) {
             gsiBusy = false;
-            if (a.status === 200) return start();
+            if (a.status === 200) { N.rosterChanged(); return start(); }   // other open tabs look again (LT-03)
             say(err, N.errorText(a, 'signin'));
             mountGoogle(N.clear(box), err);   // the nonce is spent: a new one for the next try
           });
@@ -298,10 +298,11 @@
     setHeader(t('s12')); title(t('s12'));
     var out = h('button', {type: 'button', class: 'nai-linkbtn'}, t('s13'));
     out.addEventListener('click', function () {
-      busy(out, true);
+      busy(out, true); say(addMsg, '');
       N.request('POST', '/me/signout', {}).then(function (res) {
         // a fresh page: nothing the last person typed or found stays in memory on a shared computer (RS-25)
-        if (res.status === 200 || res.status === 401) { signInView(); location.reload(); return; }   // 401: already signed out
+        // 401: already signed out. Other open tabs look again, and find nobody signed in (LT-03)
+        if (res.status === 200 || res.status === 401) { N.rosterChanged(); signInView(); location.reload(); return; }
         busy(out, false); say(addMsg, N.errorText(res, 'signout'));
       });
     });
@@ -309,7 +310,7 @@
     fieldsBox = h('section', {class: 'nai-card'});
     addMsg = msg();
     show(
-      h('div', {class: 'nai-head'}, h('h1', null, t('s12')), out),
+      h('div', {class: 'nai-head'}, h('h1', null, t('s12')), out), addMsg,   // sign-out's error (LT-10)
       h('div', {class: 'nai-stack'}, cardsBox, fieldsBox,
         h('div', {class: 'nai-actions'}, h('a', {class: 'nai-danger-link', href: '/account-delete.html'}, t('s32')))));
     renderCards(); renderForm();
@@ -331,6 +332,30 @@
     if (fxInEl) fxInEl.value = '';
     if (fxPickEl) N.clear(fxPickEl);
   });
+  // LT-03: the browser may keep this page for the Back button, also after somebody signed out. It keeps an empty one, and
+  // asks who is signed in when it comes back.
+  window.addEventListener('pagehide', function (e) {
+    if (!e.persisted) return;
+    feed = null; found = null; sleeperUser = ''; replacing = null; openCards = {};
+    N.clear(app); title(t('s12'));
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) start(); });
+  // Another tab signed in or out, deleted the account, or linked or unlinked a league. What is being typed here stays,
+  // unless nobody is signed in any more.
+  function lookAgain() {
+    N.request('GET', '/me/roster').then(function (res) {
+      if (res.status === 401) { if (feed) expired(res); return; }
+      if (res.status !== 200 || !res.data) return;
+      var was = feed;
+      if (!was) { if (!document.getElementById('done')) start(); return; }
+      feed = res.data;
+      if (page === 'delete') return;
+      if (cardsBox && cardsBox.isConnected) return renderCards();
+      var ids = leagues().map(function (l) { return l.link_id; });   // the result screen after a link: stays while a team is there
+      if (!(was.leagues || []).some(function (l) { return ids.indexOf(l.link_id) >= 0; })) leaguesView();
+    });
+  }
+  window.addEventListener('storage', function (e) { if (e.key === N.CHANGED_KEY) lookAgain(); });
   function renderForm() {
     N.clear(fieldsBox);
     var added = {};
@@ -459,13 +484,20 @@
         });
       }
       var removedFirst = false;
-      if (old && atCap) {   // at 10 leagues the add would be refused: remove the old team first, and say so if the add then fails
+      // LT-11: the text is read first, and nothing is saved. No player found: say so, and the team he had stays.
+      N.request('POST', '/public/roster/parse', {text: text}).then(function (res) {
+        var r = res.status === 200 && res.data && res.data.roster;
+        if (!r) { busy(addT, false); return say(pErr, N.errorText(res, 'add-paste')); }
+        var hit = (r.players || []).some(function (p) { return p && p.matched_player; });
+        if (!hit && (old || !(r.unmatched || []).length)) { busy(addT, false); return say(pErr, t('e_paste_bad')); }
+        if (!old || !atCap) return add();
+        // at 10 leagues the add would be refused: remove the old team first, and say so if the add then fails
         N.request('DELETE', '/me/leagues/' + encodeURIComponent(old.link_id), {}).then(function (r) {
           if (expired(r)) return;
           if (r.status !== 200 && r.status !== 404) { busy(addT, false); return say(pErr, N.errorText(r, 'unlink')); }
           removedFirst = true; replacing = null; add();
         });
-      } else add();
+      });
     });
     var yahoo = h('div', null, t('n_yahoo') + ': ' + t('r_not_available'));
     fieldsBox.appendChild(h('h2', null, t('s21')));
@@ -523,6 +555,7 @@
       N.request('DELETE', '/me', {confirm: 'delete'}).then(function (res) {
         if (expired(res)) return;
         if (res.status !== 200) { busy(del, false); return say(err, N.errorText(res, 'delete')); }
+        feed = null; N.rosterChanged();   // other open tabs look again (LT-03)
         setHeader(t('s1'));
         show(h('h1', null, t('s32')), h('section', {class: 'nai-card'}, h('p', {tabindex: '-1', id: 'done'}, t('s47')),
           h('a', {href: '/tonight.html'}, t('r_tonights_games'))));
