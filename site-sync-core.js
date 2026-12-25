@@ -253,13 +253,16 @@
     memTab = v;
     try { localStorage.setItem(TAB_KEY, v); } catch (e) {}
   }
-  function rosterChanged() { try { localStorage.setItem(CHANGED_KEY, String(Date.now())); } catch (e) {} }
+  // who: true when somebody signed in or out, or deleted the account: "-who" after the time tells the other tabs to
+  // forget what they show before they ask again (LT-03)
+  function rosterChanged(who) { try { localStorage.setItem(CHANGED_KEY, Date.now() + (who ? '-who' : '')); } catch (e) {} }
+  function isWho(e) { return /-who$/.test(e.newValue || ''); }
 
   window.NaiSync = {
     config: C, t: t, h: h, clear: clear, linked: linked, request: request, errorText: errorText,
     getCode: getCode, setCode: setCode, forgetCode: forgetCode, takeUrlCode: takeUrlCode,
     etTime: etTime, etDate: etDate, etDay: etDay, etWhen: etWhen, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
     leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusWord: statusWord,
-    getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, CHANGED_KEY: CHANGED_KEY
+    getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, isWho: isWho, CHANGED_KEY: CHANGED_KEY
   };
 })();

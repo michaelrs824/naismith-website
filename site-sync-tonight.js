@@ -184,12 +184,14 @@
     return r;
   }
 
-  // a "Show" control that opens a hidden list
-  function collapsed(label, rows) {
-    var list = h('div', {class: 'nai-stack', hidden: true}), btn = h('button', {type: 'button', class: 'nai-linkbtn', 'aria-expanded': 'false'}, t('s40'));
+  // a "Show" control that opens a hidden list. id: the 2-minute redraw leaves an open list open, and keeps the focus
+  var openLists = {};
+  function collapsed(label, rows, id) {
+    var list = h('div', {class: 'nai-stack', hidden: !openLists[id]}),
+      btn = h('button', {type: 'button', class: 'nai-linkbtn', id: 'nai-show-' + id, 'aria-expanded': String(!!openLists[id])}, t('s40'));
     rows.forEach(function (r) { list.appendChild(r); });
     btn.addEventListener('click', function () {
-      var open = list.hidden; list.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      var open = list.hidden; list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); openLists[id] = open;
     });
     return [h('div', {class: 'nai-more'}, label, ' ', btn), list];
   }
@@ -223,7 +225,7 @@
     if (g.none.length) {
       into.appendChild(h('div', {class: 'nai-grp none'}, t('r_not_playing_tonight')));
       var rows = g.none.map(function (e) { return row(e, ix, {noGame: true}); });
-      if (g.none.length > 3) collapsed(t('s41', {n: g.none.length}), rows).forEach(function (n) { into.appendChild(n); });
+      if (g.none.length > 3) collapsed(t('s41', {n: g.none.length}), rows, 'none').forEach(function (n) { into.appendChild(n); });
       else rows.forEach(function (r) { into.appendChild(r); });
     }
     return g;
@@ -282,12 +284,14 @@
   }
   // lgs: the teams these entries come from
   function drawList(into, entries, ix, lgs) {
-    if (lgs.length === 1 && lgs[0].status === 'error' && lgs[0].source === 'sleeper') into.appendChild(h('p', {class: 'nai-msg'}, t('e_link_error')));
+    lgs.forEach(function (lg) {   // with several teams, which one
+      if (lg.status === 'error' && lg.source === 'sleeper') into.appendChild(h('p', {class: 'nai-msg'}, (lgs.length > 1 ? N.leagueName(lg) + ': ' : '') + t('e_link_error')));
+    });
     var g = drawGroups(into, entries, ix), un = unmatchedNames(lgs);
     if (un.length) {
       var label = t(un.length === 1 ? 's18' : 'n_18_plural', {n: un.length});
       if (un.length <= 5) into.appendChild(h('p', {class: 'nai-note'}, label + ' ' + un.join(', ')));
-      else collapsed(label, un.map(function (n) { return h('div', {class: 'nai-note'}, n); })).forEach(function (n) { into.appendChild(n); });
+      else collapsed(label, un.map(function (n) { return h('div', {class: 'nai-note'}, n); }), 'names').forEach(function (n) { into.appendChild(n); });
     }
     // "Nothing to do tonight" needs an answer about every player with a game (RS-02)
     var unsure = entries.some(function (e) {   // bench players too: the sentence says "all your players"
@@ -368,11 +372,13 @@
     var host = document.querySelector('#main .hero'); if (!host) return;
     var box = document.getElementById('nai-tonight');
     if (!box) { box = h('div', {id: 'nai-tonight'}); host.parentNode.insertBefore(box, host.nextSibling); }
-    var a = document.activeElement, onTab = a && box.contains(a) && a.getAttribute('role') === 'tab';
+    var a = document.activeElement, onTab = a && box.contains(a) && a.getAttribute('role') === 'tab',
+      onShow = a && box.contains(a) && /^nai-show-/.test(a.id) ? a.id : '';
     N.clear(box);
     if (mode === 'in' && !acct) return;   // just back from the Back button and his teams aren't read yet: nothing, not an empty account
     box.appendChild(mode === 'in' ? drawSigned() : drawOut());
     if (onTab) { var sel = box.querySelector('[role="tab"][aria-selected="true"]'); if (sel) sel.focus(); }   // the 2-minute redraw keeps the focus
+    if (onShow) { var sh = document.getElementById(onShow); if (sh) sh.focus(); }
   }
 
   // ---- data ----
@@ -446,10 +452,13 @@
   // A league linked or unlinked on the account page (spec 18): that change shows here without a reload. Another tab
   // sets naismith.rosterAt (its storage event reaches this one); going Back restores this page from the back-forward
   // cache (pageshow, persisted). Both fetch /me/roster again (cache no-store) at once.
+  var wakes = 0;
   function wake() {
+    var my = ++wakes;
     if (mode === 'in') return refresh();
     if (mode !== 'out') return;
     N.request('GET', '/me/roster').then(function (res) {
+      if (my !== wakes) return;      // somebody signed in or out since
       if (res.status === 200 && res.data) { mode = 'in'; acct = res.data; headerLinks(t('s12')); }
       refresh();
     });
@@ -463,13 +472,17 @@
     headerLinks(mode === 'in' ? t('s12') : t('s1'));
     refresh();
     setInterval(refresh, 120000);
-    window.addEventListener('storage', function (e) { if (e.key === N.CHANGED_KEY) wake(); });
-    // LT-03: the page the browser keeps for Back holds nobody's players; they are read again when it comes back
-    window.addEventListener('pagehide', function (e) {
-      if (!e.persisted) return;
-      acct = null; statusByKey = {}; seq++; statusSeq++;   // an answer still on its way is dropped too
-      var box = document.getElementById('nai-tonight'); if (box) N.clear(box);
+    window.addEventListener('storage', function (e) {
+      if (e.key !== N.CHANGED_KEY) return;
+      if (N.isWho(e)) forget();   // another tab signed in or out
+      wake();
     });
+    // LT-03: the page the browser keeps for Back holds nobody's players; they are read again when it comes back
+    function forget() {
+      acct = null; statusByKey = {}; openLists = {}; seq++; statusSeq++; wakes++;   // an answer still on its way is dropped too
+      var box = document.getElementById('nai-tonight'); if (box) N.clear(box);
+    }
+    window.addEventListener('pagehide', function (e) { if (e.persisted) forget(); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
     document.addEventListener('watchchange', function () { starredStatus().then(render); });
   });

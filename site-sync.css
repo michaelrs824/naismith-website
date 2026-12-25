@@ -76,7 +76,7 @@ fieldset.nai-set { border: 0; padding: 0; margin: 0; display: flex; flex-directi
 .nai-msg { color: #FF7B72; font-size: 0.92rem; }
 .nai-msg:empty { display: none; }
 .nai-head + .nai-msg { margin: 0 0 14px; }   /* sign out failed */
-.nai-note { color: var(--text-2); font-size: 0.9rem; }
+.nai-note { color: var(--text-2); font-size: 0.9rem; overflow-wrap: anywhere; }
 .nai-unmatched { background: var(--card); border-radius: 8px; padding: 10px 12px; font-size: 0.93rem; display: flex; flex-direction: column; gap: 6px; }
 .nai-unmatched ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .nai-gbtn { min-height: 44px; display: flex; align-items: center; color-scheme: light; }  /* light here: a dark page (site.css color-scheme: dark) gives Google's cross-origin iframe an opaque white canvas, the white band behind the button (12/20) */
