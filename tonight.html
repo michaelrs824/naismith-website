@@ -300,8 +300,8 @@
             <li>🎯 <b>12+ team:</b> worth adding in 12+ team leagues</li>
             <li>👀 <b>Deep league:</b> only worth adding in 14+ team leagues</li>
             <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
-            <li><b>2% owned:</b> share of ESPN leagues that roster the player</li>
-            <li><b>Proj. 30 FPTS/g</b> (example): projected fantasy points per game.</li>
+            <li><b>Rostered in 2%</b> (example): share of ESPN leagues that roster the player</li>
+            <li><b>Proj. 30.4 FPTS/g</b> (example): projected fantasy points per game.</li>
             <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
           </ul>
         </details>
@@ -396,7 +396,7 @@
       if (day && ymd(d) !== day) t = d.toLocaleDateString([], {weekday: 'short'}) + ' ' + t;
       return t.replace(/ /g, '\u00a0');
     }
-    function owned(x) { return x == null ? '' : (x < 1 ? 'under 1%' : Math.round(x) + '%') + ' owned'; }
+    function owned(x) { return x == null ? '' : 'Rostered in ' + (x < 1 ? 'under 1%' : Math.round(x) + '%') + ' of ESPN leagues'; }
     // his page: the feed's "url" (null: no page, so no link), else the slug rule (feed.js pageUrl)
     function link(o) { return F.pageUrl(o, o.player); }
     function wrap(cls, u) { return u ? '<a class="' + cls + '" href="' + esc(u) + '">' : '<span class="' + cls + '">'; }
@@ -521,9 +521,9 @@
             return '<li class="' + (mine ? 'mine-row' : '') + (head ? ' look-e' : '') + '"' + (col ? ' style="--team:' + col + '"' : '') + '><div class="gp-top">' + head + W.star(p.player) +
               wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
               '<span class="gp-status ' + (p.no_ruling_yet ? 'no-ruling' : esc(p.status)) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
-              '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(0) + '<small> FPTS/g</small></span></div>' +
-              (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' && !p.no_ruling_yet ? 'Pick up:' : 'If out:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
-                // "+9.4 · 🔥 All leagues · under 1% owned": each "·" stays with the part before it, so no line starts with one
+              '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(1) + '<small> FPTS/g</small></span></div>' +
+              (p.pickups.length ? '<div class="gp-picks">' + (p.status !== 'OUT' || p.no_ruling_yet ? 'If out:' : p.pickups[0].verb === 'Watch' ? 'Watch:' : 'Pick up:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
+                // "+9.4 FPTS/g · 🔥 All leagues · Rostered in 2% of ESPN leagues": each "·" stays with the part before it, so no line starts with one
                 var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
                 var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + ' FPTS/g</span>'];
                 if (k.tag) bits.push('<span class="pill">' + esc((k.icon ? k.icon + ' ' : '') + k.tag) + '</span>');

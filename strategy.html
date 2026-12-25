@@ -169,8 +169,6 @@
     .inj ul { list-style: none; margin-top: 8px; }
     .inj li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 0.93rem; }
     .inj li span:last-child { margin-left: auto; color: var(--green); font-weight: 700; white-space: nowrap; }
-    .stat { font-size: 1.05rem; margin-top: 14px; }
-    .stat b { font-size: 1.6rem; display: block; line-height: 1.2; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
     th { color: var(--text-2); font-weight: 600; font-size: 0.8rem; }
@@ -239,9 +237,6 @@
     .trend a { color: var(--text); font-weight: 600; text-decoration: none; padding: 12px 0; display: inline-block; }
     .trend .pick-meta { color: var(--text-2); }
     .trend .yo { margin-left: auto; color: var(--text-2); font-size: 0.9rem; }
-    /* Track record */
-    .rec p { color: var(--text-2); font-size: 0.95rem; margin-top: 10px; max-width: 40rem; }
-    .rec .stat { color: var(--text); }
     .empty a, .wk-msg a { color: var(--accent-2); }
     .wk-msg { color: var(--text-2); margin-top: 16px; max-width: 40rem; }
     .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
@@ -339,11 +334,6 @@
         <h2 id="tr-h">Most added on Yahoo</h2>
         <p class="sub">Players Yahoo managers are adding most this week.</p>
         <ul class="trend" id="tr-list"></ul>
-      </section>
-
-      <section id="rec" class="rec" aria-labelledby="rec-h" hidden>
-        <h2 id="rec-h">How our picks did</h2>
-        <div id="rec-body"></div>
       </section>
 
       <section class="next" aria-labelledby="next-h">
@@ -560,7 +550,7 @@
           ' <span class="pick-meta">' + esc([p.team, p.position].filter(Boolean).join(' · ')) + '</span></span>' +
           (F.roleValue(p) ? '<span class="pick-gain">' + esc(F.roleValue(p).num) + '<small> FPTS/g since ' + esc(F.roleValue(p).since) + '</small></span>'
             : '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span>') + '</div>' +
-          '<div class="pick-why">' + why(p.because || []) + (p.owned != null ? 'Owned in ' + fmtOwned(p.owned) + ' of ESPN leagues.' : '') + '</div>' +
+          '<div class="pick-why">' + why(p.because || []) + (p.owned != null ? 'Rostered in ' + fmtOwned(p.owned) + ' of ESPN leagues.' : '') + '</div>' +
           '<div class="pick-foot">' + (p.tag ? '<span class="pill">' + esc((p.icon ? p.icon + ' ' : '') + p.tag) + '</span>' : '') + gamesLine(p) + '</div></li>';
       }).join('');
     }
@@ -572,21 +562,6 @@
         return '<li>' + playerLink(t, '') + (t.team ? ' <span class="pick-meta">' + esc(t.team) + '</span>' : '') +
           '<span class="yo">Rostered in ' + t.yahoo_owned + '% of Yahoo leagues</span></li>';
       }).join('');
-    }
-    function renderRecord() {
-      var sec = document.getElementById('rec'), r = data.record;
-      sec.hidden = !r;
-      if (!r) return;
-      var when = r.first && r.last ? (r.first === r.last ? ' on ' + md(r.first) : ' between ' + md(r.first) + ' and ' + md(r.last)) : '';
-      var sign = function (x) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1); };
-      var g = r.games_min != null ? (r.games_min === r.games_max ? games(r.games_min) : r.games_min + ' or ' + games(r.games_max)) : '';
-      document.getElementById('rec-body').innerHTML =
-        '<p>We graded ' + r.count + ' pickups we posted on X' + when + '. For each, we compared the pickup\'s fantasy points per game while the ' +
-        'injured player was out (up to ' + r.eval_days + ' days, at least ' + games(r.min_games) + ') with the pickup\'s games alongside that player in the ' +
-        r.baseline_days + ' days before.</p>' +
-        '<p class="stat"><b>' + sign(r.avg_actual) + ' FPTS/g</b>average gain (we projected ' + sign(r.avg_projected) + '). ' +
-        r.gained + ' of ' + r.count + ' scored more than before.</p>' +
-        (g ? '<p>Each was graded on ' + g + '.</p>' : '');
     }
     function renderChips() {
       var el = document.getElementById('wk-pick');
@@ -645,13 +620,13 @@
           renderChips();
           if (data.weeks.length) show();
           else fail('The schedule isn\'t available right now. Try again later.');
-          renderPicks(); renderTrending(); renderRecord();
+          renderPicks(); renderTrending();
         })
         .catch(function () {
           document.getElementById('dot').className = 'dot';
           document.getElementById('updated').textContent = 'Couldn\'t get the latest update';
           document.getElementById('wk-pick').hidden = true;
-          ['pk', 'tr', 'rec'].forEach(function (id) { document.getElementById(id).hidden = true; });
+          ['pk', 'tr'].forEach(function (id) { document.getElementById(id).hidden = true; });
           fail('Couldn\'t load the week\'s schedule. Try again in a minute.');
         });
     }

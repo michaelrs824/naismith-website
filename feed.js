@@ -344,7 +344,7 @@
         // the name, then his team and FPTS/g on one line under it, however long the name is (SW-08)
         '<div class="ac-who">' + nameLink(a.player, a.url, 'ac-name') + '<div class="ac-sub">' +
         (L ? lookImg(LOOK.logo, L.logo, 'ac-logo', TEAM_NAMES[a.team] || a.team) : '') + '<span class="ac-team">' + esc(a.team) + '</span>' +
-        (a.fpts ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div></div></div>' +
+        (a.fpts && a.picks.length ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div></div></div>' +
       (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
       (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
         return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) +
