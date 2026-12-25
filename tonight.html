@@ -86,7 +86,7 @@
       display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
       color: var(--text-2); font-size: 0.85rem;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+    .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
     .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(63,185,80,.15); }
 
     /* Sections */
@@ -171,6 +171,7 @@
     .game .gp-team { margin-left: 6px; white-space: nowrap; }
     .game .gp-status { display: block; text-transform: none; letter-spacing: 0; font-size: 0.82rem; font-weight: 600; line-height: 1.35; }
     .game .gp-status.probable { color: var(--green); }
+    .game .gp-status.no-ruling { color: var(--text-2); }
     .game .gp-fp { margin-left: 0; align-self: start; padding-top: 2px; }
     .gp-fp abbr { text-decoration: none; }
     /* Look E rows (only when the switch is on): headshot as a first column, logo inline after the name */
@@ -209,6 +210,13 @@
     .game .gp-pk .owned { font-size: 0.78rem; }
     /* League tag: same pill as pickups.html (icon + tag), sized to sit on the gain line */
     .game .gp-pk .pill { display: inline-block; font-size: 0.72rem; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 0 7px; line-height: 1.45; white-space: nowrap; }
+    /* Two lists on one page (spec 33 C): the next day's games, and tonight's once they are over */
+    #games .slate-h, #games > .empty { grid-column: 1 / -1; margin: 8px 0 0; }
+    #games .slate-h { display: flex; align-items: baseline; gap: 12px; }
+    #games .slate-h:not(:first-child) { margin-top: 14px; }
+    #games .slate-h h2 { flex: 1; min-width: 0; }
+    #games .slate-h time { color: var(--text-2); font-size: 0.95rem; white-space: nowrap; }
+    #games.none .slate-h { margin-top: 14px; }
     .game .gp-pn > span { min-width: 0; }  /* each part moves down whole; one wider than the row (200% text) wraps */
     section .star-note { margin-top: 18px; }
     .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
@@ -379,12 +387,13 @@
       if (tz) o.timeZone = tz;
       return d.toLocaleDateString('en-CA', o);
     }
-    function time(iso, zone) {
+    function time(iso, zone, day) {   // day: the slate's game date (tonight's when left out); 'any': always with the weekday
       if (!iso) return '';
       var d = new Date(iso), o = {hour: 'numeric', minute: '2-digit'};
       if (zone) o.timeZoneName = 'short';
       var t = d.toLocaleTimeString([], o);
-      if (slateDay && ymd(d) !== slateDay) t = d.toLocaleDateString([], {weekday: 'short'}) + ' ' + t;
+      day = day || slateDay;
+      if (day && ymd(d) !== day) t = d.toLocaleDateString([], {weekday: 'short'}) + ' ' + t;
       return t.replace(/ /g, '\u00a0');
     }
     function owned(x) { return x == null ? '' : (x < 1 ? 'under 1%' : Math.round(x) + '%') + ' owned'; }
@@ -393,6 +402,8 @@
     function wrap(cls, u) { return u ? '<a class="' + cls + '" href="' + esc(u) + '">' : '<span class="' + cls + '">'; }
     // Same words as the player pages: "Out (at least 4 weeks)", "Probable" (server/site_pages.py _status_text)
     function label(p) {
+      // Nobody has ruled on him for this game: his injury and the player pages' words, never "Out" for a day nobody named
+      if (p.no_ruling_yet) return (p.injury ? p.injury.charAt(0).toUpperCase() + p.injury.slice(1) + ' · ' : '') + 'No ruling yet';
       var l = p.status === 'OUT' ? 'Out' : p.status === 'DOUBTFUL' ? 'Doubtful' : p.probable ? 'Probable' : 'Questionable';
       if (l === 'Probable') return l;  // never a duration next to Probable
       // "out indefinitely" -> "Out (indefinitely)", "6-8 weeks" -> "Out (6 to 8 weeks)" (feed.js plainDuration)
@@ -406,12 +417,22 @@
       if (g.state === 'live' && /^in progress$/i.test(t)) t = '';  // the Live mark beside it says so
       return t;
     }
+    // "2026-12-25" -> "Fri, Dec 25"
+    function dayName(s) {
+      var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''), d = m && new Date(+m[1], m[2] - 1, +m[3]);
+      return d ? d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : '';
+    }
+    function heading(words, day) {
+      return '<div class="slate-h"><h2>' + words + '</h2>' + (day && dayName(day) ? '<time datetime="' + esc(day) + '">' + esc(dayName(day)) + '</time>' : '') + '</div>';
+    }
     function empty(html) { document.getElementById('games').innerHTML = '<p class="empty">' + html + '</p>'; }
-    // No games, or the list didn't load: hide the controls, key and star line, and move the Next links up
-    function slate(on, msg) {
-      ['t-controls', 't-key', 't-star', 'next'].forEach(function (id) { document.getElementById(id).hidden = !on; });
+    // No games, or the list didn't load: hide the controls, key and star line, and move the Next links up.
+    // extra: what follows the sentence when the next day has no list yet (its heading and date)
+    function controls(on) { ['t-controls', 't-key', 't-star', 'next'].forEach(function (id) { document.getElementById(id).hidden = !on; }); }
+    function slate(on, msg, extra) {
+      controls(on);
       document.getElementById('games').classList.toggle('none', !on);
-      if (!on) document.getElementById('games').innerHTML = '<p class="empty">' + msg + '</p>' +
+      if (!on) document.getElementById('games').innerHTML = '<p class="empty">' + msg + '</p>' + (extra || '') +
         document.querySelector('#next .next-links').outerHTML;
     }
 
@@ -437,33 +458,60 @@
 
     var openGames = {};  // game key -> open (true/false) once the reader taps it
     function gameKey(g) { return (g.teams || []).join('-') + '|' + (g.start || ''); }
-    function render() {
-      var el = document.getElementById('games');
-      if (!data || !data.games) return;
-      slate(!!data.games.length, 'No NBA games tonight.');
-      if (!data.games.length) return;
-      var games = data.games.map(function (g) {
+    // The games of one list under the chosen filter, each with the players to show
+    function shown(list) {
+      return list.map(function (g) {
         var ps = g.players;
         if (view === 'mine') ps = ps.filter(function (p) { return W.has(p.player) || p.pickups.some(function (x) { return W.has(x.player); }); });
         return {g: g, ps: ps};
       }).filter(function (x) { return view === 'all' || x.ps.length; });
-      if (!games.length) {
-        if (view === 'mine' && !W.names().length) return empty('You haven\'t starred anyone yet. Under All games, tap ☆ next to a player to save it on this device.');
-        return empty(view === 'mine' ? 'None of your players have injury news in tonight\'s games.' : 'No injury news for tonight\'s games yet.');
+    }
+    var NOBODY = 'You haven\'t starred anyone yet. Under All games, tap ☆ next to a player to save it on this device.';
+    // data.next (spec 33 C, D-323): the next day's games. The server sends it only when tonight has no games, or every one is
+    // final or called off. No games in it: that day is too far off, so its date alone.
+    function render() {
+      var el = document.getElementById('games');
+      if (!data || !data.games) return;
+      var next = data.next && data.next.date ? data.next : null, later = (next && next.games) || [], tonight = data.games;
+      if (!later.length && !tonight.length) return slate(false, 'No NBA games tonight.', next ? heading('Next games', next.date) : '');
+      slate(true);
+      if (!next) {
+        var games = shown(tonight);
+        if (!games.length) return empty(view === 'mine' ? (W.names().length ? 'None of your players have injury news in tonight\'s games.' : NOBODY) : 'No injury news for tonight\'s games yet.');
+        // 12/20 (Michael: "a bit much on nights with a lot of games"): under All games each game folds to its header,
+        // with the faces of the players who have news; tap to open. Open by default: a game with one of your starred
+        // players, or a night with 3 games or fewer. What you open or close stays that way through the 2-minute refresh.
+        el.innerHTML = cards(games, {fold: view === 'all' && games.length > 3});
+      } else {
+        // Tonight first when it has nothing: open up to five games, since nothing else is on the page. After the last final:
+        // the next day first, folded, then tonight's finished games, folded.
+        var a = shown(later), b = shown(tonight), none = view !== 'all' && !a.length && !b.length;
+        if (none && view === 'mine' && !W.names().length) return empty(NOBODY);
+        el.innerHTML = (tonight.length ? '' : '<p class="empty">No NBA games tonight.</p>') + heading('Next games', next.date) +
+          (a.length ? cards(a, {fold: view === 'all', open: !tonight.length && a.length <= 5, day: next.date})
+            : later.length ? '<p class="empty">' + (view === 'mine' ? 'None of your players have injury news for these games.' : 'No injury news for these games yet.') + '</p>' : '') +
+          (b.length ? heading('Final') + cards(b, {fold: view === 'all'}) : '');
       }
-      // 12/20 (Michael: "a bit much on nights with a lot of games"): under All games each game folds to its header,
-      // with the faces of the players who have news; tap to open. Open by default: a game with one of your starred
-      // players, or a night with 3 games or fewer. What you open or close stays that way through the 2-minute refresh.
-      var fold = view === 'all' && games.length > 3;
-      el.innerHTML = games.map(function (x) {
+      fit();
+      Array.prototype.forEach.call(el.querySelectorAll('details.game-fold'), function (d) {
+        d.addEventListener('toggle', function () { openGames[d.dataset.key] = d.open; });
+      });
+      // spec 28 part 1 (D-226): the server's line, once per page, under the first pickup list; none unless the feed carries it
+      var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.gp-plist');
+      if (first) first.insertAdjacentHTML('afterend', '<p class="gp-avail">' + esc(av) + '</p>');
+    }
+    // o.fold: each game folds to its header. o.open: folded games start open. o.day: the list's game date, when not tonight
+    function cards(games, o) {
+      var fold = o.fold;
+      return games.map(function (x) {
         var g = x.g, key = gameKey(g);
-        var state = g.state === 'live' ? '<span class="game-state live">Live</span>' : g.state === 'final' ? '<span class="game-state final">Final</span>' : '';
+        var state = F.calledOff(g) ? '' : g.state === 'live' ? '<span class="game-state live">Live</span>' : g.state === 'final' ? '<span class="game-state final">Final</span>' : '';
         var mineHere = x.ps.some(function (p) { return W.has(p.player) || p.pickups.some(function (k) { return W.has(k.player); }); });
-        var open = !fold || (key in openGames ? openGames[key] : mineHere);
+        var open = !fold || (key in openGames ? openGames[key] : o.open || mineHere);
         var faces = x.ps.slice(0, 4).map(function (p) { return F.lookHead(p.nba_id, p.player, 'gs-head'); }).join('');
         var head = '<span class="game-teams">' + g.teams.map(F.teamLink).join(' vs ') + '</span>' + state +
           (fold && faces ? '<span class="gs-faces" aria-hidden="true" data-n="' + x.ps.length + '">' + faces + '<span class="gs-more"></span></span>' : '') +
-          '<span class="game-time">' + (g.state === 'upcoming' ? esc(time(g.start, true)) : esc(detail(g))) + '</span>';
+          '<span class="game-time">' + (F.calledOff(g) ? esc(g.detail || 'Postponed') : g.state === 'upcoming' ? esc(time(g.start, true, o.day)) : esc(detail(g))) + '</span>';
         return (fold ? '<details class="game game-fold" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="game-head">' + head + '</summary>'
           : '<article class="game"><div class="game-head">' + head + '</div>') +
           (x.ps.length ? '<ul class="game-players">' + x.ps.map(function (p) {
@@ -472,9 +520,9 @@
             var head = F.lookHead(p.nba_id, p.player, 'ac-ph gp-head');
             return '<li class="' + (mine ? 'mine-row' : '') + (head ? ' look-e' : '') + '"' + (col ? ' style="--team:' + col + '"' : '') + '><div class="gp-top">' + head + W.star(p.player) +
               wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
-              '<span class="gp-status ' + esc(p.status) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
+              '<span class="gp-status ' + (p.no_ruling_yet ? 'no-ruling' : esc(p.status)) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(0) + '<small> FPTS/g</small></span></div>' +
-              (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' ? 'Pick up:' : 'If out:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
+              (p.pickups.length ? '<div class="gp-picks">' + (p.status === 'OUT' && !p.no_ruling_yet ? 'Pick up:' : 'If out:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
                 // "+9.4 · 🔥 All leagues · under 1% owned": each "·" stays with the part before it, so no line starts with one
                 var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
                 var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + ' FPTS/g</span>'];
@@ -486,13 +534,6 @@
               }).join('') + '</ul></div>' : '') + '</li>';
           }).join('') + '</ul>' : '<p class="game-quiet">No injury news for either team.</p>') + (fold ? '</details>' : '</article>');
       }).join('');
-      fit();
-      Array.prototype.forEach.call(el.querySelectorAll('details.game-fold'), function (d) {
-        d.addEventListener('toggle', function () { openGames[d.dataset.key] = d.open; });
-      });
-      // spec 28 part 1 (D-226): the server's line, once per page, under the first pickup list; none unless the feed carries it
-      var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.gp-plist');
-      if (first) first.insertAdjacentHTML('afterend', '<p class="gp-avail">' + esc(av) + '</p>');
     }
     function chips() {
       Array.prototype.forEach.call(document.querySelectorAll('.chip[data-v]'), function (b) {
@@ -530,15 +571,17 @@
           var gs = d.games || [];
           var starts = gs.map(function (g) { return g.start; }).filter(Boolean).sort();
           slateDay = starts.length ? ymd(new Date(starts[0]), 'America/New_York') : '';
-          var up = gs.filter(function (g) { return g.state === 'upcoming' && g.start; }).map(function (g) { return g.start; }).sort();
-          var n = gs.length, hurt = gs.reduce(function (s, g) { return s + g.players.length; }, 0);
+          // the line counts the games on top: the next day's when tonight has none left; a game called off isn't one
+          var later = (d.next && d.next.games) || [], top = (later.length ? later : gs).filter(function (g) { return !F.calledOff(g); });
+          var up = top.filter(function (g) { return g.state === 'upcoming' && g.start; }).map(function (g) { return g.start; }).sort();
+          var n = top.length, hurt = top.reduce(function (s, g) { return s + g.players.filter(function (p) { return !p.no_ruling_yet; }).length; }, 0);
           // "first tip" before any game starts, "next tip" once some have, nothing once all have (C-14)
-          var begun = gs.some(function (g) { return g.state !== 'upcoming'; });
+          var begun = top.some(function (g) { return g.state !== 'upcoming'; });
           document.getElementById('dot').className = n ? 'dot on' : 'dot';
           document.getElementById('live').hidden = !n;
           document.getElementById('updated').textContent = !n ? '' :
             n + ' game' + (n === 1 ? '' : 's') + ' · ' + hurt + ' player' + (hurt === 1 ? '' : 's') + ' out, doubtful or questionable' +
-            (up.length ? (begun ? ' · next tip ' : ' · first tip ') + time(up[0], true) : '');
+            (up.length ? (begun ? ' · next tip ' : ' · first tip ') + time(up[0], true, later.length ? 'any' : '') : '');
           render();
         })
         .catch(function (why) {

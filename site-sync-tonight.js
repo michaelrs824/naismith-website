@@ -21,19 +21,20 @@
       var host = hdr.querySelector(x[0]), a = hdr.querySelector('.' + x[1]);
       if (!host) return;
       if (!a) { a = h('a', {class: 'nai-hdr-link ' + x[1], href: '/account.html'}); x[2] ? host.insertBefore(a, host.firstChild) : host.appendChild(a); }
-      a.textContent = label;
+      N.headerLink(a, label);
     });
   }
 
   // ---- what tonight's feed says about a player ----
   function key(n) { return W.key(n); }
   function index() {
-    var by = {}, inj = {};
+    var by = {}, inj = {}, off = {};
     ((tonight && tonight.games) || []).forEach(function (g) {
-      g.teams.forEach(function (tm) { by[tm] = g; });
+      var gone = F.calledOff(g);   // postponed: nobody in it plays tonight, starts for anyone or is "expected to play" (LT-12)
+      g.teams.forEach(function (tm) { if (gone) off[tm] = g; else by[tm] = g; });
       g.players.forEach(function (p) { inj[key(p.player)] = p; });
     });
-    return {byTeam: by, inj: inj};
+    return {byTeam: by, inj: inj, off: off};
   }
   // "PHI · at ATL 7:00 PM ET". g.home (the home team's abbreviation, /public/tonight) says which side he is on: "vs" at
   // home, "at" on the road, as the player pages and the connector write it. A feed with no home leaves the word out.
@@ -41,7 +42,7 @@
     if (!g) return team || '';
     var other = g.teams.filter(function (x) { return x !== team; })[0] || '';
     var word = g.home && team ? (g.home === team ? 'vs' : 'at') : '';
-    var when = g.state === 'upcoming' && g.start ? N.etTime(g.start) : (g.state === 'final' ? 'Final' : (g.detail || ''));
+    var when = F.calledOff(g) ? g.detail || 'Postponed' : g.state === 'upcoming' && g.start ? N.etTime(g.start) : (g.state === 'final' ? 'Final' : (g.detail || ''));
     return [team, [word, other].filter(Boolean).join(' ') + (when ? ' ' + when : '')].filter(Boolean).join(' · ');
   }
   // His next game from the status feed's next_game string ("12/06 at HOU, 8:00 PM ET"; "Tonight vs X" when he plays):
@@ -155,11 +156,11 @@
 
   function row(entry, ix, o) {
     var news = newsOf(entry.name, ix), p = news.p, team = entry.team || (news.s && news.s.team) || '';
-    var g = ix.byTeam[team];
+    var g = ix.byTeam[team], off = ix.off[team];
     var cls = {out: 'out', doubtful: 'doubtful', questionable: 'questionable', probable: 'ok', none: 'quiet', noreport: 'quiet'}[news.kind];
     var r = h('div', {class: 'nai-pl'});
     var star = o.star ? [] : [];
-    r.appendChild(h('div', {class: 'nai-pl-top'}, pageLink(entry.name, p || news.s), h('span', {class: 'nai-pl-game'}, g ? gameText(team, g) : team)));
+    r.appendChild(h('div', {class: 'nai-pl-top'}, pageLink(entry.name, p || news.s), h('span', {class: 'nai-pl-game'}, g || off ? gameText(team, g || off) : team)));
     if (!g && o.noGame && !team && news.kind === 'unread') { /* no answer about him: say nothing about a game either */ }
     else if (!g && o.noGame) {
       var nx = nextGameWords(statusByKey[key(entry.name)]);   // the status feed's row, whatever his news

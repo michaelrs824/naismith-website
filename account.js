@@ -24,7 +24,7 @@
     ['hdr-acct-m', 'hdr-acct-d'].forEach(function (id) {
       var a = document.getElementById(id);
       if (!a) return;
-      a.textContent = label || '';
+      N.headerLink(a, label || '');
       a.hidden = !label;
     });
   }

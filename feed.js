@@ -427,11 +427,14 @@
     return (cards || []).some(function (h) { return String(h || '').indexOf('<span class="ac-cat">Categories:') >= 0; });
   }
 
+  // A game on tonight's list that was called off: its own state, or ESPN's word for it in the detail
+  function calledOff(g) { return !!g && (g.state === 'postponed' || /^(postponed|cancell?ed)$/i.test(g.detail || '')); }
+
   window.NaismithFeed = {
     // The one explainer above a list of cards when at least one shows a category line
     CAT_NOTE: CAT_NOTE, hasCat: hasCat,
     catNote: function () { return '<p class="cat-note">' + esc(CAT_NOTE) + '</p>'; },
-    esc: esc, ago: ago, card: card, X: X, parse: parse, cleanSource: cleanSource, slug: slug, plainDuration: plainDuration,
+    esc: esc, ago: ago, calledOff: calledOff, card: card, X: X, parse: parse, cleanSource: cleanSource, slug: slug, plainDuration: plainDuration,
     pageUrl: pageUrl, nameLink: nameLink, teamUrl: teamUrl, teamLink: teamLink,
     // Look E: pass each /public/alerts response before drawing its cards; off unless look_e is true (spec 22 C2)
     useLook: useLook,

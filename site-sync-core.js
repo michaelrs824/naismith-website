@@ -258,11 +258,21 @@
   function rosterChanged(who) { try { localStorage.setItem(CHANGED_KEY, Date.now() + (who ? '-who' : '')); } catch (e) {} }
   function isWho(e) { return /-who$/.test(e.newValue || ''); }
 
+  // The header's account link. On a phone "My leagues" is a person icon (spec 32): the words ran into the site's name.
+  // The words stay in the link for a screen reader; site-sync.css shows one or the other.
+  function headerLink(a, label) {
+    if (a.getAttribute('data-label') === label) return;
+    a.setAttribute('data-label', label);
+    a.classList.toggle('nai-hdr-in', label === t('s12'));
+    a.innerHTML = label === t('s12') ? '<svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><span></span>' : '<span></span>';
+    a.querySelector('span').textContent = label;
+  }
+
   window.NaiSync = {
     config: C, t: t, h: h, clear: clear, linked: linked, request: request, errorText: errorText,
     getCode: getCode, setCode: setCode, forgetCode: forgetCode, takeUrlCode: takeUrlCode,
     etTime: etTime, etDate: etDate, etDay: etDay, etWhen: etWhen, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
     leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusWord: statusWord,
-    getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, isWho: isWho, CHANGED_KEY: CHANGED_KEY
+    getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, isWho: isWho, headerLink: headerLink, CHANGED_KEY: CHANGED_KEY
   };
 })();
