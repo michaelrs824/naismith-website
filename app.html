@@ -134,16 +134,10 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--accent-green);
-      animation: pulse-dot 2s infinite;
+      background: var(--accent-red);
     }
-
-    .status-dot.offline { background: var(--accent-red); animation: none; }
-
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
+    /* no dot while all is well (D-329); red beside "Offline" */
+    .status-dot:not(.offline) { display: none; }
 
     .nav-home {
       color: var(--text-secondary);

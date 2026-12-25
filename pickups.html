@@ -80,8 +80,6 @@
       display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
       color: var(--text-2); font-size: 0.85rem;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
-    .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(63,185,80,.15); }
 
     /* Sections */
     section { padding: 28px 0; border-top: 1px solid var(--border); }
@@ -215,7 +213,7 @@
     .pick-meta { white-space: nowrap; display: inline-block; }
     .pick-gain { margin-left: 0; }
     .pick-why { overflow-wrap: break-word; }
-    .inj li > span:nth-child(2), .losing ul li > span:not(.minus) { min-width: 0; overflow-wrap: break-word; }
+    .inj li > span:first-child, .losing ul li > span:not(.minus) { min-width: 0; overflow-wrap: break-word; }
     .inj summary > span { min-width: 0; }
     .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
     .next-links a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-decoration: none; }
@@ -282,7 +280,7 @@
         <h1>Today's best pickups</h1>
         <p class="lede">Every player we project to gain from a current injury, ranked by the fantasy points per game (FPTS/g) each should add while the injured player is out.</p>
         <div class="live-row">
-          <div class="live"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
+          <div class="live"><span id="updated">Loading…</span></div>
           <nav class="onpage" aria-label="On this page"><a href="#by-injury">By injury</a><a href="#losing-sec" id="jump-losing">Losing minutes</a></nav>
         </div>
         <div class="chips needs-js" role="group" aria-label="League size">
@@ -292,9 +290,9 @@
         </div>
         <p class="chip-note" id="pick-count" aria-live="polite"></p>
         <ul class="tagkey" aria-label="What the tags mean">
-          <li>🔥 <b>All leagues:</b> worth adding in any league</li>
-          <li>🎯 <b>12+ team:</b> worth adding in 12+ team leagues</li>
-          <li>👀 <b>Deep league:</b> only worth adding in 14+ team leagues</li>
+          <li><b>All leagues:</b> worth adding in any league</li>
+          <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
+          <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
           <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
           <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
         </ul>
@@ -445,7 +443,7 @@
           gainHtml(p) + '</div>' +
           '<div class="pick-why">' + why(p.because) + (why(p.because) ? ' ' : '') + 'Projected for ' + p.avg_fpts.toFixed(1) + ' FPTS/g.' +
           (p.owned != null ? ' <span class="owned">Owned in ' + fmtOwned(p.owned) + ' of ESPN leagues.</span>' : '') + '</div>' +
-          '<span class="pill">' + esc(p.icon + ' ' + p.tag) + '</span></li>';
+          '<span class="pill">' + esc(p.tag) + '</span></li>';
       }).join('') + (total > picks.length ? '<li><button class="chip" id="more">Show all ' + total + '</button></li>' : '');
       var more = document.getElementById('more');
       if (more) more.addEventListener('click', function () { showAll = true; renderBoard(); });
@@ -470,7 +468,7 @@
           esc(i.team) + ' · ' + (i.status === 'DOUBTFUL' ? 'Doubtful' : 'Out') + (window.NaismithFeed.plainDuration(i.duration) ? ' ' + esc(window.NaismithFeed.plainDuration(i.duration)) : '') +
           ' · ' + i.avg_fpts.toFixed(1) + ' FPTS/g</span></span></summary><ul>' +
           i.pickups.map(function (p) {
-            return '<li><span>' + esc(p.icon) + '</span><span>' + pn(p) + ' <span class="inj-meta">' +
+            return '<li><span>' + pn(p) + ' <span class="inj-meta">' +
               esc(p.tag) + (p.owned != null ? ' · ' + fmtOwned(p.owned) + ' owned' : '') +
               (catLine(p) ? '<small class="cat-line">' + esc(catLine(p)) + '</small>' : '') +
               '</span></span><span>' + (window.NaismithFeed.roleValue(p) ? esc(window.NaismithFeed.roleValue(p).text) : '+' + p.fpts_delta.toFixed(1)) + '</span></li>';
@@ -535,7 +533,6 @@
         .then(function (d) {
           board = d;
           if (d.generated_at) {
-            document.getElementById('dot').className = 'dot on';
             document.getElementById('updated').textContent = 'Updated ' + ago(d.generated_at);
           }
           renderBoard(); renderInjuries(); renderLosing();
@@ -547,7 +544,6 @@
           document.getElementById('injuries').innerHTML = '<p class="empty">Couldn\'t load the injury list. Try again in a minute.</p>';
           document.getElementById('losing-sec').hidden = true;
           document.getElementById('jump-losing').hidden = true;
-          document.getElementById('dot').className = 'dot';
           document.getElementById('updated').textContent = 'Couldn\'t get the latest update';
         });
     }

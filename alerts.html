@@ -86,8 +86,6 @@
       display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
       color: var(--text-2); font-size: 0.85rem;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
-    .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(63,185,80,.15); }
 
     /* Sections */
     section { padding: 28px 0; border-top: 1px solid var(--border); }
@@ -226,7 +224,7 @@
       <div class="hero" style="padding-bottom:8px">
         <h1>Latest alerts</h1>
         <p class="lede">Every injury alert from the last week, newest first, and who to pick up. FPTS/g&nbsp;= fantasy points per game.</p>
-        <div class="live needs-js"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
+        <div class="live needs-js"><span id="updated">Loading…</span></div>
         <div class="feed-controls needs-js">
           <div class="chips" id="filters" role="group" aria-label="Status">
             <button class="chip" data-k="mine" aria-pressed="false">★ Your players <span></span></button>
@@ -248,9 +246,9 @@
         <details class="key-d" id="key-d">
           <summary>What the tags mean</summary>
           <ul class="tagkey" aria-label="What the tags mean">
-            <li>🔥 <b>All leagues:</b> worth adding in any league</li>
-            <li>🎯 <b>12+ team:</b> worth adding in 12+ team leagues</li>
-            <li>👀 <b>Deep league:</b> only worth adding in 14+ team leagues</li>
+            <li><b>All leagues:</b> worth adding in any league</li>
+            <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
+            <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
             <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
             <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
           </ul>
@@ -434,7 +432,6 @@
         });
         var today = counts();
         if (data.last_alert_at) {
-          document.getElementById('dot').className = 'dot on';
           // "today" = since midnight on the visitor's clock; left out when there are none
           document.getElementById('updated').textContent = 'Last alert ' + F.ago(data.last_alert_at) +
             (today ? ' · ' + today + (today === 1 ? ' alert' : ' alerts') + ' today' : '');

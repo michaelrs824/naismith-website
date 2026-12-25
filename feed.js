@@ -179,8 +179,6 @@
   var PICK3 = /^(🔥|🎯|👀)\s+(?:(Add|Watch):\s+)?(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+([\d.]+) FPTS\/g since ([A-Z][a-z]{2} \d{1,2})(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+\d+% rostered)?$/;
   var VERB = {Add: 'Add', Watch: 'Watch'};  // the server's verb for a pick (as X prints it); anything else: no verb
   var TAG2 = {'all leagues': 'All leagues', '12+ team leagues': '12+ team', 'deep leagues': 'Deep league'};
-  // D-198 (Michael 12/13): site cards keep the tag key's marks, so the mark follows the tag (X keeps 🎯 for all leagues).
-  var MARK2 = {'All leagues': '🔥', '12+ team': '🎯', 'Deep league': '👀'};
   var SOURCE2 = /^Source:\s+(.+?)(?:\s+·\s+#\w+)?$/;
   var SKIP2 = /^No clear pickup while he's out\.$|^See more:/;
   var NEXT2 = /^🗓️\s*Next game:\s+(.+)$/;
@@ -208,9 +206,9 @@
     lines.slice(1).forEach(function (raw) {
       var l = raw.trim(), p;
       if (!l) return;
-      if ((p = l.match(PICK))) a.picks.push({icon: p[1], name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
-      else if ((p = l.match(PICK2))) a.picks.push({icon: MARK2[TAG2[p[7]]] || p[1], name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || '', verb: p[2]});
-      else if ((p = l.match(PICK3))) a.picks.push({icon: MARK2[TAG2[p[7]]] || p[1], name: p[3], delta: null, more: false, tag: TAG2[p[7]] || '',
+      if ((p = l.match(PICK))) a.picks.push({name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
+      else if ((p = l.match(PICK2))) a.picks.push({name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || '', verb: p[2]});
+      else if ((p = l.match(PICK3))) a.picks.push({name: p[3], delta: null, more: false, tag: TAG2[p[7]] || '',
                                                    role: {num: p[5], since: p[6], text: p[5] + ' FPTS/g since ' + p[6]}, verb: p[2] || ''});
       else if (/^📰/.test(l)) a.source = cleanSource(l.replace(/^📰\s*/, ''));
       else if ((p = l.match(SOURCE2))) a.source = cleanSource(p[1].replace(/\s*·\s*$/, ''));  // the hashtag strip leaves " ·"
@@ -351,7 +349,7 @@
           // the pickup, then his number with its unit and the league tag under it, as on Tonight (SW-08)
           '<div class="ac-pb"><div class="ac-pl">' + (p.verb ? '<span class="ac-verb v-' + p.verb.toLowerCase() + '">' + esc(p.verb) + ':</span> ' : '') + nameLink(p.name, p.url, 'ac-pn') + '</div>' +
           '<div class="ac-pv"><span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta) + '<small> FPTS/g</small>') + '</span>' +
-          (p.tag ? '<span class="pill">' + esc(p.icon + ' ' + p.tag) + '</span>' : '') + '</div>' +
+          (p.tag ? '<span class="pill">' + esc(p.tag) + '</span>' : '') + '</div>' +
           (p.owned ? '<span class="ac-cat">' + esc(p.owned) + '</span>' : '') +  // likely rostered (D-186), own row like the category line
           (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</div></li>';  // category line, own row (site.css)
       }).join('') + '</ul>' : '') +
@@ -413,7 +411,7 @@
       var tag = r.tag || '', d = Number(r.fpts_delta || 0), more = r.more_minutes === true;
       var rv = roleValue(r);
       if (!more && !rv && !isFinite(d)) return;
-      out.push({icon: MARK2[tag] || '👀', name: r.player, delta: more || rv ? null : d.toFixed(1), more: more, role: rv, tag: tag,
+      out.push({name: r.player, delta: more || rv ? null : d.toFixed(1), more: more, role: rv, tag: tag,
                 url: pageUrl(r, r.player), verb: VERB[r.verb] || ''});  // spec 29 G: the X verb (Michael 12/20: cards follow Add/Watch)
     });
     return out;

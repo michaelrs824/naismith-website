@@ -80,8 +80,6 @@
       display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
       color: var(--text-2); font-size: 0.85rem;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
-    .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(63,185,80,.15); }
 
     /* Sections */
     section { padding: 28px 0; border-top: 1px solid var(--border); }
@@ -304,7 +302,7 @@
       <div class="hero" style="padding-bottom:8px">
         <h1>Weekly strategy</h1>
         <p class="lede">Which teams play the most games in the fantasy week (Monday to Sunday), and today's best pickups with the games each has left.</p>
-        <div class="live needs-js"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
+        <div class="live needs-js"><span id="updated">Loading…</span></div>
         <div class="chips" role="group" aria-label="Week" id="wk-pick" hidden></div>
       </div>
 
@@ -319,9 +317,9 @@
         <details class="key-d" id="pk-key">
           <summary>What the tags mean</summary>
           <ul class="tagkey" aria-label="What the tags mean">
-            <li>🔥 <b>All leagues:</b> worth adding in any league</li>
-            <li>🎯 <b>12+ team:</b> worth adding in 12+ team leagues</li>
-            <li>👀 <b>Deep league:</b> only worth adding in 14+ team leagues</li>
+            <li><b>All leagues:</b> worth adding in any league</li>
+            <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
+            <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
             <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
             <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
           </ul>
@@ -551,7 +549,7 @@
           (F.roleValue(p) ? '<span class="pick-gain">' + esc(F.roleValue(p).num) + '<small> FPTS/g since ' + esc(F.roleValue(p).since) + '</small></span>'
             : '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span>') + '</div>' +
           '<div class="pick-why">' + why(p.because || []) + (p.owned != null ? 'Rostered in ' + fmtOwned(p.owned) + ' of ESPN leagues.' : '') + '</div>' +
-          '<div class="pick-foot">' + (p.tag ? '<span class="pill">' + esc((p.icon ? p.icon + ' ' : '') + p.tag) + '</span>' : '') + gamesLine(p) + '</div></li>';
+          '<div class="pick-foot">' + (p.tag ? '<span class="pill">' + esc(p.tag) + '</span>' : '') + gamesLine(p) + '</div></li>';
       }).join('');
     }
     function renderTrending() {
@@ -613,7 +611,6 @@
             return;
           }
           if (d.generated_at) {
-            document.getElementById('dot').className = 'dot on';
             document.getElementById('updated').textContent = 'Updated ' + F.ago(d.generated_at);
           }
           sel = sel || hashWeek() || d.default_week;
@@ -623,7 +620,6 @@
           renderPicks(); renderTrending();
         })
         .catch(function () {
-          document.getElementById('dot').className = 'dot';
           document.getElementById('updated').textContent = 'Couldn\'t get the latest update';
           document.getElementById('wk-pick').hidden = true;
           ['pk', 'tr'].forEach(function (id) { document.getElementById(id).hidden = true; });

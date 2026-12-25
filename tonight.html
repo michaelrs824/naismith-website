@@ -86,8 +86,6 @@
       display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
       color: var(--text-2); font-size: 0.85rem;
     }
-    .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
-    .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(63,185,80,.15); }
 
     /* Sections */
     section { padding: 28px 0; border-top: 1px solid var(--border); }
@@ -208,7 +206,7 @@
     .game .gp-pk b { overflow-wrap: anywhere; }
     .game .gp-pn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
     .game .gp-pk .owned { font-size: 0.78rem; white-space: normal; }  /* site.css keeps .owned on one line: too long for a phone since "Rostered in" */
-    /* League tag: same pill as pickups.html (icon + tag), sized to sit on the gain line */
+    /* League tag: same pill as pickups.html (the tag), sized to sit on the gain line */
     .game .gp-pk .pill { display: inline-block; font-size: 0.72rem; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 0 7px; line-height: 1.45; white-space: nowrap; }
     /* Two lists on one page (spec 33 C): the next day's games, and tonight's once they are over */
     #games .slate-h, #games > .empty { grid-column: 1 / -1; margin: 8px 0 0; }
@@ -285,7 +283,7 @@
       <div class="hero" style="padding-bottom:8px">
         <h1>Tonight's games</h1>
         <p class="lede" id="t-sub">Every game on tonight's slate, with each team's injury news and who to pick up if a player sits.</p>
-        <div class="live needs-js" id="live"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div>
+        <div class="live needs-js" id="live"><span id="updated">Loading…</span></div>
         <div class="feed-controls needs-js" id="t-controls">
           <div class="chips" role="group" aria-label="Show">
             <button class="chip" data-v="all" aria-pressed="true">All games</button>
@@ -296,9 +294,9 @@
         <details class="key-d" id="t-key">
           <summary>What the tags mean</summary>
           <ul class="tagkey" aria-label="What the tags mean">
-            <li>🔥 <b>All leagues:</b> worth adding in any league</li>
-            <li>🎯 <b>12+ team:</b> worth adding in 12+ team leagues</li>
-            <li>👀 <b>Deep league:</b> only worth adding in 14+ team leagues</li>
+            <li><b>All leagues:</b> worth adding in any league</li>
+            <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
+            <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
             <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
             <li><b>Rostered in 2%</b> (example): share of ESPN leagues that roster the player</li>
             <li><b>Proj. 30.4 FPTS/g</b> (example): projected fantasy points per game.</li>
@@ -542,10 +540,10 @@
               '<span class="gp-status ' + (noRuling(p) ? 'no-ruling' : esc(p.status)) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(1) + '<small> FPTS/g</small></span></div>' +
               (p.pickups.length && !F.calledOff(g) ? '<div class="gp-picks">' + (p.status !== 'OUT' || noRuling(p) ? 'If out:' : p.pickups[0].verb === 'Watch' ? 'Watch:' : 'Pick up:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
-                // "+9.4 FPTS/g · 🔥 All leagues · Rostered in 2% of ESPN leagues": each "·" stays with the part before it, so no line starts with one
+                // "+9.4 FPTS/g · All leagues · Rostered in 2% of ESPN leagues": each "·" stays with the part before it, so no line starts with one
                 var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
                 var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + ' FPTS/g</span>'];
-                if (k.tag) bits.push('<span class="pill">' + esc((k.icon ? k.icon + ' ' : '') + k.tag) + '</span>');
+                if (k.tag) bits.push('<span class="pill">' + esc(k.tag) + '</span>');
                 if (k.owned != null) bits.push('<span class="owned">' + owned(k.owned) + '</span>');
                 var kh = F.lookHead(k.nba_id, k.player, 'ac-ph gp-phead');
                 return '<li>' + wrap('gp-pk' + (kh ? ' has-head' : ''), link(k)) + kh + '<b>' + esc(k.player) + '</b><span class="gp-pn">' +
@@ -577,11 +575,10 @@
     });
     chips();
 
-    // Two refreshes in a row missed (or never answered): no green dot over old statuses; say when they are from (RS-10)
+    // Two refreshes in a row missed (or never answered): say when they are from (RS-10)
     var missed = 0, tries = 0;
     function old() {
       if (!data || !data.generated_at || missed < 2) return;
-      document.getElementById('dot').className = 'dot';
       document.getElementById('live').hidden = false;
       document.getElementById('updated').textContent = 'Could not refresh. Showing ' + time(data.generated_at, true) + '.';
     }
@@ -604,7 +601,6 @@
           var n = top.length, hurt = top.reduce(function (s, g) { return s + g.players.filter(function (p) { return !noRuling(p); }).length; }, 0);
           // "first tip" before any game starts, "next tip" once some have, nothing once all have (C-14)
           var begun = top.some(function (g) { return g.state !== 'upcoming'; });
-          document.getElementById('dot').className = n ? 'dot on' : 'dot';
           document.getElementById('live').hidden = !n;
           document.getElementById('updated').textContent = !n ? '' :
             n + ' game' + (n === 1 ? '' : 's') + ' · ' + hurt + ' player' + (hurt === 1 ? '' : 's') + ' out, doubtful or questionable' +
