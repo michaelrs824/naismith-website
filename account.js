@@ -10,7 +10,7 @@
 
   // Every call goes through here. An answer that comes after the page forgot who was signed in is dropped: it belongs to
   // the person before (LT-03).
-  var era = 0;
+  var era = 0, deleting = false;
   function ask(method, path, body) {
     var mine = era;
     return N.request(method, path, body).then(function (res) { return mine === era ? res : new Promise(function () {}); });
@@ -366,6 +366,7 @@
     if (!N.isWho(e)) return lookAgain();
     // Another tab signed in or out: whoever is there now may be somebody else, so everything here goes first, whatever
     // the answer is ("Your account is deleted" and an unused sign-in screen say nothing about anybody)
+    if (deleting) { deleting = 'look'; return; }   // the delete's own answer comes first
     if (!document.getElementById('done')) start();
   });
   function renderForm() {
@@ -565,11 +566,14 @@
     setHeader(t('s12')); title(t('s32'));
     var err = msg(), del = h('button', {type: 'button', class: 'nai-btn nai-btn-danger'}, t('s46'));
     del.addEventListener('click', function () {
-      busy(del, true); say(err, '');
-      ask('DELETE', '/me', {confirm: 'delete'}).then(function (res) {
+      busy(del, true); say(err, ''); deleting = true;
+      // not ask(): he must be told his account is deleted, whatever another tab did meanwhile
+      N.request('DELETE', '/me', {confirm: 'delete'}).then(function (res) {
+        var look = deleting === 'look'; deleting = false;
         if (expired(res)) return;
+        if (res.status !== 200 && look) return start();
         if (res.status !== 200) { busy(del, false); return say(err, N.errorText(res, 'delete')); }
-        feed = null; N.rosterChanged(true);   // other open tabs look again (LT-03)
+        forget(); N.rosterChanged(true);   // other open tabs look again (LT-03)
         setHeader(t('s1'));
         show(h('h1', null, t('s32')), h('section', {class: 'nai-card'}, h('p', {tabindex: '-1', id: 'done'}, t('s47')),
           h('a', {href: '/tonight.html'}, t('r_tonights_games'))));
