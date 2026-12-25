@@ -470,7 +470,7 @@
     function shown(list) {
       return list.map(function (g) {
         var ps = g.players;
-        if (view === 'mine') ps = ps.filter(function (p) { return W.has(p.player) || p.pickups.some(function (x) { return W.has(x.player); }); });
+        if (view === 'mine') ps = ps.filter(function (p) { return W.has(p.player) || (!F.calledOff(g) && p.pickups.some(function (x) { return W.has(x.player); })); });
         return {g: g, ps: ps};
       }).filter(function (x) { return view === 'all' || x.ps.length; });
     }
@@ -564,6 +564,10 @@
     });
     document.addEventListener('watchchange', function (e) {
       var was = view;
+      // a game open only for this star stays open after it is taken off: he is reading it
+      if (e.detail && !e.detail.on) Array.prototype.forEach.call(document.querySelectorAll('#games details[open]'), function (d) {
+        if (Array.prototype.some.call(d.querySelectorAll('.star'), function (b) { return W.key(b.dataset.player) === W.key(e.detail.player); })) openGames[d.dataset.key] = true;
+      });
       // last star removed while My players is selected: back to All games (website QA DP-09)
       if (view === 'mine' && !W.names().length && e.detail && !e.detail.on) {
         view = 'all'; try { localStorage.setItem('tonightView', view); } catch (x) {}
@@ -585,6 +589,7 @@
       missed += 1;  // back to 0 when it answers
       fetch(API + '/public/tonight').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(function (d) {
+          if (!d || !Array.isArray(d.games)) return Promise.reject('no list');   // an answer without one says nothing about tonight
           d.games = tidy(d.games);
           var over = d.games.every(function (g) { return g.state === 'final' || F.calledOff(g); });   // while one is on, tonight only
           d.next = over && d.next ? Object.assign({}, d.next, {games: tidy(d.next.games)}) : null;
