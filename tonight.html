@@ -207,7 +207,7 @@
     .game .gp-pk { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 3px 0; text-decoration: none; line-height: 1.3; }
     .game .gp-pk b { overflow-wrap: anywhere; }
     .game .gp-pn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
-    .game .gp-pk .owned { font-size: 0.78rem; }
+    .game .gp-pk .owned { font-size: 0.78rem; white-space: normal; }  /* site.css keeps .owned on one line: too long for a phone since "Rostered in" */
     /* League tag: same pill as pickups.html (icon + tag), sized to sit on the gain line */
     .game .gp-pk .pill { display: inline-block; font-size: 0.72rem; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 0 7px; line-height: 1.45; white-space: nowrap; }
     /* Two lists on one page (spec 33 C): the next day's games, and tonight's once they are over */
@@ -451,6 +451,12 @@
           if (head.scrollWidth <= head.clientWidth) return;
         }
       });
+      // a folded game with no faces, at a large text size: the same
+      Array.prototype.forEach.call(document.querySelectorAll('#games details.game-fold > summary'), function (head) {
+        if (head.querySelector('.gs-faces')) return;
+        head.classList.remove('tight');
+        if (head.scrollWidth > head.clientWidth) head.classList.add('tight');
+      });
     }
     window.addEventListener('resize', fit);
     document.getElementById('games').addEventListener('error', function () { setTimeout(fit, 0); }, true);  // a photo that didn't load is removed
@@ -469,6 +475,15 @@
       }).filter(function (x) { return view === 'all' || x.ps.length; });
     }
     var NOBODY = 'You haven\'t starred anyone yet. Under All games, tap ☆ next to a player to save it on this device.';
+    var MINE_NONE = 'None of your players have injury news in tonight\'s games.', NEWS_NONE = 'No injury news for tonight\'s games yet.';
+    // The feed's games with every list present, so one odd row never blanks the page
+    function tidy(list) {
+      return (Array.isArray(list) ? list : []).filter(function (g) { return g && Array.isArray(g.teams); }).map(function (g) {
+        return Object.assign({}, g, {players: (Array.isArray(g.players) ? g.players : []).filter(function (p) { return p && p.player; }).map(function (p) {
+          return Object.assign({}, p, {avg_fpts: Number(p.avg_fpts) || 0, pickups: (Array.isArray(p.pickups) ? p.pickups : []).filter(function (k) { return k && k.player && (typeof k.fpts_delta === 'number' || F.roleValue(k)); })});
+        })});
+      });
+    }
     // data.next (spec 33 C, D-323): the next day's games. The server sends it only when tonight has no games, or every one is
     // final or called off. No games in it: that day is too far off, so its date alone.
     function render() {
@@ -479,7 +494,7 @@
       slate(true);
       if (!next) {
         var games = shown(tonight);
-        if (!games.length) return empty(view === 'mine' ? (W.names().length ? 'None of your players have injury news in tonight\'s games.' : NOBODY) : 'No injury news for tonight\'s games yet.');
+        if (!games.length) return empty(view === 'mine' ? (W.names().length ? MINE_NONE : NOBODY) : NEWS_NONE);
         // 12/20 (Michael: "a bit much on nights with a lot of games"): under All games each game folds to its header,
         // with the faces of the players who have news; tap to open. Open by default: a game with one of your starred
         // players, or a night with 3 games or fewer. What you open or close stays that way through the 2-minute refresh.
@@ -491,12 +506,14 @@
         if (none && view === 'mine' && !W.names().length) return empty(NOBODY);
         el.innerHTML = (tonight.length ? '' : '<p class="empty">No NBA games tonight.</p>') + heading('Next games', next.date) +
           (a.length ? cards(a, {fold: view === 'all', open: !tonight.length && a.length <= 5, day: next.date})
-            : later.length ? '<p class="empty">' + (view === 'mine' ? 'None of your players have injury news for these games.' : 'No injury news for these games yet.') + '</p>' : '') +
+            : later.length ? '<p class="empty">' + (view === 'mine' ? 'None of your players have injury news for these games.' : 'No injury news for these games yet.') + '</p>'
+            : none ? '<p class="empty">' + (view === 'mine' ? MINE_NONE : NEWS_NONE) + '</p>' : '') +
           (b.length ? heading('Final') + cards(b, {fold: view === 'all'}) : '');
       }
       fit();
       Array.prototype.forEach.call(el.querySelectorAll('details.game-fold'), function (d) {
-        d.addEventListener('toggle', function () { openGames[d.dataset.key] = d.open; });
+        // the reader's own tap or key, never the "toggle" of a game that starts open
+        d.querySelector('summary').addEventListener('click', function (ev) { if (!ev.defaultPrevented && !ev.target.closest('a')) openGames[d.dataset.key] = !d.open; });
       });
       // spec 28 part 1 (D-226): the server's line, once per page, under the first pickup list; none unless the feed carries it
       var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.gp-plist');
@@ -524,7 +541,7 @@
               wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
               '<span class="gp-status ' + (noRuling(p) ? 'no-ruling' : esc(p.status)) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(1) + '<small> FPTS/g</small></span></div>' +
-              (p.pickups.length ? '<div class="gp-picks">' + (p.status !== 'OUT' || noRuling(p) ? 'If out:' : p.pickups[0].verb === 'Watch' ? 'Watch:' : 'Pick up:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
+              (p.pickups.length && !F.calledOff(g) ? '<div class="gp-picks">' + (p.status !== 'OUT' || noRuling(p) ? 'If out:' : p.pickups[0].verb === 'Watch' ? 'Watch:' : 'Pick up:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
                 // "+9.4 FPTS/g · 🔥 All leagues · Rostered in 2% of ESPN leagues": each "·" stays with the part before it, so no line starts with one
                 var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
                 var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + ' FPTS/g</span>'];
@@ -568,6 +585,9 @@
       missed += 1;  // back to 0 when it answers
       fetch(API + '/public/tonight').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(function (d) {
+          d.games = tidy(d.games);
+          var over = d.games.every(function (g) { return g.state === 'final' || F.calledOff(g); });   // while one is on, tonight only
+          d.next = over && d.next ? Object.assign({}, d.next, {games: tidy(d.next.games)}) : null;
           data = d; missed = 0;
           F.useLook(d);  // look E: off unless the server's look_e is on
           var gs = d.games || [];

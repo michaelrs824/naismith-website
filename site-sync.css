@@ -121,8 +121,8 @@ a.nai-pl-name:hover { text-decoration: underline; }
   .site-header .nai-hdr-link-m.nai-hdr-in span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .nai-hdr-link-d .hdr-ico { display: none; }
-/* 320px: the Menu button shows its three lines alone (its word stays for a screen reader), so the link clears the name */
-@media (max-width: 345px) { .site-header .nav-menu-btn { font-size: 0; gap: 0; } }
+/* the narrowest phones: the Menu button shows its three lines alone (its word stays for a screen reader), so the link clears the name */
+@media (max-width: 360px) { .site-header .nav-menu-btn { font-size: 0; gap: 0; } }
 
 /* Fantrax Secret ID: a text field shown as dots (type=password would make the browser offer to save it) */
 .nai-secret { -webkit-text-security: disc; text-security: disc; }
