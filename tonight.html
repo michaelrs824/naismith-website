@@ -400,10 +400,12 @@
     // his page: the feed's "url" (null: no page, so no link), else the slug rule (feed.js pageUrl)
     function link(o) { return F.pageUrl(o, o.player); }
     function wrap(cls, u) { return u ? '<a class="' + cls + '" href="' + esc(u) + '">' : '<span class="' + cls + '">'; }
+    // Nobody has ruled on him for this game (the next day's list; the connector's word for it, or the alerts feed's)
+    function noRuling(p) { return p.no_ruling_yet === true || p.next_game_status === 'not yet reported'; }
     // Same words as the player pages: "Out (at least 4 weeks)", "Probable" (server/site_pages.py _status_text)
     function label(p) {
       // Nobody has ruled on him for this game: his injury and the player pages' words, never "Out" for a day nobody named
-      if (p.no_ruling_yet) return (p.injury ? p.injury.charAt(0).toUpperCase() + p.injury.slice(1) + ' · ' : '') + 'No ruling yet';
+      if (noRuling(p)) return (p.injury ? p.injury.charAt(0).toUpperCase() + p.injury.slice(1) + ' · ' : '') + 'No ruling yet';
       var l = p.status === 'OUT' ? 'Out' : p.status === 'DOUBTFUL' ? 'Doubtful' : p.probable ? 'Probable' : 'Questionable';
       if (l === 'Probable') return l;  // never a duration next to Probable
       // "out indefinitely" -> "Out (indefinitely)", "6-8 weeks" -> "Out (6 to 8 weeks)" (feed.js plainDuration)
@@ -520,9 +522,9 @@
             var head = F.lookHead(p.nba_id, p.player, 'ac-ph gp-head');
             return '<li class="' + (mine ? 'mine-row' : '') + (head ? ' look-e' : '') + '"' + (col ? ' style="--team:' + col + '"' : '') + '><div class="gp-top">' + head + W.star(p.player) +
               wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
-              '<span class="gp-status ' + (p.no_ruling_yet ? 'no-ruling' : esc(p.status)) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
+              '<span class="gp-status ' + (noRuling(p) ? 'no-ruling' : esc(p.status)) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
               '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(1) + '<small> FPTS/g</small></span></div>' +
-              (p.pickups.length ? '<div class="gp-picks">' + (p.status !== 'OUT' || p.no_ruling_yet ? 'If out:' : p.pickups[0].verb === 'Watch' ? 'Watch:' : 'Pick up:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
+              (p.pickups.length ? '<div class="gp-picks">' + (p.status !== 'OUT' || noRuling(p) ? 'If out:' : p.pickups[0].verb === 'Watch' ? 'Watch:' : 'Pick up:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
                 // "+9.4 FPTS/g · 🔥 All leagues · Rostered in 2% of ESPN leagues": each "·" stays with the part before it, so no line starts with one
                 var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
                 var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + ' FPTS/g</span>'];
@@ -574,7 +576,7 @@
           // the line counts the games on top: the next day's when tonight has none left; a game called off isn't one
           var later = (d.next && d.next.games) || [], top = (later.length ? later : gs).filter(function (g) { return !F.calledOff(g); });
           var up = top.filter(function (g) { return g.state === 'upcoming' && g.start; }).map(function (g) { return g.start; }).sort();
-          var n = top.length, hurt = top.reduce(function (s, g) { return s + g.players.filter(function (p) { return !p.no_ruling_yet; }).length; }, 0);
+          var n = top.length, hurt = top.reduce(function (s, g) { return s + g.players.filter(function (p) { return !noRuling(p); }).length; }, 0);
           // "first tip" before any game starts, "next tip" once some have, nothing once all have (C-14)
           var begun = top.some(function (g) { return g.state !== 'upcoming'; });
           document.getElementById('dot').className = n ? 'dot on' : 'dot';
