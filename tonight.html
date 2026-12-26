@@ -156,58 +156,16 @@
     .empty { color: var(--text-2); margin-top: 16px; }
     #games.none { display: block; }
     .feed-controls[hidden], .live[hidden] { display: none; }
-    #games > .next-links { margin-top: 14px; }
-    /* ── Tonight copy pass (draft, Nov 2026) ── */
-    /* Tag key: the alerts.html "What the tags mean" disclosure; 7 lines, so 4 + 3 in the two columns from 760px */
-    #t-key[hidden] { display: none; }
-    @media (min-width: 760px) { #t-key ul.tagkey { grid-template-rows: repeat(4, auto); } }
-    /* Player row: star | name, team and status (one link to his page) | FPTS/g */
-    .game .gp-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 8px; flex-wrap: nowrap; }
-    .game .gp-who { display: block; min-height: 44px; padding: 2px 0; text-decoration: none; min-width: 0; }
-    .game .gp-who:hover .gp-name, .game .gp-pk:hover b { text-decoration: underline; }
-    .game .gp-name { font-weight: 700; overflow-wrap: anywhere; }
-    .game .gp-team { margin-left: 6px; white-space: nowrap; }
-    .game .gp-status { display: block; text-transform: none; letter-spacing: 0; font-size: 0.82rem; font-weight: 600; line-height: 1.35; }
-    .game .gp-status.probable { color: var(--green); }
-    .game .gp-status.no-ruling { color: var(--text-2); }
-    .game .gp-fp { margin-left: 0; align-self: start; padding-top: 2px; }
-    .gp-fp abbr { text-decoration: none; }
-    /* Look E rows (only when the switch is on): headshot as a first column, logo inline after the name */
-    .game li.look-e .gp-top { grid-template-columns: auto auto minmax(0, 1fr) auto; }
-    .game .gp-who .ac-logo { display: inline-block; width: 18px; height: 18px; margin-left: 6px; vertical-align: -3px; }
-    .game .gp-pk.has-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; }
-    .game .gp-pk.has-head .gp-phead { grid-row: 1 / 3; margin-right: 0; }
-    /* "If he sits:" pickups, two to a row; each is a link to his page, at least 44px tall */
-    .game .gp-picks { padding-left: 38px; margin-top: 2px; }
-    .game .gp-plist { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
-    /* one pickup per row (name, then the gain line); two to a row only where a game card is full width */
-    @media (min-width: 600px) and (max-width: 759px) { .game .gp-plist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    details.game-fold > summary { list-style: none; cursor: pointer; min-height: 44px; flex-wrap: nowrap; }
+    /* Finished games fold to their header; every other game is open (D-338) */
+    details.game-fold { padding: 14px 16px; }
+    details.game-fold > summary { list-style: none; cursor: pointer; min-height: 40px; }
     details.game-fold > summary::-webkit-details-marker { display: none; }
     details.game-fold > summary:focus-visible { outline: 2px solid var(--accent, #8B5CF6); outline-offset: 4px; border-radius: 8px; }
-    .game-fold .game-teams { white-space: nowrap; }
-    #games details.game-fold { margin-top: 0; }  /* the page's details:first-of-type rule pushed the first card 8px down */
-    .gs-faces { display: inline-flex; align-items: center; margin-left: 4px; flex: none; }
-    .gs-head { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--card-2, #1C2129); box-shadow: 0 0 0 2px var(--card, #161B22); }
-    .gs-head + .gs-head { margin-left: -8px; }
-    .gs-more { margin-left: 4px; font-size: 0.75rem; color: var(--text-2); font-weight: 600; }
-    .gs-head[hidden], .gs-faces[hidden] { display: none; }
-    details.game-fold > summary.tight { flex-wrap: wrap; }  /* no room even without faces (large text): the time goes under the teams */
+    #games details { margin-top: 0; }  /* the page's details:first-of-type rule pushed the first one 8px down */
+    #games > .pl-links { grid-column: 1 / -1; }
+    .game-head { flex-wrap: wrap; row-gap: 2px; }
     .game-head .game-state.live { margin-top: 0; }  /* .live is also the page's status line, with a top margin */
-    @media (max-width: 480px), (min-width: 760px) and (max-width: 899px) {  /* a phone, or two columns on an upright iPad (SW-14) */
-      details.game-fold > summary { column-gap: 7px; }
-      .game-fold .game-teams { font-size: 1.2rem; white-space: nowrap; }
-      .gs-head { width: 24px; height: 24px; }
-      .game-fold .game-time { font-size: 0.8rem; }
-    }
-    @media (max-width: 374px) { details.game-fold > summary { column-gap: 4px; } .gs-faces { margin-left: 0; } .game-fold .game-time { font-size: 0.74rem; } }
-    .game .gp-avail { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-2); }
-    .game .gp-pk { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 3px 0; text-decoration: none; line-height: 1.3; }
-    .game .gp-pk b { overflow-wrap: anywhere; }
-    .game .gp-pn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
-    .game .gp-pk .owned { font-size: 0.78rem; white-space: normal; }  /* site.css keeps .owned on one line: too long for a phone since "Rostered in" */
-    /* League tag: same pill as pickups.html (the tag), sized to sit on the gain line */
-    .game .gp-pk .pill { display: inline-block; font-size: 0.72rem; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 0 7px; line-height: 1.45; white-space: nowrap; }
+    .game .gp-avail { font-size: 0.8rem; }
     /* Two lists on one page (spec 33 C): the next day's games, and tonight's once they are over */
     #games .slate-h, #games > .empty { grid-column: 1 / -1; margin: 8px 0 0; }
     #games .slate-h { display: flex; align-items: baseline; gap: 12px; }
@@ -215,8 +173,6 @@
     #games .slate-h h2 { flex: 1; min-width: 0; }
     #games .slate-h time { color: var(--text-2); font-size: 0.95rem; white-space: nowrap; }
     #games.none .slate-h { margin-top: 14px; }
-    .game .gp-pn > span { min-width: 0; }  /* each part moves down whole; one wider than the row (200% text) wraps */
-    section .star-note { margin-top: 18px; }
     .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
     .next-links a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-decoration: none; }
     .next-links a:hover { border-color: var(--accent); }
@@ -280,40 +236,34 @@
     </header>
 
     <main id="main">
-      <div class="hero" style="padding-bottom:8px">
-        <h1>Tonight's games</h1>
-        <p class="lede" id="t-sub">Every game on tonight's slate, with each team's injury news and who to pick up if a player sits.</p>
-        <div class="live needs-js" id="live"><span id="updated">Loading…</span></div>
+      <div class="hero lt-top">
+        <div class="lt-h"><h1>Tonight's games</h1>
+          <details class="info">
+            <summary><span>FPTS/g</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
+            <div class="info-box"><ul>
+              <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
+              <li><b class="up">+5.3</b> (example): extra FPTS/g while the injured player is out</li>
+              <li>Green with a plus is a gain. White is the player's average since the absence began.</li>
+              <li><b>88% rostered</b> (example): share of ESPN leagues that roster the player</li>
+              <li>Category league? Read the numbers as a guide to who's getting more minutes.</li>
+              <li>☆ <b>Star a player</b> to save it on this device. Starred players show under Your players on the <a href="/">home page</a> and on <a href="/tonight.html">Tonight</a>.</li>
+            </ul></div>
+          </details>
+        </div>
+        <div class="live needs-js" id="live" hidden><span id="updated"></span></div>
         <div class="feed-controls needs-js" id="t-controls">
           <div class="chips" role="group" aria-label="Show">
             <button class="chip" data-v="all" aria-pressed="true">All games</button>
             <button class="chip" data-v="mine" aria-pressed="false">★ Your players</button>
-            <button class="chip" data-v="news" aria-pressed="false">Games with news</button>
           </div>
         </div>
-        <details class="key-d" id="t-key">
-          <summary>What the tags mean</summary>
-          <ul class="tagkey" aria-label="What the tags mean">
-            <li><b>All leagues:</b> worth adding in any league</li>
-            <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
-            <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
-            <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
-            <li><b>Rostered in 2%</b> (example): share of ESPN leagues that roster the player</li>
-            <li><b>Proj. 30.4 FPTS/g</b> (example): projected fantasy points per game.</li>
-            <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
-          </ul>
-        </details>
       </div>
       <section aria-label="Games" style="border-top:0;padding-top:0">
         <div class="games" id="games"><p class="empty needs-js">Loading tonight's games…</p><noscript><p class="noscript-msg">This page needs JavaScript to load tonight's games. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
-        <p class="star-note needs-js" id="t-star">☆ <b>Star a player</b> to save it on this device. Starred players show under Your players on the <a href="/">home page</a> and on this page.</p>
       </section>
       <section class="next" id="next" aria-labelledby="next-h">
         <h2 id="next-h">Next</h2>
-        <ul class="next-links">
-          <li><a href="/rankings"><b>Rankings</b><span>Waiver pickups for your league type and size</span></a></li>
-          <li><a href="/alerts.html"><b>Latest alerts</b><span>Every injury alert from the last week, newest first, and who to pick up.</span></a></li>
-        </ul>
+        <ul class="pl-links"><li><a href="/rankings">Rankings</a></li><li><a href="/alerts.html">Latest alerts</a></li></ul>
       </section>
       <section class="cta-end" aria-label="Follow on X">
         <h2>Get each new injury alert on X.</h2>
@@ -373,7 +323,7 @@
     var API = 'https://naismith-api-production.up.railway.app';
     var F = window.NaismithFeed, W = window.NaismithWatch, esc = F.esc, data = null, view = 'all';
     try { view = localStorage.getItem('tonightView') || 'all'; } catch (e) {}
-    if (view === 'mine' && !W.names().length) view = 'all';
+    if (view !== 'mine' || !W.names().length) view = 'all';   // "Games with news" is gone (spec 38)
 
     // "2:00 PM" never splits across lines (website QA DP-11). Times are the visitor's own clock;
     // the status line adds the zone ("first tip 4:00 PM PST").
@@ -394,21 +344,21 @@
       if (day && ymd(d) !== day) t = d.toLocaleDateString([], {weekday: 'short'}) + ' ' + t;
       return t.replace(/ /g, '\u00a0');
     }
-    function owned(x) { return x == null ? '' : 'Rostered in ' + (x < 1 ? 'under 1%' : Math.round(x) + '%') + ' of ESPN leagues'; }
     // his page: the feed's "url" (null: no page, so no link), else the slug rule (feed.js pageUrl)
     function link(o) { return F.pageUrl(o, o.player); }
-    function wrap(cls, u) { return u ? '<a class="' + cls + '" href="' + esc(u) + '">' : '<span class="' + cls + '">'; }
     // Nobody has ruled on him for this game (the next day's list; the connector's word for it, or the alerts feed's)
     function noRuling(p) { return p.no_ruling_yet === true || p.next_game_status === 'not yet reported'; }
-    // Same words as the player pages: "Out (at least 4 weeks)", "Probable" (server/site_pages.py _status_text)
-    function label(p) {
-      // Nobody has ruled on him for this game: his injury and the player pages' words, never "Out" for a day nobody named
-      if (noRuling(p)) return (p.injury ? p.injury.charAt(0).toUpperCase() + p.injury.slice(1) + ' · ' : '') + 'No ruling yet';
-      var l = p.status === 'OUT' ? 'Out' : p.status === 'DOUBTFUL' ? 'Doubtful' : p.probable ? 'Probable' : 'Questionable';
-      if (l === 'Probable') return l;  // never a duration next to Probable
-      // "out indefinitely" -> "Out (indefinitely)", "6-8 weeks" -> "Out (6 to 8 weeks)" (feed.js plainDuration)
-      var d = F.plainDuration((p.duration || '').replace(new RegExp('^' + l + ' ', 'i'), ''));
-      return l + (d ? ' (' + d + ')' : '');
+    // His status, then the injury in the card's words (D-337): "Out, quadriceps". Nobody has ruled on him for this game: that,
+    // never "Out" for a day nobody named
+    function status(p) {
+      var q = noRuling(p), w = q ? 'No ruling yet' : p.status === 'OUT' ? 'Out' : p.status === 'DOUBTFUL' ? 'Doubtful' : p.probable ? 'Probable' : 'Questionable';
+      var cls = q ? 'quiet' : {Out: 'out', Doubtful: 'dbt', Questionable: 'gtd', Probable: 'ok'}[w];
+      return '<span class="stt ' + cls + '">' + w + '</span>' + (p.injury ? '<span class="stt-w">, ' + esc(F.injuryWords(p.injury)) + '</span>' : '');
+    }
+    // The timeline on a line of its own, for a player who is out or doubtful
+    function when(p) {
+      var t = !noRuling(p) && (p.status === 'OUT' || p.status === 'DOUBTFUL') ? F.cap(F.timelineWords(p)) : '';
+      return t ? '<span class="rw-l">' + esc(t) + '</span>' : '';
     }
     // The pill already says Live or Final: "Final" isn't repeated beside it ("Final/OT" -> "OT")
     function detail(g) {
@@ -428,39 +378,13 @@
     function empty(html) { document.getElementById('games').innerHTML = '<p class="empty">' + html + '</p>'; }
     // No games, or the list didn't load: hide the controls, key and star line, and move the Next links up.
     // extra: what follows the sentence when the next day has no list yet (its heading and date)
-    function controls(on) { ['t-controls', 't-key', 't-star', 'next'].forEach(function (id) { document.getElementById(id).hidden = !on; }); }
+    function controls(on) { ['t-controls', 'next'].forEach(function (id) { document.getElementById(id).hidden = !on; }); }
     function slate(on, msg, extra) {
       controls(on);
       document.getElementById('games').classList.toggle('none', !on);
       if (!on) document.getElementById('games').innerHTML = '<p class="empty">' + msg + '</p>' + (extra || '') +
-        document.querySelector('#next .next-links').outerHTML;
+        document.querySelector('#next .pl-links').outerHTML;
     }
-
-    // A folded game's header stays on one line inside its card: as many faces as fit (up to 4), and "+N" for the rest (SW-14)
-    function fit() {
-      Array.prototype.forEach.call(document.querySelectorAll('#games .gs-faces'), function (box) {
-        var head = box.parentNode, imgs = box.querySelectorAll('.gs-head'), more = box.querySelector('.gs-more'), n = imgs.length;
-        head.classList.remove('tight');
-        for (;; n--) {
-          Array.prototype.forEach.call(imgs, function (im, i) { im.hidden = i >= n; });
-          more.textContent = box.dataset.n > n ? '+' + (box.dataset.n - n) : '';
-          box.hidden = !n;
-          if (!n) { head.classList.add('tight'); return; }
-          if (head.scrollWidth <= head.clientWidth) return;
-        }
-      });
-      // a folded game with no faces, at a large text size: the same
-      Array.prototype.forEach.call(document.querySelectorAll('#games details.game-fold > summary'), function (head) {
-        if (head.querySelector('.gs-faces')) return;
-        head.classList.remove('tight');
-        if (head.scrollWidth > head.clientWidth) head.classList.add('tight');
-      });
-    }
-    window.addEventListener('resize', fit);
-    document.getElementById('games').addEventListener('error', function () { setTimeout(fit, 0); }, true);  // a photo that didn't load is removed
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    // the reader's text size changed while the page is open
-    if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(fit); }).observe(document.getElementById('games'));
 
     var openGames = {};  // game key -> open (true/false) once the reader taps it
     function gameKey(g) { return (g.teams || []).join('-') + '|' + (g.start || ''); }
@@ -473,7 +397,7 @@
       }).filter(function (x) { return view === 'all' || x.ps.length; });
     }
     var NOBODY = 'You haven\'t starred anyone yet. Under All games, tap ☆ next to a player to save it on this device.';
-    var MINE_NONE = 'None of your players have injury news in tonight\'s games.', NEWS_NONE = 'No injury news for tonight\'s games yet.';
+    var MINE_NONE = 'None of your players have injury news in tonight\'s games.';
     // The feed's games with every list present, so one odd row never blanks the page
     function tidy(list) {
       return (Array.isArray(list) ? list : []).filter(function (g) { return g && Array.isArray(g.teams); }).map(function (g) {
@@ -492,64 +416,54 @@
       slate(true);
       if (!next) {
         var games = shown(tonight);
-        if (!games.length) return empty(view === 'mine' ? (W.names().length ? MINE_NONE : NOBODY) : NEWS_NONE);
-        // 12/20 (Michael: "a bit much on nights with a lot of games"): under All games each game folds to its header,
-        // with the faces of the players who have news; tap to open. Open by default: a game with one of your starred
-        // players, or a night with 3 games or fewer. What you open or close stays that way through the 2-minute refresh.
-        el.innerHTML = cards(games, {fold: view === 'all' && games.length > 3});
+        if (!games.length) return empty(W.names().length ? MINE_NONE : NOBODY);
+        el.innerHTML = cards(games, {});   // new injuries in sight, older ones folded (D-338), so no game folds on its own
       } else {
-        // Tonight first when it has nothing: open up to five games, since nothing else is on the page. After the last final:
-        // the next day first, folded, then tonight's finished games, folded.
+        // Tonight has nothing left: the next day's games, then tonight's finished ones, folded to their headers
         var a = shown(later), b = shown(tonight), none = view !== 'all' && !a.length && !b.length;
         if (none && view === 'mine' && !W.names().length) return empty(NOBODY);
         el.innerHTML = (tonight.length ? '' : '<p class="empty">No NBA games tonight.</p>') + heading('Next games', next.date) +
-          (a.length ? cards(a, {fold: view === 'all', open: !tonight.length && a.length <= 5, day: next.date})
-            : later.length ? '<p class="empty">' + (view === 'mine' ? 'None of your players have injury news for these games.' : 'No injury news for these games yet.') + '</p>'
-            : none ? '<p class="empty">' + (view === 'mine' ? MINE_NONE : NEWS_NONE) + '</p>' : '') +
+          (a.length ? cards(a, {day: next.date})
+            : later.length ? '<p class="empty">' + 'None of your players have injury news for these games.' + '</p>'
+            : none ? '<p class="empty">' + MINE_NONE + '</p>' : '') +
           (b.length ? heading('Final') + cards(b, {fold: view === 'all'}) : '');
       }
-      fit();
-      Array.prototype.forEach.call(el.querySelectorAll('details.game-fold'), function (d) {
+      Array.prototype.forEach.call(el.querySelectorAll('details[data-key]'), function (d) {
         // the reader's own tap or key, never the "toggle" of a game that starts open
         d.querySelector('summary').addEventListener('click', function (ev) { if (!ev.defaultPrevented && !ev.target.closest('a')) openGames[d.dataset.key] = !d.open; });
       });
       // spec 28 part 1 (D-226): the server's line, once per page, under the first pickup list; none unless the feed carries it
-      var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.gp-plist');
-      if (first) first.insertAdjacentHTML('afterend', '<p class="gp-avail">' + esc(av) + '</p>');
+      var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.rw .pk');
+      if (first) first.insertAdjacentHTML('afterend', '<span class="rw-l gp-avail">' + esc(av) + '</span>');
     }
-    // o.fold: each game folds to its header. o.open: folded games start open. o.day: the list's game date, when not tonight
+    // One injured player: his status, what it is and the timeline; the first pickup with one number. The rest is on his page.
+    function row(p, g) {
+      // under Your players, somebody else's injury is there for the starred pickup: name him, not the first one
+      var his = view === 'mine' && !W.has(p.player) ? p.pickups.filter(function (x) { return W.has(x.player); })[0] : null;
+      var u = link(p), k = F.calledOff(g) ? null : his || p.pickups[0], ku = k && link(k), ifOut = p.status !== 'OUT' || noRuling(p);
+      return '<li class="rw' + (W.has(p.player) ? ' mine-row' : '') + '">' + F.faceStar(p.nba_id, p.player, p.team) + '<div class="rw-b">' +
+        (u ? '<a class="rw-n all" href="' + esc(u) + '">' + esc(p.player) + '</a>' : '<span class="rw-n">' + esc(p.player) + '</span>') + ' ' +
+        F.lookLogo(p.nba_team_id, p.team) + ' <span class="st-in">' + status(p) + '</span>' + when(p) +
+        (k ? '<span class="rw-l pk"><span class="vb' + (k.verb === 'Watch' && !ifOut ? '' : ' add') + '">' + (ifOut ? 'If out' : k.verb === 'Watch' ? 'Watch' : 'Add') + '</span> ' +
+          (ku ? '<a class="up1" href="' + esc(ku) + '">' + esc(k.player) + '</a>' : esc(k.player)) + F.pickNotes(k) + '</span>' : '') + '</div>' + (k ? F.valueHtml(k) : '<span></span>') + '</li>';
+    }
+    // o.fold: each game folds to its header (finished games under Final). o.day: the list's game date, when not tonight
     function cards(games, o) {
-      var fold = o.fold;
       return games.map(function (x) {
         var g = x.g, key = gameKey(g);
         var state = F.calledOff(g) ? '' : g.state === 'live' ? '<span class="game-state live">Live</span>' : g.state === 'final' ? '<span class="game-state final">Final</span>' : '';
-        var mineHere = x.ps.some(function (p) { return W.has(p.player) || p.pickups.some(function (k) { return W.has(k.player); }); });
-        var open = !fold || (key in openGames ? openGames[key] : o.open || mineHere);
-        var faces = x.ps.slice(0, 4).map(function (p) { return F.lookHead(p.nba_id, p.player, 'gs-head'); }).join('');
         var head = '<span class="game-teams">' + g.teams.map(F.teamLink).join(' vs ') + '</span>' + state +
-          (fold && faces ? '<span class="gs-faces" aria-hidden="true" data-n="' + x.ps.length + '">' + faces + '<span class="gs-more"></span></span>' : '') +
           '<span class="game-time">' + (F.calledOff(g) ? esc(g.detail || 'Postponed') : g.state === 'upcoming' ? esc(time(g.start, true, o.day)) : esc(detail(g))) + '</span>';
-        return (fold ? '<details class="game game-fold" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="game-head">' + head + '</summary>'
-          : '<article class="game"><div class="game-head">' + head + '</div>') +
-          (x.ps.length ? '<ul class="game-players">' + x.ps.map(function (p) {
-            var mine = W.has(p.player);
-            var col = F.lookColor(p.team);
-            var head = F.lookHead(p.nba_id, p.player, 'ac-ph gp-head');
-            return '<li class="' + (mine ? 'mine-row' : '') + (head ? ' look-e' : '') + '"' + (col ? ' style="--team:' + col + '"' : '') + '><div class="gp-top">' + head + W.star(p.player) +
-              wrap('gp-who', link(p)) + '<span class="gp-name">' + esc(p.player) + '</span>' + F.lookLogo(p.nba_team_id, p.team) + '<span class="gp-team">' + esc(p.team) + '</span>' +
-              '<span class="gp-status ' + (noRuling(p) ? 'no-ruling' : esc(p.status)) + (p.probable ? ' probable' : '') + '">' + esc(label(p)) + '</span>' + (link(p) ? '</a>' : '</span>') +
-              '<span class="gp-fp"><small><abbr title="Projected">Proj.</abbr> </small>' + p.avg_fpts.toFixed(1) + '<small> FPTS/g</small></span></div>' +
-              (p.pickups.length && !F.calledOff(g) ? '<div class="gp-picks">' + (p.status !== 'OUT' || noRuling(p) ? 'If out:' : p.pickups[0].verb === 'Watch' ? 'Watch:' : 'Pick up:') + '<ul class="gp-plist">' + p.pickups.map(function (k) {
-                // "+9.4 FPTS/g · All leagues · Rostered in 2% of ESPN leagues": each "·" stays with the part before it, so no line starts with one
-                var rv = F.roleValue(k);  // spec 29 role pick: "30.0 FPTS/g since Oct 26", no gain
-                var bits = [rv ? '<span class="d">' + esc(rv.text) + '</span>' : '<span class="d">+' + k.fpts_delta.toFixed(1) + ' FPTS/g</span>'];
-                if (k.tag) bits.push('<span class="pill">' + esc(k.tag) + '</span>');
-                if (k.owned != null) bits.push('<span class="owned">' + owned(k.owned) + '</span>');
-                var kh = F.lookHead(k.nba_id, k.player, 'ac-ph gp-phead');
-                return '<li>' + wrap('gp-pk' + (kh ? ' has-head' : ''), link(k)) + kh + '<b>' + esc(k.player) + '</b><span class="gp-pn">' +
-                  bits.map(function (b, i) { return '<span>' + b + (i < bits.length - 1 ? '\u00a0·' : '') + '</span>'; }).join(' ') + '</span>' + (link(k) ? '</a>' : '</span>') + '</li>';
-              }).join('') + '</ul></div>' : '') + '</li>';
-          }).join('') + '</ul>' : '<p class="game-quiet">No injury news for either team.</p>') + (fold ? '</details>' : '</article>');
+        // D-338: the server says who is new (is_new). Older ones fold under "Still out (n)"; a feed without the field folds nobody
+        var fresh = x.ps.filter(function (p) { return p.is_new !== false; }), old = x.ps.filter(function (p) { return p.is_new === false; });
+        var rows = function (ps) { return ps.map(function (p) { return row(p, g); }).join(''); };
+        // under Your players everyone shown is his, so nothing folds
+        if (view === 'mine') { fresh = x.ps; old = []; }
+        var body = (fresh.length ? '<ul class="game-rows">' + rows(fresh) + '</ul>' : '') +
+          (old.length ? '<details class="still" data-key="' + esc(key) + '|old"' + (openGames[key + '|old'] ? ' open' : '') + '><summary>Still out (' + old.length + ')</summary><ul class="game-rows">' + rows(old) + '</ul></details>' : '') +
+          (x.ps.length ? '' : '<p class="game-quiet">No fantasy injury news.</p>');
+        return o.fold ? '<details class="game game-fold" data-key="' + esc(key) + '"' + (openGames[key] ? ' open' : '') + '><summary class="game-head">' + head + '</summary>' + body + '</details>'
+          : '<article class="game"><div class="game-head">' + head + '</div>' + body + '</article>';
       }).join('');
     }
     function chips() {
@@ -595,16 +509,7 @@
           var gs = d.games || [];
           var starts = gs.map(function (g) { return g.start; }).filter(Boolean).sort();
           slateDay = starts.length ? ymd(new Date(starts[0]), 'America/New_York') : '';
-          // the line counts the games on top: the next day's when tonight has none left; a game called off isn't one
-          var later = (d.next && d.next.games) || [], top = (later.length ? later : gs).filter(function (g) { return !F.calledOff(g); });
-          var up = top.filter(function (g) { return g.state === 'upcoming' && g.start; }).map(function (g) { return g.start; }).sort();
-          var n = top.length, hurt = top.reduce(function (s, g) { return s + g.players.filter(function (p) { return !noRuling(p); }).length; }, 0);
-          // "first tip" before any game starts, "next tip" once some have, nothing once all have (C-14)
-          var begun = top.some(function (g) { return g.state !== 'upcoming'; });
-          document.getElementById('live').hidden = !n;
-          document.getElementById('updated').textContent = !n ? '' :
-            n + ' game' + (n === 1 ? '' : 's') + ' · ' + hurt + ' player' + (hurt === 1 ? '' : 's') + ' out, doubtful or questionable' +
-            (up.length ? (begun ? ' · next tip ' : ' · first tip ') + time(up[0], true, later.length ? 'any' : '') : '');
+          document.getElementById('live').hidden = true;   // it speaks only when a refresh is late (spec 38)
           render();
         })
         .catch(function (why) {
@@ -618,7 +523,6 @@
           document.getElementById('live').hidden = true;
         });
     }
-    if (window.matchMedia && window.matchMedia('(min-width: 760px)').matches) document.getElementById('t-key').open = true;
     load();
     setInterval(function () { old(); load(); }, 120000);  // statuses change fast before tip-off
   })();

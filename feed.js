@@ -173,10 +173,10 @@
   // "🚨 OUT tonight vs ATL: Cade Cunningham (DET, PG) · knee, at least 2 weeks"
   var HEAD2 = /^(\S+)\s+([^:]+):\s+(.+?)\s+\(([A-Z]{2,4})(?:,\s*([A-Z]{1,2}(?:\/[A-Z]{1,2})*))?\)(?:\s+·\s+(.+))?$/;
   // "🎯 Add: Baylor Scheierman (SF), +6.3 FPTS/g (12+ team leagues) · 61% rostered"
-  var PICK2 = /^(🎯|👀)\s+(Add|Watch):\s+(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+(?:\+([\d.]+) FPTS\/g|(more minutes))(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+\d+% rostered)?$/;
+  var PICK2 = /^(🎯|👀)\s+(Add|Watch):\s+(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+(?:\+([\d.]+) FPTS\/g|(more minutes))(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+(\d+)% rostered)?$/;
   // spec 29 G role pick on X (12/18+): "👀 Kris Murray (PF), 20.4 FPTS/g since Nov 21", with or without "Add:"/"Watch:"
   // and a tag/rostered tail. Unread, these lines fell into the card's news paragraph and the picks showed twice (12/20).
-  var PICK3 = /^(🔥|🎯|👀)\s+(?:(Add|Watch):\s+)?(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+([\d.]+) FPTS\/g since ([A-Z][a-z]{2} \d{1,2})(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+\d+% rostered)?$/;
+  var PICK3 = /^(🔥|🎯|👀)\s+(?:(Add|Watch):\s+)?(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+([\d.]+) FPTS\/g since ([A-Z][a-z]{2} \d{1,2})(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+(\d+)% rostered)?$/;
   var VERB = {Add: 'Add', Watch: 'Watch'};  // the server's verb for a pick (as X prints it); anything else: no verb
   var TAG2 = {'all leagues': 'All leagues', '12+ team leagues': '12+ team', 'deep leagues': 'Deep league'};
   var SOURCE2 = /^Source:\s+(.+?)(?:\s+·\s+#\w+)?$/;
@@ -198,7 +198,7 @@
     } else if ((m = first.match(BACK2))) {  // status-first back reply: "✅ Back in the game: Name (TEAM, PG)"
       a = {kind: 'back', player: m[1], team: m[2], status: 'Back in the game', fpts: null, news: [], picks: [], source: null};
     } else if ((m = first.match(HEAD2))) {  // status-first: "🚨 OUT tonight vs ATL: Name (TEAM, PG) · knee"
-      a = {kind: KIND[m[1]] || 'info', player: m[3], team: m[4], status: m[2] + (m[6] ? ' · ' + m[6] : ''), fpts: null,
+      a = {kind: KIND[m[1]] || 'info', player: m[3], team: m[4], status: m[2] + (m[6] ? ' · ' + m[6] : ''), word: m[2], tail: m[6] || '', fpts: null,
            news: [], picks: [], source: null};
     } else {
       return null;
@@ -207,9 +207,9 @@
       var l = raw.trim(), p;
       if (!l) return;
       if ((p = l.match(PICK))) a.picks.push({name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
-      else if ((p = l.match(PICK2))) a.picks.push({name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || '', verb: p[2]});
+      else if ((p = l.match(PICK2))) a.picks.push({name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || '', verb: p[2], owned: p[8]});
       else if ((p = l.match(PICK3))) a.picks.push({name: p[3], delta: null, more: false, tag: TAG2[p[7]] || '',
-                                                   role: {num: p[5], since: p[6], text: p[5] + ' FPTS/g since ' + p[6]}, verb: p[2] || ''});
+                                                   role: {num: p[5], since: p[6], text: p[5] + ' FPTS/g since ' + p[6]}, verb: p[2] || '', owned: p[8]});
       else if (/^📰/.test(l)) a.source = cleanSource(l.replace(/^📰\s*/, ''));
       else if ((p = l.match(SOURCE2))) a.source = cleanSource(p[1].replace(/\s*·\s*$/, ''));  // the hashtag strip leaves " ·"
       else if (SKIP2.test(l)) return;
@@ -223,6 +223,7 @@
     src = String(src || '').trim();
     var m = src.match(/^(.*?)\s*\(([^)]+)\)$/);
     if (m && m[1].toLowerCase().indexOf(m[2].toLowerCase()) >= 0) src = m[1];
+    if (/^NBA Official Injury Report$/i.test(src)) return 'NBA injury report';   // one name, the posts' (SW-25)
     return src.replace(/\s+RSS$/, '');
   }
   // Look E (spec 22 C2; Michael 12/16: built now, behind the server's `look_e` switch, which he turns on). Off, or
@@ -303,6 +304,7 @@
     return (d ? '<span class="own gtd">' + esc(d) + '</span>' : '') + (o > 50 ? '<span class="own">' + Math.round(o) + '% rostered</span>' : '');
   }
   function useLook(d) {
+    FACTS = !!(d && (d.alerts || []).some(function (x) { return x && x.event && x.event.injury; }));
     LOOK = (d && d.look_e === true && typeof d.image_base === 'string' && d.image_base) ?
       {img: d.image_base, logo: typeof d.logo_base === 'string' ? d.logo_base.replace('/global/L/', '/global/D/') : '', colors: d.team_colors || {}} : null;
     return !!LOOK;
@@ -314,12 +316,9 @@
   }
   function addLook(parts, a) {
     if (!LOOK || !parts) return;
-    var ev = a.event || {}, recs = Array.isArray(a.recommendations) ? a.recommendations : [];
+    var ev = a.event || {};
     var c = LOOK.colors[parts.team || ev.player_team];
     parts.look = {head: ev.nba_id, logo: ev.nba_team_id, color: /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : ''};
-    parts.picks.forEach(function (p) {
-      for (var i = 0; i < recs.length; i++) if (recs[i] && nkey(recs[i].player) === nkey(p.name)) { p.head = recs[i].nba_id; break; }
-    });
   }
   // The line under a card whose injury isn't current any more (feed injury_over, C-07). That flag also comes on when a
   // ruling was only for a game that is over, and then nobody has said he is back (SW-20: Anthony Davis, the morning after).
@@ -379,56 +378,37 @@
         });
     })(names.slice(i, i + 30));
   }
-  function structured(a, link, when, linkLabel, look) {
-    var L = a.look;
-    return '<article class="acard k-' + a.kind + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
-      '<div class="ac-top"><span class="ac-status"><i></i>' + esc(a.status) + '</span><span class="ac-time">' + esc(when) + '</span></div>' +
-      '<div class="ac-player">' + (L ? lookImg(LOOK.img, L.head, 'ac-head', a.player) : '') + W.star(a.player) +
-        // the name, then his team and FPTS/g on one line under it, however long the name is (SW-08)
-        '<div class="ac-who">' + nameLink(a.player, a.url, 'ac-name') + '<div class="ac-sub">' +
-        (L ? lookImg(LOOK.logo, L.logo, 'ac-logo', TEAM_NAMES[a.team] || a.team) : '') + '<span class="ac-team">' + esc(a.team) + '</span>' +
-        (a.fpts && a.picks.length ? '<span class="ac-fp">' + esc(a.fpts) + '<small> FPTS/g</small></span>' : '') + '</div></div></div>' +
-      (a.news.length ? '<p class="ac-news">' + esc(a.news.join(' ')) + '</p>' : '') +
-      (a.picks.length ? '<ul class="ac-picks">' + a.picks.map(function (p) {
-        return '<li>' + (L ? lookImg(LOOK.img, p.head, 'ac-ph', p.name) : '') + W.star(p.name) +
-          // the pickup, then his number with its unit and the league tag under it, as on Tonight (SW-08)
-          '<div class="ac-pb"><div class="ac-pl">' + (p.verb ? '<span class="ac-verb v-' + p.verb.toLowerCase() + '">' + esc(p.verb) + ':</span> ' : '') + nameLink(p.name, p.url, 'ac-pn') + '</div>' +
-          '<div class="ac-pv"><span class="ac-pd">' + (p.role ? esc(p.role.num) + '<small> FPTS/g since ' + esc(p.role.since) + '</small>' : p.more ? 'more minutes' : '+' + esc(p.delta) + '<small> FPTS/g</small>') + '</span>' +
-          (p.tag ? '<span class="pill">' + esc(p.tag) + '</span>' : '') + '</div>' +
-          (p.owned ? '<span class="ac-cat">' + esc(p.owned) + '</span>' : '') +  // likely rostered (D-186), own row like the category line
-          (p.cat ? '<span class="ac-cat">' + esc(p.cat) + '</span>' : '') + '</div></li>';  // category line, own row (site.css)
+  // LS-3: his status and the injury, when, the player, up to three pickups with one number each, and the source, which
+  // opens the original post. Everything else about a pickup is on his page.
+  function structured(a, link, when, linkLabel) {
+    var L = a.look, src = a.source || linkLabel;
+    return '<article class="acard k-' + a.kind + (/^doubtful/i.test(a.line) ? ' dbt' : '') + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
+      '<div class="ac-top"><span class="ac-st">' + esc(a.line) + '</span><span class="ac-time">' + esc(when) + '</span></div>' +
+      '<div class="ac-player">' + faceStar(L && L.head, a.player, a.team) + '<div class="ac-who">' + nameLink(a.player, a.url, 'ac-name') + '</div>' +
+        '<span class="ac-tm">' + (L ? lookImg(LOOK.logo, L.logo, 'ac-logo', TEAM_NAMES[a.team] || a.team) : '') + esc(a.team) + '</span></div>' +
+      (a.picks.length ? '<ul class="ac-rows">' + a.picks.slice(0, 3).map(function (p) {
+        return '<li><span class="vb' + (p.verb === 'Add' ? ' add' : '') + '">' + esc(p.verb || '') + '</span><div class="ac-pn">' + nameLink(p.name, p.url, '') + pickNotes(p.row) + '</div>' +
+          '<span class="lg">' + esc(p.tag || '').replace(' league', '<span class="lx"> league</span>').replace('</span>s', 's</span>') + '</span>' + valueHtml(p.row) + '</li>';
       }).join('') + '</ul>' : '') +
       // no pickups now: he's back from this injury, or his last ruling was for a finished game (SW-20)
       (a.over ? overLine(a.over, a.player) : '') +
-      (look
-        ? '<div class="ac-foot has-links">' + (a.source ? '<span>' + esc(a.source) + '</span>' : '') + '<span class="ac-links">' + look +
-            (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(linkLabel) + ' →</a>' : '') + '</span></div>'
-        : '<div class="ac-foot"><span>' + esc(a.source || '') + '</span>' +
-            (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(linkLabel) + ' →</a>' : '') + '</div>') +
+      '<div class="ac-src">' + (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(src) + (a.source ? '<span class="vh">, original post</span>' : '') + '</a>' : esc(a.source || '')) + '</div>' +
       '</article>';
   }
+  // "OUT Sat vs MEM" + the injury in the card's words + the timeline: "Out Sat vs MEM, knee, at least 1 week". The injury is
+  // the server's (D-327: an illness or a personal reason only when the league's report gives it). A feed from before that
+  // field (no alert in it has one): the words the post has, as before.
+  var FACTS = false;
+  function statusLine(parts, ev) {
+    var w = String(parts.word || parts.status || '').replace(/^OUT\b/, 'Out').replace(/^DOUBTFUL\b/, 'Doubtful').replace(/^QUESTIONABLE\b/, 'Questionable');
+    var tl = plainDuration(ev.duration_estimate), m = w.match(/^(.*?)\s*\(([^()]*)\)$/);
+    if (m) { w = m[1]; tl = tl || m[2]; }
+    if (!FACTS && parts.tail) return [w, parts.tail].join(', ');
+    return [w, injuryWords(ev.injury), parts.kind === 'out' || parts.kind === 'gtd' ? tl : ''].filter(Boolean).join(', ');
+  }
 
-  // Category lines (server category_line on each of the feed's recommendations[], built with today's
-  // pickups): matched to the pickup lines read back from the tweet text by name, normalised as the
-  // watchlist does (nkey). Only a non-empty string shows; null, missing or old cached JSON show nothing.
+  // The unserved Pickups page's note (alert cards no longer show category lines: spec 38, they are on his page)
   var CAT_NOTE = 'Categories: our projected extra stats per game while the injured player is out.';
-  function addCats(parts, recs) {
-    var by = {};
-    (Array.isArray(recs) ? recs : []).forEach(function (r) {
-      var c = r && r.category_line;
-      if (r && r.player && typeof c === 'string' && c.trim()) by[nkey(r.player)] = c.trim();
-    });
-    parts.picks.forEach(function (p) { p.cat = by[nkey(p.name)] || ''; });
-  }
-  // D-186, DP-14: the feed sends "owned" (share of ESPN leagues) only for a pick who is likely rostered already, and then
-  // often no league tag. Say so in the approved words; a missing tag shows no pill, never a default "Deep league".
-  function addOwned(parts, recs) {
-    var by = {};
-    (Array.isArray(recs) ? recs : []).forEach(function (r) {
-      if (r && r.player && typeof r.owned === 'number' && isFinite(r.owned)) by[nkey(r.player)] = 'Rostered in ' + Math.round(r.owned) + '% of ESPN leagues';
-    });
-    parts.picks.forEach(function (p) { p.owned = by[nkey(p.name)] || ''; });
-  }
   // Each name on a card gets its page: the alert's player from event.player_url, each pickup from the
   // url of the recommendation with his name (nkey). A name the feed doesn't list: no link once the feed
   // has the fields; the slug rule for older JSON.
@@ -456,26 +436,28 @@
       var tag = r.tag || '', d = Number(r.fpts_delta || 0), more = r.more_minutes === true;
       var rv = roleValue(r);
       if (!more && !rv && !isFinite(d)) return;
-      out.push({name: r.player, delta: more || rv ? null : d.toFixed(1), more: more, role: rv, tag: tag,
+      out.push({name: r.player, row: r, delta: more || rv ? null : d.toFixed(1), more: more, role: rv, tag: tag,
                 url: pageUrl(r, r.player), verb: VERB[r.verb] || ''});  // spec 29 G: the X verb (Michael 12/20: cards follow Add/Watch)
     });
     return out;
   }
   function cardParts(a) {
     var parts = parse(a.tweet_text || headline(a) || '');
-    if (parts && a.card_picks === true) parts.picks = recPicks(a.recommendations);
+    if (parts && a.card_picks === true) {
+      var said = parts.picks;   // the post's own lines: their rostered share, for a row that comes without one
+      parts.picks = recPicks(a.recommendations);
+      parts.picks.forEach(function (p) {
+        var s = p.row.owned == null && said.filter(function (x) { return x.owned && nkey(x.name) === nkey(p.name); })[0];
+        if (s) p.row = Object.assign({}, p.row, {owned: s.owned});
+      });
+    }
     return parts;
   }
-  function hasCat(cards) {
-    return (cards || []).some(function (h) { return String(h || '').indexOf('<span class="ac-cat">Categories:') >= 0; });
-  }
-
   // A game on tonight's list that was called off: its own state, or ESPN's word for it in the detail
   function calledOff(g) { return !!g && (g.state === 'postponed' || /^(postponed|cancell?ed)$/i.test(g.detail || '')); }
 
   window.NaismithFeed = {
-    // The one explainer above a list of cards when at least one shows a category line
-    CAT_NOTE: CAT_NOTE, hasCat: hasCat,
+    CAT_NOTE: CAT_NOTE,
     catNote: function () { return '<p class="cat-note">' + esc(CAT_NOTE) + '</p>'; },
     esc: esc, ago: ago, calledOff: calledOff, card: card, X: X, parse: parse, cleanSource: cleanSource, slug: slug, plainDuration: plainDuration,
     pageUrl: pageUrl, nameLink: nameLink, teamUrl: teamUrl, teamLink: teamLink,
@@ -512,10 +494,21 @@
         if (a.no_ruling_yet === true) parts.over = 'norule';
         else if (a.injury_over === true) parts.over = a.no_ruling_yet === false ? 'back' : 'ask';
       }
-      if (parts && parts.picks.length && !parts.over) addCats(parts, a.recommendations);
-      if (parts) addOwned(parts, a.recommendations);
+      if (parts) {
+        // never posted: the game's day comes from the report's sentence, "is out for Saturday's game." -> "Out Sat" (SW-25)
+        var gd = !a.tweet_text && !/ /.test(parts.word || parts.status || '') && /\bfor (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day's game\b/.exec((a.event || {}).detail || '');
+        if (gd) parts.word = (parts.word || parts.status) + ' ' + gd[1].slice(0, 3);
+        parts.line = statusLine(parts, a.event || {});
+        // a pickup read back from an older post: its own words as the row, with today's row for his status and rostered share
+        parts.picks.forEach(function (p) {
+          if (p.row) return;
+          var now = (a.recommendations || []).filter(function (x) { return x && nkey(x.player) === nkey(p.name); })[0] || {};
+          p.row = {fpts_delta: p.delta, more_minutes: p.more, status_detail: now.status_detail, own_injury_status: now.own_injury_status, owned: now.owned == null ? p.owned : now.owned, average_since: now.average_since};
+          if (p.role && !p.row.average_since) p.row.average_since = {fppg: p.role.num, day: p.role.since};
+        });
+      }
       addLook(parts, a);
-      return parts ? structured(parts, link, when, label, look) : card(text, link, when, label, look);
+      return parts ? structured(parts, link, when, label) : card(text, link, when, label, look);
     }
   };
 })();

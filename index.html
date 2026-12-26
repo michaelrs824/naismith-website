@@ -270,17 +270,22 @@
 
 
       <section id="alerts" aria-labelledby="alerts-h">
-        <div class="sec-head"><h2 id="alerts-h">Latest alerts</h2><a class="sec-link" href="/alerts.html">See all →</a></div>
-        <details class="key-d" id="key-d">
-          <summary>What the tags mean</summary>
-          <ul class="tagkey" aria-label="What the tags mean">
-            <li><b>All leagues:</b> worth adding in any league</li>
-            <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
-            <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
-            <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
-            <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
-          </ul>
-        </details>
+        <div class="lt-h"><h2 id="alerts-h">Latest alerts</h2><a class="sec-link" href="/alerts.html">See all →</a>
+          <details class="info">
+            <summary><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
+            <div class="info-box"><ul>
+              <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
+              <li><b class="up">+5.3</b> (example): extra FPTS/g while the injured player is out</li>
+              <li>Green with a plus is a gain. White is the player's average since the absence began.</li>
+              <li><b>All leagues:</b> worth adding in any league</li>
+              <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
+              <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
+              <li><b>88% rostered</b> (example): share of ESPN leagues that roster the player</li>
+              <li>Category league? Read the numbers as a guide to who's getting more minutes.</li>
+              <li>☆ <b>Star a player</b> to save it on this device. Starred players show under Your players on the <a href="/">home page</a> and on <a href="/tonight.html">Tonight</a>.</li>
+            </ul></div>
+          </details>
+        </div>
         <div class="feed" id="feed">
           <!-- Shown until live alerts load (and to readers without JavaScript). -->
           <article class="tweet">
@@ -301,7 +306,6 @@ Source: NBA injury report · #FantasyNBA</div>
 Source: NBA injury report · #FantasyNBA</div>
           </article>
         </div>
-        <p class="star-note">☆ <b>Star a player</b> to save it on this device. Starred players show under Your players here and on <a href="/tonight.html">Tonight</a>.</p>
         <a class="btn see-all" href="/alerts.html" style="margin-top:14px">See all latest alerts</a>
       </section>
 
@@ -408,8 +412,8 @@ Source: NBA injury report · #FantasyNBA</div>
             cls = p.kind === 'out' || p.kind === 'exit' ? 's-out' : p.kind === 'gtd' ? 's-gtd' : 's-ok';
             when = ago(latest.timestamp);
           } else what = 'No injury news this week';
-          var rv = pick && F.roleValue(pick);  // spec 29 role pick: no gain, his average since the absence began
-          var extra = pick ? ' · Pickup: ' + (rv ? esc(rv.text) : '+' + pick.fpts_delta.toFixed(1) + ' FPTS/g') : '';
+          var rv = pick && F.shownValue(pick);   // one number per pickup: his average since the absence began, or the gain
+          var extra = rv && rv.num ? ' · Pickup: ' + esc(rv.num) + ' FPTS/g' + (rv.since ? ' since ' + esc(rv.since) : '') : '';
           // his page when the status feed gives one (no page, or an older feed: the name stays plain text)
           var who = st && st.url ? F.nameLink(n, F.pageUrl(st, n)) : esc(n);
           return '<li>' + W.star(n) + '<div><div class="who">' + who + '</div><div class="what"><span class="' + cls + '">' + what + '</span>' + extra + '</div></div>' +
@@ -441,18 +445,9 @@ Source: NBA injury report · #FantasyNBA</div>
           var feed = document.getElementById('feed');
           feed.innerHTML = html.join('');
           if (F.settleOver) F.settleOver(feed, API);
-          // one small explainer above the cards when any shows a category line; phones show 5 cards (site.css),
-          // so a line only on the 6th card gets a note that phones hide too
-          if (F.hasCat(html) && !document.getElementById('feed-cat')) {
-            feed.insertAdjacentHTML('beforebegin', F.catNote().replace('<p class="cat-note"',
-              '<p class="cat-note' + (F.hasCat(html.slice(0, 5)) ? '' : ' cat-6') + '" id="feed-cat"'));
-          }
         }
       })
       .catch(function () { /* keep the examples */ });
-
-    // Tag key: open on wider screens, closed on phones so the alerts come first
-    if (window.matchMedia && window.matchMedia('(min-width: 760px)').matches) document.getElementById('key-d').open = true;
 
   })();
   </script>

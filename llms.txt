@@ -31,7 +31,7 @@ Source: NBA injury report · #FantasyNBA
 - [Weekly strategy](https://www.naismithai.com/strategy.html): this fantasy week's NBA schedule (games per team, back-to-backs, light nights) and today's best pickups with their games left
 - [Last night's recap](https://www.naismithai.com/recap.html)
 - [New on Naismith AI](https://www.naismithai.com/whats-new): what changed and when
-- [Today's injury report](https://www.naismithai.com/injuries): every NBA player with current injury news and the best pickups, as plain HTML
+- [Today's injury report](https://www.naismithai.com/injuries): injured NBA players who matter in fantasy right now and the best pickups, as plain HTML
 - [Injured players](https://www.naismithai.com/players): one page per player at /players/<name>, e.g. /players/stephen-curry: status, timeline, latest report, who gains
 - [Player lookup](https://www.naismithai.com/app.html)
 - [Privacy](https://www.naismithai.com/privacy.html)

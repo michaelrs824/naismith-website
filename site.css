@@ -702,6 +702,7 @@ a.rw-n.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
 .rw .up1, .rw .star { z-index: 1; }
 .rw .up1 { position: relative; padding: 7px 0; }
 .stt { font-weight: 700; font-size: 0.84rem; white-space: nowrap; }
+.rk-row .stt { white-space: normal; }   /* Rankings: status and timeline are one long run (SW-27) */
 .stt.out { color: #F85149; } .stt.gtd { color: #E3B341; } .stt.dbt { color: #FFA657; } .stt.ok { color: #3FB950; } .stt.quiet { color: var(--text-2); }
 /* status and injury stay together; a long injury still wraps inside the row */
 .st-in { display: inline-block; max-width: 100%; }
@@ -720,3 +721,37 @@ a.rw-n.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
   .chips.one .chip { flex: none; }
 }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#q { width: 100%; font: inherit; font-size: 1rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 44px; }
+#q:focus { outline: none; border-color: var(--accent); }
+@media (min-width: 760px) { #q { width: 260px; flex: none; } }
+/* Alert cards (LS-3): status, time, up to three pickups, source */
+.acard .ac-st { min-width: 0; font-weight: 700; font-size: 0.92rem; overflow-wrap: anywhere; }
+.k-out .ac-st, .k-exit .ac-st { color: #F85149; } .k-gtd .ac-st { color: #E3B341; } .k-gtd.dbt .ac-st { color: #FFA657; } .k-back .ac-st { color: #3FB950; }
+.acard .ac-top { flex-wrap: nowrap; align-items: baseline; justify-content: space-between; font-size: 0.85rem; }
+.acard .ac-player { gap: 14px; }
+.acard .av { width: 48px; height: 48px; font-size: 0.95rem; }
+.acard .ac-name { text-transform: uppercase; font-size: 1.45rem; }
+.acard .ac-tm { flex: none; display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 0.92rem; }
+.ac-rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.ac-rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 46px; padding: 9px 0; border-top: 1px solid var(--border); }
+.ac-rows .vb { flex: 0 0 3.4rem; font-size: 0.92rem; }
+.ac-rows .ac-pn { flex: 1 1 0; min-width: min(4.6rem, 62%); overflow-wrap: anywhere; }   /* very large text: the label and the number go under his name */
+.ac-rows .v { margin-left: auto; }
+.ac-rows .lg { color: var(--text-2); font-size: 0.85rem; }
+@media (max-width: 599px) { .ac-rows .lx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }   /* "Deep", as drawn */
+.ac-src { margin-top: auto; padding-top: 10px; font-size: 0.88rem; color: var(--text-2); }
+.ac-src a { display: inline-flex; align-items: center; min-height: 32px; color: var(--accent-2); text-decoration: none; }
+.ac-src a:hover { text-decoration: underline; }
+/* Tonight (FN-1): a card per game, new injuries in sight, "Still out (n)" folded under them */
+.game-rows { list-style: none; margin: 0; padding: 0; }
+.game .game-head { min-height: 40px; }
+.game > .game-rows > .rw:first-child, .game > .still { border-top: 1px solid var(--border); margin-top: 8px; }
+.game > .game-rows + .still { margin-top: 0; }
+.game .ac-logo { width: 18px; height: 18px; padding: 1px; border-radius: 5px; vertical-align: -4px; margin: 0 2px; }
+.game .rw.mine-row { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+details.still { padding: 0; margin: 0; border-bottom: 0; }
+details.still > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0; color: var(--text-2); font-weight: 500; font-size: 0.95rem; cursor: pointer; list-style: none; }
+details.still > summary::-webkit-details-marker { display: none; }
+/* a chevron, as drawn, for this fold and the ones like it */
+.chev::after, details.still > summary::after, details.still[open] > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 5px 0 12px; border: solid var(--text-2); border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); }
+details.still[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
