@@ -101,6 +101,7 @@
     }
 
     .nav-tab {
+      font-family: inherit;
       padding: 0.5rem 1rem;
       border-radius: 8px;
       font-size: 0.85rem;
@@ -1832,14 +1833,21 @@
       {key: 'avg_stl', label: 'Steals'},  // split 12/20 (Michael): category leagues count them apart
       {key: 'avg_blk', label: 'Blocks'},
     ];
+    // From GET /public/compare, because its paragraph names them (product 12/26). A row neither player has a number for is left out.
+    const CMP_MORE = [
+      {key: 'threes_per_game', label: '3-pointers'},
+      {key: 'fg_percent', label: 'FG%'},
+      {key: 'ft_percent', label: 'FT%'},
+      {key: 'turnovers_per_game', label: 'Turnovers', low: true},   // fewer is better
+    ];
 
     // The Analysis paragraph under the table (spec 38, 3a). Written by the server from its own numbers (GET /public/compare); the
-    // page types none of it and shows none of it until this is true. Turn on after product has read the 35 pairs again.
-    const ANALYSIS_ON = false;
+    // page types none of it. On since 12/26: product approved the words and the pairs, and the route is live.
+    const ANALYSIS_ON = true;
     async function fetchAnalysis(a, b) {
       if (!ANALYSIS_ON) return null;
       try {
-        const res = await fetchT(`${API_BASE}/public/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+        const res = await fetchT(`${API_BASE}/public/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`, 5000);   // late: the table alone
         return res.ok ? await res.json() : null;
       } catch (e) { return null; }
     }
@@ -1889,7 +1897,13 @@
 
         // With the paragraph on, the table's FPTS/g is the one the paragraph uses, so the two can't disagree
         const an = both ? await fetchAnalysis(stA.player, stB.player) : null;
-        if (an && an.analysis) [A, B].forEach(P => { const x = (an.players || []).find(y => y.player === P.name); if (x && typeof x.fpts_per_game === 'number') P.avg_fpts = x.fpts_per_game; });
+        const isN = v => typeof v === 'number' && isFinite(v);
+        [A, B].forEach(P => {
+          const x = an && (an.players || []).find(y => y.player === P.name);
+          if (x && an.analysis && isN(x.fpts_per_game)) P.avg_fpts = x.fpts_per_game;
+          CMP_MORE.forEach(r => { P[r.key] = x && isN(x[r.key]) ? x[r.key] : null; });
+        });
+        const more = CMP_MORE.filter(r => A[r.key] !== null || B[r.key] !== null);
         // Green for the higher FPTS/g only when neither is out (L-11); games played is not a contest
         const noneOut = stA.status !== 'out' && stB.status !== 'out';
         const F1 = window.NaismithFeed;
@@ -1897,9 +1911,9 @@
             <div class="cmp-name">${plink(P.name)}</div>
             <div class="cmp-team">${escH(P.team)}</div>${statusRow(P.st)}</div>`;
         const cell = (P, O, r) => {
-          if (!P.hasStats) return '<td>–</td>';
-          const v = P[r.key].toFixed(1), o = O.hasStats ? O[r.key].toFixed(1) : null, lead = o !== null && +v > +o;
-          return `<td class="${lead ? (r.key === 'avg_fpts' && noneOut ? 'hi top' : 'hi') : o === null || v === o ? 'hi' : ''}">${v}${lead ? '<span class="vh"> (higher)</span>' : ''}</td>`;
+          if (!P.hasStats || P[r.key] === null) return '<td>–</td>';
+          const v = P[r.key].toFixed(1), o = O.hasStats && O[r.key] !== null ? O[r.key].toFixed(1) : null, lead = o !== null && (r.low ? +v < +o : +v > +o);
+          return `<td class="${lead ? (r.key === 'avg_fpts' && noneOut ? 'hi top' : 'hi') : o === null || v === o ? 'hi' : ''}">${v}${lead ? `<span class="vh"> (${r.low ? 'lower' : 'higher'})</span>` : ''}</td>`;
         };
         const notes = [A, B].filter(P => !P.hasStats).map(P => `${escH(P.name)} has no stats yet.`)
           .concat([A, B].filter(P => P.hasStats && P.games_current === 0).map(P => `${escH(P.name)}: no games this season. These numbers are from earlier seasons.`));
@@ -1907,7 +1921,7 @@
           <div class="cmp">
             <div class="cmp-heads">${head(A, 'a')}${head(B, 'b')}</div>
             <div class="cmp-box"><table class="cmp-t"><caption class="vh">${escH(A.name)} and ${escH(B.name)}, per game</caption><tbody>
-              ${CMP_ROWS.map(r => `<tr>${cell(A, B, r)}<th scope="row">${r.label}</th>${cell(B, A, r)}</tr>`).join('')}
+              ${CMP_ROWS.concat(more).map(r => `<tr>${cell(A, B, r)}<th scope="row">${r.label}</th>${cell(B, A, r)}</tr>`).join('')}
               <tr><td class="hi">${A.hasStats ? A.games_current : '–'}</td><th scope="row">Games</th><td class="hi">${B.hasStats ? B.games_current : '–'}</td></tr>
             </tbody></table></div>
             ${notes.length ? `<p class="cmp-note">${notes.join(' ')}</p>` : ''}
