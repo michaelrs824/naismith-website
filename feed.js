@@ -456,6 +456,15 @@
   // A game on tonight's list that was called off: its own state, or ESPN's word for it in the detail
   function calledOff(g) { return !!g && (g.state === 'postponed' || /^(postponed|cancell?ed)$/i.test(g.detail || '')); }
 
+  // Pages that start with class "loading" (site.css, "Pages hold still"): what follows the list shows once the list has
+  // changed for the first time, rows or a message. The callback runs before the browser paints.
+  (function () {
+    var root = document.documentElement, el = document.querySelectorAll('[data-load]');
+    if (!el.length || !window.MutationObserver) { root.classList.remove('loading'); return; }
+    var seen = new MutationObserver(function () { root.classList.remove('loading'); seen.disconnect(); });
+    Array.prototype.forEach.call(el, function (n) { seen.observe(n, {childList: true}); });
+  })();
+
   window.NaismithFeed = {
     CAT_NOTE: CAT_NOTE,
     catNote: function () { return '<p class="cat-note">' + esc(CAT_NOTE) + '</p>'; },

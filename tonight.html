@@ -236,6 +236,7 @@
     </header>
 
     <main id="main">
+      <script>(function (c) { c.add('loading'); setTimeout(function () { c.remove('loading'); }, 8000); })(document.documentElement.classList);</script>
       <div class="hero lt-top">
         <div class="lt-h"><h1>Tonight's games</h1>
           <details class="info">
@@ -259,7 +260,7 @@
         </div>
       </div>
       <section aria-label="Games" style="border-top:0;padding-top:0">
-        <div class="games" id="games"><p class="empty needs-js">Loading tonight's games…</p><noscript><p class="noscript-msg">This page needs JavaScript to load tonight's games. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
+        <div class="games" id="games" data-load><p class="vh needs-js">Loading tonight's games…</p><ul class="sk sk-cards needs-js" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ul><noscript><p class="noscript-msg">This page needs JavaScript to load tonight's games. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
       </section>
       <section class="next" id="next" aria-labelledby="next-h">
         <h2 id="next-h">Next</h2>

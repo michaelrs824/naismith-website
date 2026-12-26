@@ -7,7 +7,8 @@
   --accent-2: #A487F7;      /* the accent as text on the dark background (readable contrast) */
   --accent-bg: rgba(108, 60, 225, 0.14);
   --purple: #6C3CE1;
-  --display: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+  --display: 'Barlow Condensed', 'Barlow wait', 'Barlow wait R', 'Inter', system-ui, sans-serif;
+  --text-font: 'Inter', 'Inter wait', 'Inter wait R', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --text-3: #848D97;   /* passes contrast on the cards (QA, Nov 2026) */
 }
 
@@ -755,3 +756,31 @@ details.still > summary::-webkit-details-marker { display: none; }
 /* a chevron, as drawn, for this fold and the ones like it */
 .chev::after, details.still > summary::after, details.still[open] > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 5px 0 12px; border: solid var(--text-2); border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); }
 details.still[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+
+/* ── Pages hold still while they load (Michael 12/26) ──────────────────────────────────────────────────────────────
+   1. Fonts. Until Inter and Barlow Condensed arrive, a phone's own Arial or Roboto stands in, sized to take the same room,
+   so lines don't rewrap when they do (letters only: arrows and stars come from where they always did). Ratios measured on this site's own text (Barlow on capitals, as headings are). */
+@font-face { font-family: 'Inter wait'; font-weight: 100 550; unicode-range: U+0-24F, U+2000-206F; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 105.1%; ascent-override: 92.1%; descent-override: 22.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter wait'; font-weight: 551 900; unicode-range: U+0-24F, U+2000-206F; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 101.6%; ascent-override: 95.3%; descent-override: 23.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter wait R'; font-weight: 100 900; unicode-range: U+0-24F, U+2000-206F; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 108.1%; ascent-override: 89.6%; descent-override: 22.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Barlow wait'; font-weight: 100 900; unicode-range: U+0-24F, U+2000-206F; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 70%; ascent-override: 142.9%; descent-override: 28.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Barlow wait R'; font-weight: 100 900; unicode-range: U+0-24F, U+2000-206F; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); size-adjust: 75%; ascent-override: 133.3%; descent-override: 26.7%; line-gap-override: 0%; }
+body { font-family: var(--text-font); }
+/* 2. Lists a script fills ([data-load]). A page starts with class "loading" on <html> (a line of script after <main>): the
+   list shows still placeholders and everything after it waits, so nothing on screen gets pushed. feed.js takes the class
+   off the moment the list has something to say, and the page itself after 8 seconds. Without JavaScript: no class. */
+.loading .wait, .loading .next, .loading .cta-end, .loading .site-footer { display: none !important; }
+.chips[hidden] { display: none; }
+.sk { list-style: none; margin: 0; padding: 0; }
+.cd.sk { padding: 2px 16px; }
+.sk li { position: relative; height: 70px; }
+.sk li + li { border-top: 1px solid var(--border); }
+.sk li::before, .sk li::after, .sk-chip { content: ""; position: absolute; background: #2A313C; }
+.sk li::before { left: 0; top: 15px; width: 40px; height: 40px; border-radius: 50%; }
+.sk li::after { left: 54px; top: 28px; width: 42%; height: 14px; border-radius: 4px; }
+.sk-cards { display: grid; gap: 12px; }
+.sk-cards li, .sk-cards li + li { height: 220px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.sk-cards li::before { left: 16px; top: 44px; }
+.sk-cards li::after { left: 70px; top: 57px; }
+@media (min-width: 760px) { .sk-cards { grid-template-columns: 1fr 1fr; } }
+.sk-chip { position: static; display: inline-block; width: 8rem; height: 44px; border-radius: 999px; background: var(--card); }

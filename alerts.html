@@ -221,6 +221,7 @@
     </header>
 
     <main id="main">
+      <script>(function (c) { c.add('loading'); setTimeout(function () { c.remove('loading'); }, 8000); })(document.documentElement.classList);</script>
       <div class="hero lt-top">
         <div class="lt-h"><h1>Latest alerts</h1>
           <details class="info">
@@ -252,7 +253,7 @@
         </div>
       </div>
       <section aria-label="Alerts" style="border-top:0;padding-top:0">
-        <div id="list"><p class="empty needs-js">Loading alerts…</p><noscript><p class="noscript-msg">This page needs JavaScript to load the alerts. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
+        <div id="list" data-load><p class="vh needs-js">Loading alerts…</p><ul class="sk sk-cards needs-js" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ul><noscript><p class="noscript-msg">This page needs JavaScript to load the alerts. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
         <button class="btn" id="more" style="width:100%;margin-top:16px;display:none">Show more</button>
       </section>
 

@@ -301,6 +301,7 @@
     </header>
 
     <main id="main">
+      <script>(function (c) { c.add('loading'); setTimeout(function () { c.remove('loading'); }, 8000); })(document.documentElement.classList);</script>
       <div class="hero lt-top">
         <div class="lt-h"><h1>Weekly strategy</h1>
           <details class="info">
@@ -315,15 +316,15 @@
             </ul></div>
           </details>
         </div>
-        <p class="lt-sub needs-js" id="wk-range">Loading…</p>
+        <p class="lt-sub needs-js" id="wk-range">&nbsp;</p>
         <div class="chips" role="group" aria-label="Week" id="wk-pick" hidden></div>
+        <script>/* Friday to Sunday (ET) the feed has two weeks: keep the chips' room until they come */
+          if (/Fri|Sat|Sun/.test(new Date().toLocaleDateString('en-US', {weekday: 'short', timeZone: 'America/New_York'}))) {
+            var wp = document.getElementById('wk-pick'); wp.hidden = false; wp.innerHTML = '<span class="sk-chip" aria-hidden="true"></span><span class="sk-chip" aria-hidden="true"></span>'; }</script>
       </div>
 
-      <section id="sched" aria-label="The week's schedule" style="border-top:0;padding-top:8px">
-        <div id="sched-body"><p class="wk-msg needs-js">Loading the week's schedule…</p><noscript><p class="noscript-msg">This page needs JavaScript to load the schedule. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
-      </section>
-
-      <section id="pk" aria-labelledby="pk-h" hidden>
+      <noscript><p class="noscript-msg">This page needs JavaScript to load the schedule. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript>
+      <section id="pk" aria-labelledby="pk-h" class="needs-js" style="border-top:0;padding-top:8px">
         <div class="lt-h"><h2 id="pk-h">Pickups</h2>
           <details class="info">
             <summary><span>FPTS/g</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
@@ -339,7 +340,12 @@
             </ul></div>
           </details>
         </div>
-        <ul class="cd" id="pk-list"></ul>
+        <p class="vh" id="pk-wait">Loading…</p>
+        <ul class="cd sk" id="pk-list" data-load aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+      </section>
+
+      <section id="sched" aria-label="The week's schedule" class="wait">
+        <div id="sched-body"></div>
       </section>
 
       <section id="tr" aria-labelledby="tr-h" hidden>
@@ -528,14 +534,26 @@
       // no Next week chip to open: his count for it stays on the row
       return (now ? now + ', ' : '') + p.next_week + ' next week' + (nextProvisional() ? ' so far' : '');
     }
+    // Who the number depends on (D-341): "While Embiid is out"; "If Dončić is out" when one of them may still play
+    function because(p) {
+      var B = (Array.isArray(p.because) ? p.because : []).filter(function (b) { return b && b.player; });
+      if (!B.length) return '';
+      var last = B.map(function (b) { return String(b.player).replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/, '').split(/\s+/).slice(1).join(' ') || b.player; });
+      var names = last.filter(function (n, i) { return last.indexOf(n) === i; }).length === last.length ? last : B.map(function (b) { return b.player; });
+      return (B.every(function (b) { return b.status === 'OUT'; }) ? 'While ' : 'If ') + and(names) + (B.length > 1 ? ' are out' : ' is out');
+    }
     function renderPicks() {
-      var sec = document.getElementById('pk'), P = data.pickups || [];
-      if (!P.length) { sec.hidden = true; return; }
+      var sec = document.getElementById('pk'), P = data.pickups || [], list = document.getElementById('pk-list');
+      document.getElementById('pk-wait').hidden = true;
+      list.classList.remove('sk');
+      list.removeAttribute('aria-hidden');
+      if (!P.length) { sec.hidden = true; list.innerHTML = ''; return; }
       sec.hidden = false;
-      document.getElementById('pk-list').innerHTML = P.map(function (p) {
-        var g = gamesIn(p);
+      list.innerHTML = P.map(function (p) {
+        var g = gamesIn(p), why = because(p);
         return '<li class="rw">' + F.face(p.nba_id, p.player, p.team) + '<div class="rw-b">' + playerLink(p, 'rw-n all') +
-          '<span class="rw-l">' + esc([p.tag, g].filter(Boolean).join(', ')) + '</span>' + F.pickNotes(p) + '</div>' + F.valueHtml(p) + '</li>';
+          '<span class="rw-l">' + esc([p.tag, g].filter(Boolean).join(', ')) + '</span>' +
+          (why ? '<span class="rw-l">' + esc(why) + '</span>' : '') + F.pickNotes(p) + '</div>' + F.valueHtml(p) + '</li>';
       }).join('');
     }
     function renderTrending() {
@@ -585,6 +603,9 @@
     });
     function fail(msg) {
       document.getElementById('wk-range').textContent = '';
+      document.getElementById('pk').hidden = true;   // no list to wait for: the message alone
+      document.getElementById('wk-pick').hidden = true;
+      document.getElementById('pk-list').innerHTML = '';
       document.getElementById('sched-body').innerHTML = '<p class="wk-msg">' + msg + ' ' + ONWARD + '</p>';
     }
     function load() {
@@ -606,7 +627,7 @@
         })
         .catch(function () {
           document.getElementById('wk-pick').hidden = true;
-          ['pk', 'tr'].forEach(function (id) { document.getElementById(id).hidden = true; });
+          document.getElementById('tr').hidden = true;
           fail('Couldn\'t load the week\'s schedule. Try again in a minute.');
         });
     }

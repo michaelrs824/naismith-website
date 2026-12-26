@@ -224,6 +224,7 @@
     </header>
 
     <main id="main">
+      <script>(function (c) { c.add('loading'); setTimeout(function () { c.remove('loading'); }, 8000); })(document.documentElement.classList);</script>
       <div class="hero lt-top">
         <div class="lt-h"><h1 id="recap-h">Recap</h1>
           <details class="info">
@@ -238,10 +239,10 @@
             </ul></div>
           </details>
         </div>
-        <p class="lt-sub" id="recap-date" hidden></p>
+        <p class="lt-sub needs-js" id="recap-date">&nbsp;</p>
       </div>
       <section aria-label="Recap" style="border-top:0;padding-top:0">
-        <div id="thread"><p class="empty needs-js">Loading the recap…</p><noscript><p class="noscript-msg">This page needs JavaScript to load the recap. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
+        <div id="thread" data-load><p class="vh needs-js">Loading the recap…</p><div class="cd needs-js" style="margin-top:16px"><ul class="sk needs-js" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></div><noscript><p class="noscript-msg">This page needs JavaScript to load the recap. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
         <a class="btn" id="on-x" style="margin-top:16px;display:none" target="_blank" rel="noopener">Read it on X</a>
       </section>
 
@@ -442,11 +443,12 @@
     }
     var ONWARD = '<p class="state-links"><a href="/rankings">Rankings</a><a href="/tonight.html">Tonight\'s games</a></p>';
 
+    function noDate() { document.getElementById('recap-date').hidden = true; }   // its line was only being kept
     fetch('https://naismith-api-production.up.railway.app/public/recap')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (d) {
         var el = document.getElementById('thread');
-        if (!d.thread || !d.thread.length) { el.innerHTML = '<p class="empty">No recap yet. It\'s posted after the last game of the night ends.</p>' + ONWARD; return; }
+        if (!d.thread || !d.thread.length) { noDate(); el.innerHTML = '<p class="empty">No recap yet. It\'s posted after the last game of the night ends.</p>' + ONWARD; return; }
         F.useLook(d);  // headshots and team rings, off unless the server's look_e is on
         if (d.game_day && d.game_day.length === 8) {
           var dt = new Date(+d.game_day.slice(0, 4), +d.game_day.slice(4, 6) - 1, +d.game_day.slice(6, 8));
@@ -461,7 +463,7 @@
           : '<div class="feed">' + d.thread.map(function (t) { return F.card(t, null, ''); }).join('') + '</div>';
         if (d.first_tweet_id) { var a = document.getElementById('on-x'); a.href = F.X + d.first_tweet_id; a.style.display = 'flex'; }
       })
-      .catch(function () { document.getElementById('thread').innerHTML = '<p class="empty">Couldn\'t load the recap. Try again in a minute.</p>' + ONWARD; });
+      .catch(function () { noDate(); document.getElementById('thread').innerHTML = '<p class="empty">Couldn\'t load the recap. Try again in a minute.</p>' + ONWARD; });
   })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
