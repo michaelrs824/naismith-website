@@ -185,12 +185,14 @@
     .blocks { list-style: none; display: grid; gap: 10px; margin-top: 16px; }
     @media (min-width: 600px) { .blocks { grid-template-columns: 1fr 1fr; } }
     .blk { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; min-width: 0; }
-    .blk h3 { font-size: 1rem; font-weight: 700; }
-    .blk .why { color: var(--text-2); font-size: 0.88rem; margin-top: 2px; }
-    .blk ul { list-style: none; margin-top: 8px; display: grid; gap: 4px; }
-    .blk li { font-size: 0.95rem; overflow-wrap: anywhere; }
-    .blk li b { font-weight: 600; margin-right: 4px; }
-    .blk .teams { color: var(--text); letter-spacing: 0.02em; }
+    .blk h2 { display: block; font-size: 1.25rem; line-height: 1.1; padding-bottom: 8px; }
+    .blk h2::after { display: none; }
+    .blk ul { list-style: none; margin: 0; }
+    .blk li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--border); font-size: 0.95rem; overflow-wrap: anywhere; }
+    .blk li b { font-weight: 400; color: var(--text-2); }
+    .blk .teams { color: var(--text); font-weight: 600; }
+    @media (pointer: coarse) { .blk li { padding: 3px 0; } .blk .teams a.tlink { min-width: 44px !important; min-height: 38px !important; } }
+    #pk-h { font-size: 1.65rem; }
     /* Every team, day by day: 7 narrow day columns, no sideways scroll at 320px */
     details.grid-d { margin-top: 14px; border-bottom: 0; padding: 0; }
     .grid-d summary { min-height: 44px; align-items: center; font-size: 0.95rem; }
@@ -299,47 +301,55 @@
     </header>
 
     <main id="main">
-      <div class="hero" style="padding-bottom:8px">
-        <h1>Weekly strategy</h1>
-        <p class="lede">Which teams play the most games in the fantasy week (Monday to Sunday), and today's best pickups with the games each has left.</p>
-        <div class="live needs-js"><span id="updated">Loading…</span></div>
+      <div class="hero lt-top">
+        <div class="lt-h"><h1>Weekly strategy</h1>
+          <details class="info">
+            <summary><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the lists mean</span></summary>
+            <div class="info-box"><ul>
+              <li><b>Most games:</b> more games means more chances to score</li>
+              <li><b>Fewest games:</b> fewer games means fewer chances to score.<span id="wk-adv" hidden> A good week to bench or drop a fringe player from these teams.</span></li>
+              <li><b>Back-to-backs:</b> two games on back-to-back nights. Check the injury report before the second one.</li>
+              <li><b>Light nights:</b> few teams play, so a player who does is easier to fit into your lineup</li>
+              <li><b>Busy nights:</b> most teams play, so you may have more players than lineup spots</li>
+              <li>The fantasy week runs Monday to Sunday.</li>
+            </ul></div>
+          </details>
+        </div>
+        <p class="lt-sub needs-js" id="wk-range">Loading…</p>
         <div class="chips" role="group" aria-label="Week" id="wk-pick" hidden></div>
       </div>
 
-      <section id="sched" aria-labelledby="sched-h" style="border-top:0;padding-top:20px">
-        <h2 id="sched-h">The week's schedule</h2>
+      <section id="sched" aria-label="The week's schedule" style="border-top:0;padding-top:8px">
         <div id="sched-body"><p class="wk-msg needs-js">Loading the week's schedule…</p><noscript><p class="noscript-msg">This page needs JavaScript to load the schedule. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
       </section>
 
       <section id="pk" aria-labelledby="pk-h" hidden>
-        <h2 id="pk-h">Pickups and their games</h2>
-        <p class="sub" id="pk-sub">Today's best pickups, ranked by the extra fantasy points per game (FPTS/g) we project while the injured player is out, with how many games each has left. More games means more chances to use the gain.</p>
-        <details class="key-d" id="pk-key">
-          <summary>What the tags mean</summary>
-          <ul class="tagkey" aria-label="What the tags mean">
-            <li><b>All leagues:</b> worth adding in any league</li>
-            <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
-            <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
-            <li><b>+5.3</b> (example): extra FPTS/g while the injured player is out</li>
-            <li class="key-cat">Category league? Read the numbers as a guide to who's getting more minutes.</li>
-          </ul>
-        </details>
-        <ul class="picks" id="pk-list"></ul>
-        <p class="sec-more"><a href="/rankings">Rankings →</a></p>
+        <div class="lt-h"><h2 id="pk-h">Pickups</h2>
+          <details class="info">
+            <summary><span>FPTS/g</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
+            <div class="info-box"><ul>
+              <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
+              <li><b class="up">+5.3</b> (example): extra FPTS/g while the injured player is out</li>
+              <li>Green with a plus is a gain. White is the player's average since the absence began.</li>
+              <li><b>All leagues:</b> worth adding in any league</li>
+              <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
+              <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
+              <li><b>88% rostered</b> (example): share of ESPN leagues that roster the player</li>
+              <li>Category league? Read the numbers as a guide to who's getting more minutes.</li>
+            </ul></div>
+          </details>
+        </div>
+        <ul class="cd" id="pk-list"></ul>
       </section>
 
       <section id="tr" aria-labelledby="tr-h" hidden>
         <h2 id="tr-h">Most added on Yahoo</h2>
-        <p class="sub">Players Yahoo managers are adding most this week.</p>
         <ul class="trend" id="tr-list"></ul>
       </section>
 
       <section class="next" aria-labelledby="next-h">
         <h2 id="next-h">Next</h2>
-        <ul class="next-links">
-          <li><a href="/rankings"><b>Rankings</b><span>Waiver pickups for your league type and size</span></a></li>
-          <li><a href="/tonight.html"><b>Tonight's games</b><span>Every game on tonight's slate, with each team's injury news and who to pick up if a player sits.</span></a></li>
-        </ul>
+        <ul class="pl-links"><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight's games</a></li></ul>
       </section>
 
       <section class="cta-end" aria-label="Follow on X">
@@ -408,7 +418,7 @@
     function md(iso) { return day(iso).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}); }
     function range(w) {
       var a = day(w.start), b = day(w.end);
-      return md(w.start) + ' – ' + (a.getUTCMonth() === b.getUTCMonth() ? b.getUTCDate() : md(w.end));
+      return md(w.start) + ' to ' + (a.getUTCMonth() === b.getUTCMonth() ? b.getUTCDate() : md(w.end));
     }
     function and(xs) { return xs.length < 3 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; }
     function games(n) { return n + (n === 1 ? ' game' : ' games'); }
@@ -424,23 +434,25 @@
     // "LAC, PHX", each opening its team's page (D-274). On touch screens the commas give way to 44px targets (site.css).
     function teamList(ts) { return ts.map(F.teamLink).join('<span class="tsep">, </span>'); }
 
-    // Teams grouped by their count: "<b>4 games</b> LAC, PHX"
+    function line(a, b) { return '<li><b>' + a + '</b> <span class="teams">' + b + '</span></li>'; }
+    // Teams grouped by their count: "4 games | LAC, PHX"
     function byCount(by, left) {
       var groups = {};
       Object.keys(by).forEach(function (t) { (groups[by[t]] = groups[by[t]] || []).push(t); });
       return Object.keys(groups).sort(function (a, b) { return b - a; }).map(function (n) {
         n = +n;
-        return '<li><b>' + (left ? (n === 0 ? 'None left' : n + ' left') : games(n)) + '</b> <span class="teams">' +
-          teamList(groups[n].sort()) + '</span></li>';
+        return line(left ? (n === 0 ? 'None left' : n + ' left') : games(n), teamList(groups[n].sort()));
       }).join('');
     }
-    function block(title, why, items) {
-      return '<li class="blk"><h3>' + title + '</h3><p class="why">' + why + '</p><ul>' + items + '</ul></li>';
-    }
+    // What each list means is behind the i (spec 38)
+    function block(title, items) { return '<li class="blk"><h2>' + title + '</h2><ul>' + items + '</ul></li>'; }
 
     function renderWeek(w) {
       var left = w.started, out = [];
-      document.getElementById('sched-h').textContent = label(w) + ': ' + range(w);
+      // one week in the feed (Monday to Thursday): no chips, so the line itself says which week it is
+      document.getElementById('wk-range').textContent = (data.weeks.length > 1 ? '' : label(w) + ': ') + range(w);
+      // only for a whole week whose counts are final: not mid-week, and not while games can still be added
+      document.getElementById('wk-adv').hidden = left || !!w.provisional;
       if (!w.games_total && !w.tbd_total) {
         document.getElementById('sched-body').innerHTML = '<p class="wk-msg">No games are scheduled ' +
           (w.key === 'next' ? 'next week' : 'this week') + '. ' + ONWARD + '</p>';
@@ -459,36 +471,25 @@
       }
       var empty = (w.empty_nights || []).map(function (d) { return dow(d, w); });
       if (empty.length) notes.push((tbdN.length ? 'No other games are scheduled for ' + and(empty) + ' yet.' : 'No games on ' + and(empty) + '.'));
-      out.push('<p class="wk-note">' + lead + (notes.length ? ' ' + notes.join(' ') : '') + '</p>');
+      if (notes.length) out.push('<p class="wk-note">' + notes.join(' ') + '</p>');
 
-      // Provisional week (server/strategy.py: TBD games or December nights not scheduled yet): counts can still
-      // go up, so the titles say "so far" and there's no bench/drop advice. Same for the rest of this week.
+      // Provisional week (server/strategy.py: TBD games or December nights not scheduled yet): counts can still go up, so
+      // the titles say "so far"
       var sofar = w.provisional ? ' so far' : '';
-      var advice = !w.provisional && label(w) !== 'Rest of this week' ? ' A good week to bench or drop a fringe player from these teams.' : '';
       var bl = [];
-      if (w.most) bl.push(block((left ? 'Most games left' : 'Most games') + sofar,
-        left ? 'More games left means more chances to score before Sunday.' : 'More games means more chances to score.',
-        byCount(w.most.by_team, left)));
-      if (w.fewest) bl.push(block((left ? 'Fewest games left' : 'Fewest games') + sofar,
-        (left ? 'Fewer games left means fewer chances to score before Sunday.' : 'Fewer games means fewer chances to score.') + advice,
-        byCount(w.fewest.by_team, left)));
+      if (w.most) bl.push(block((left ? 'Most games left' : 'Most games') + sofar, byCount(w.most.by_team, left)));
+      if (w.fewest) bl.push(block((left ? 'Fewest games left' : 'Fewest games') + sofar, byCount(w.fewest.by_team, left)));
       if (w.b2b && w.b2b.length) {
         var pairs = {}, order = [];
         w.b2b.forEach(function (b) {
-          var k = dow(b.d1, w) + '–' + dow(b.d2, w);
+          var k = dow(b.d1, w) + ', ' + dow(b.d2, w);
           if (!pairs[k]) { pairs[k] = []; order.push(k); }
           pairs[k].push(b.team);
         });
-        bl.push(block('Back-to-backs', 'Two games on back-to-back nights. Check the injury report before the second one.',
-          order.map(function (k) { return '<li><b>' + k + '</b> <span class="teams">' + teamList(pairs[k].sort()) + '</span></li>'; }).join('')));
+        bl.push(block('Back-to-backs', order.map(function (k) { return line(k, teamList(pairs[k].sort())); }).join('')));
       }
-      if (w.light && w.light.length) bl.push(block('Light nights',
-        'Few teams play, so a player who does is easier to fit into your lineup.',
-        w.light.map(function (n) { return '<li><b>' + n.dow + ' ' + md(n.date) + ' · ' + games(n.games) + '</b> <span class="teams">' +
-          teamList(n.teams) + '</span></li>'; }).join('')));
-      if (w.heavy && w.heavy.length) bl.push(block('Busy nights',
-        'Most teams play, so you may have more players than lineup spots.',
-        w.heavy.map(function (n) { return '<li><b>' + n.dow + ' ' + md(n.date) + '</b> ' + games(n.games) + '</li>'; }).join('')));
+      if (w.light && w.light.length) bl.push(block('Light nights', w.light.map(function (n) { return line(n.dow, teamList(n.teams)); }).join('')));
+      if (w.heavy && w.heavy.length) bl.push(block('Busy nights', w.heavy.map(function (n) { return line(n.dow, games(n.games)); }).join('')));
       if (bl.length) out.push('<ul class="blocks">' + bl.join('') + '</ul>');
 
       // Every team, day by day
@@ -509,47 +510,32 @@
       }).join('');
       out.push('<details class="grid-d" id="grid-d"' + (wide() ? ' open' : '') + '><summary>Every team, day by day</summary>' +
         '<p class="grid-key"><span class="dot-g"></span>= a game' + (left ? ' to play <span class="dot-p" style="margin-left:10px"></span>= already played' : '') +
-        '. Sorted by ' + (left ? 'games left' : 'games') + '.</p>' +
+        '. Sorted by ' + (left ? 'games left' : 'games') + '. ' + lead + '</p>' +
         '<table class="grid"><caption class="vh">Games per team, ' + esc(label(w)) + '</caption><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></details>');
       document.getElementById('sched-body').innerHTML = out.join('');
     }
 
-    function why(because) {
-      because = because || [];  // a spec 29 role pick can come without "because"
-      var names = function (list) { return and(list.map(function (b) { var d = F.plainDuration(b.duration); return '<b>' + F.nameLink(b.player, F.pageUrl(b, b.player)) + '</b>' + (d ? ' (' + esc(d) + ')' : ''); })); };
-      var out = because.filter(function (b) { return b.status !== 'DOUBTFUL' && b.status !== 'QUESTIONABLE'; });
-      var doubt = because.filter(function (b) { return b.status === 'DOUBTFUL'; });
-      var q = because.filter(function (b) { return b.status === 'QUESTIONABLE'; });
-      var parts = [];
-      if (out.length) parts.push(names(out) + ' out');
-      if (doubt.length) parts.push(names(doubt) + ' doubtful');
-      if (q.length) parts.push(names(q) + ' questionable');
-      return parts.length ? 'With ' + parts.join(', and ') + '. ' : '';
-    }
-    function fmtOwned(x) { return x < 1 ? 'under 1%' : Math.round(x) + '%'; }
     // Is next week's schedule still incomplete? The "next" week's own flag, or (Mon-Thu, next week not shown) the feed's.
     function nextProvisional() {
       var n = data.weeks.filter(function (w) { return w.key === 'next'; })[0];
       return n ? !!n.provisional : !!data.next_provisional;
     }
-    function gamesLine(p) {
-      var bits = [];
-      if (p.left_this_week != null) bits.push(p.left_this_week ? '<b>' + games(p.left_this_week) + ' left</b> <span>this week</span>' : '<b>No games left</b> <span>this week</span>');
-      if (p.next_week != null && (data.weeks.length > 1 || p.next_week)) bits.push('<b>' + p.next_week + '</b> <span>next week' + (nextProvisional() ? ' so far' : '') + '</span>');
-      return bits.length ? '<span class="pick-games">' + bits.join(' <span>·</span> ') + '</span>' : '';
+    // His games in the week on screen: "4 games", "1 game left"
+    function gamesIn(p) {
+      if (sel === 'next') return p.next_week == null ? '' : games(p.next_week) + (nextProvisional() ? ' so far' : '');
+      var now = p.left_this_week == null ? '' : p.left_this_week ? games(p.left_this_week) + ' left' : 'No games left';
+      if (data.weeks.length > 1 || p.next_week == null) return now;
+      // no Next week chip to open: his count for it stays on the row
+      return (now ? now + ', ' : '') + p.next_week + ' next week' + (nextProvisional() ? ' so far' : '');
     }
     function renderPicks() {
       var sec = document.getElementById('pk'), P = data.pickups || [];
       if (!P.length) { sec.hidden = true; return; }
       sec.hidden = false;
-      document.getElementById('pk-key').open = wide();
       document.getElementById('pk-list').innerHTML = P.map(function (p) {
-        return '<li class="pick"><div class="pick-top"><span class="pick-who">' + playerLink(p, 'pick-name') +
-          ' <span class="pick-meta">' + esc([p.team, p.position].filter(Boolean).join(' · ')) + '</span></span>' +
-          (F.roleValue(p) ? '<span class="pick-gain">' + esc(F.roleValue(p).num) + '<small> FPTS/g since ' + esc(F.roleValue(p).since) + '</small></span>'
-            : '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span>') + '</div>' +
-          '<div class="pick-why">' + why(p.because || []) + (p.owned != null ? 'Rostered in ' + fmtOwned(p.owned) + ' of ESPN leagues.' : '') + '</div>' +
-          '<div class="pick-foot">' + (p.tag ? '<span class="pill">' + esc(p.tag) + '</span>' : '') + gamesLine(p) + '</div></li>';
+        var g = gamesIn(p);
+        return '<li class="rw">' + F.face(p.nba_id, p.player, p.team) + '<div class="rw-b">' + playerLink(p, 'rw-n all') +
+          '<span class="rw-l">' + esc([p.tag, g].filter(Boolean).join(', ')) + '</span>' + F.pickNotes(p) + '</div>' + F.valueHtml(p) + '</li>';
       }).join('');
     }
     function renderTrending() {
@@ -580,6 +566,7 @@
     function show() {
       var w = data.weeks.filter(function (x) { return x.key === sel; })[0] || data.weeks[0];
       if (w) renderWeek(w);
+      renderPicks();   // each pickup's games are the week's on screen
     }
     function hashWeek() {
       var k = (location.hash || '').slice(1);
@@ -597,30 +584,27 @@
       pick(hashWeek() || data.default_week || data.weeks[0].key);
     });
     function fail(msg) {
-      document.getElementById('sched-h').textContent = 'The week\'s schedule';
+      document.getElementById('wk-range').textContent = '';
       document.getElementById('sched-body').innerHTML = '<p class="wk-msg">' + msg + ' ' + ONWARD + '</p>';
     }
     function load() {
       fetch(API + '/public/week').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(function (d) {
           data = d; data.weeks = d.weeks || [];
+          F.useLook(d);  // headshots and team rings, off unless the server's look_e is on
           if (d.building && !data.weeks.length) {
-            document.getElementById('updated').textContent = 'Getting the week\'s schedule…';
             if (++tries <= 3) { fail('Getting the week\'s schedule. This page will fill in shortly.'); setTimeout(load, 20000); }
             else fail('The schedule isn\'t ready yet. Try again in a few minutes.');
             return;
           }
-          if (d.generated_at) {
-            document.getElementById('updated').textContent = 'Updated ' + F.ago(d.generated_at);
-          }
-          sel = sel || hashWeek() || d.default_week;
+          sel = sel || hashWeek() || d.default_week || (data.weeks[0] || {}).key;
           renderChips();
           if (data.weeks.length) show();
           else fail('The schedule isn\'t available right now. Try again later.');
-          renderPicks(); renderTrending();
+          if (!data.weeks.length) renderPicks();
+          renderTrending();
         })
         .catch(function () {
-          document.getElementById('updated').textContent = 'Couldn\'t get the latest update';
           document.getElementById('wk-pick').hidden = true;
           ['pk', 'tr'].forEach(function (id) { document.getElementById(id).hidden = true; });
           fail('Couldn\'t load the week\'s schedule. Try again in a minute.');

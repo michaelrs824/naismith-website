@@ -257,6 +257,51 @@
     if (!isFinite(v) || !day || (p.basis !== 'role' && p.basis !== 'projected')) return null;
     return {num: v.toFixed(1), since: day, text: v.toFixed(1) + ' FPTS/g since ' + day};
   }
+  // ── One row, one shape (spec 38) ──
+  // The number at the right: his average since an absence began, in white, when the server knows it (average_since, the
+  // same on every row that names him; or the role pick's own); else the gain, green with a plus. Never both.
+  function shownValue(p) {
+    var a = p && p.average_since, v = a ? Number(a.fppg) : NaN, day = a ? a.day || shortDay(a.since) : '';
+    if (isFinite(v) && day) return {num: v.toFixed(1), since: day};
+    var rv = roleValue(p);
+    if (rv) return {num: rv.num, since: rv.since};
+    if (p && p.more_minutes === true) return {words: 'more minutes'};
+    if (!p || p.fpts_delta == null || p.fpts_delta === '' || !isFinite(Number(p.fpts_delta)) || Number(p.fpts_delta) < 0.05) return null;   // nothing gained: no number
+    return {num: '+' + Number(p.fpts_delta).toFixed(1), up: true};
+  }
+  function valueHtml(p) {
+    var x = shownValue(p);
+    if (!x) return '';
+    if (x.words) return '<span class="v words">' + esc(x.words) + '</span>';
+    return '<span class="v' + (x.up ? ' up' : '') + '">' + esc(x.num) + '<span class="vh"> FPTS/g' + (x.since ? ' since ' + esc(x.since) : '') + '</span></span>';
+  }
+  function initials(name) {
+    var w = String(name || '').replace(/\b(Jr|Sr|II|III|IV)\.?$/i, '').trim().split(/\s+/);
+    return ((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+  }
+  // His face with the team's ring; his initials while it loads, when the site has no photo, or with look E off
+  function face(id, name, team) {
+    var c = LOOK && LOOK.colors[team];
+    return '<span class="av"' + (/^#[0-9A-Fa-f]{6}$/.test(c || '') ? ' style="--team:' + c + '"' : '') + '><span aria-hidden="true">' + esc(initials(name)) + '</span>' +
+      (LOOK ? lookImg(LOOK.img, id, '', name) : '') + '</span>';
+  }
+  function faceStar(id, name, team) { return '<span class="av-w">' + face(id, name, team) + W.star(name) + '</span>'; }
+  // Ligaments in capitals; the server sends the injury in the card's words ("left ankle")
+  function injuryWords(s) { return String(s || '').replace(/\b(mcl|acl|pcl|lcl|ucl)\b/gi, function (m) { return m.toUpperCase(); }); }
+  // "Until mid to late January"; once the day is past, "Re-evaluation was due Dec 23"
+  function timelineWords(p) {
+    var due = shortDay(p.reevaluation_was_due);
+    return due ? 'Re-evaluation was due ' + due : plainDuration(p.duration);
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+  // His own status for his next game, "Questionable for Sat vs MEM" -> "Questionable Sat"; rostered in more than half of
+  // ESPN's leagues: said, because the first name can be one nobody can add
+  function pickNotes(p) {
+    var d = String(p.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, '$1 $2');
+    if (!d && /^(questionable|probable|doubtful)$/i.test(p.own_injury_status || '')) d = cap(String(p.own_injury_status).toLowerCase());
+    var o = Number(p.owned);
+    return (d ? '<span class="own gtd">' + esc(d) + '</span>' : '') + (o > 50 ? '<span class="own">' + Math.round(o) + '% rostered</span>' : '');
+  }
   function useLook(d) {
     LOOK = (d && d.look_e === true && typeof d.image_base === 'string' && d.image_base) ?
       {img: d.image_base, logo: typeof d.logo_base === 'string' ? d.logo_base.replace('/global/L/', '/global/D/') : '', colors: d.team_colors || {}} : null;
@@ -438,6 +483,8 @@
     useLook: useLook,
     // spec 29 role picks: {num, since, text} for a no-gain pick, else null
     roleValue: roleValue,
+    // spec 38: one number, a face, the injury and the timeline in the site's words
+    shownValue: shownValue, valueHtml: valueHtml, face: face, faceStar: faceStar, injuryWords: injuryWords, timelineWords: timelineWords, pickNotes: pickNotes, cap: cap,
     // Look E pieces for pages that draw their own rows (Tonight): '' while the switch is off
     lookHead: function (id, name, cls) { return LOOK ? lookImg(LOOK.img, id, cls || 'ac-ph', name) : ''; },
     lookLogo: function (id, team) { return LOOK ? lookImg(LOOK.logo, id, 'ac-logo', TEAM_NAMES[team] || team) : ''; },

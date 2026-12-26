@@ -167,6 +167,52 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) { setMenu(false, false); setSearch(false, false); } });
 })();
 
+// The i beside a heading (spec 38): its sheet closes with Escape or a tap outside it
+(function () {
+  function all() { return document.querySelectorAll('details.info[open]'); }
+  function outside(e) { Array.prototype.forEach.call(all(), function (d) { if (!d.contains(e.target)) d.open = false; }); }
+  if (window.PointerEvent) document.addEventListener('pointerdown', outside);
+  document.addEventListener('click', outside);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    Array.prototype.forEach.call(all(), function (d) { var had = d.contains(document.activeElement); d.open = false; if (had) d.querySelector('summary').focus(); });
+  });
+})();
+
+// "List as of ..." ([data-as-of], server pages): in sight once the list is more than 15 minutes old (a kept copy, or a tab left open)
+(function () {
+  var ps = document.querySelectorAll('[data-as-of]');
+  if (!ps.length) return;
+  function look() { Array.prototype.forEach.call(ps, function (p) { p.hidden = !(Date.now() - Date.parse(p.getAttribute('data-as-of')) > 15 * 60000); }); }
+  look(); setInterval(look, 60000);
+  window.addEventListener('pageshow', look);
+})();
+
+// A row of links to lists on the same page, [data-views] (the Injury report's Injuries and Best pickups): one list at a time.
+// Without this script both lists are there and the links go down to them. A list's own address (#pk) opens it.
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-views]'), function (nav) {
+    var as = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    function box(a) { return document.getElementById(a.getAttribute('href').slice(1)); }
+    function show(on) {
+      as.forEach(function (a) {
+        var b = box(a); if (b) b.hidden = a !== on;
+        if (a === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    }
+    // #inj-h and #pk-h: the headings' addresses before spec 38
+    function here() { var h = location.hash.replace(/-h$/, ''); return as.filter(function (a) { return a.getAttribute('href') === h; })[0]; }
+    nav.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || as.indexOf(a) < 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); show(a);
+      try { history.replaceState(history.state, '', a.getAttribute('href')); } catch (x) {}
+    });
+    window.addEventListener('hashchange', function () { var a = here(); if (a) show(a); });
+    show(here() || as[0]);
+  });
+})();
+
 // Copy buttons (website QA SA-20): "Copied" for 2 s; if the browser blocks the clipboard, say how to copy by hand
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('button[data-copy]');

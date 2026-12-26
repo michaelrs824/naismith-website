@@ -640,3 +640,83 @@ summary a.tlink::after, .game-head a.tlink::after { content: ""; position: absol
 .grid tbody .t a.tlink { display: flex; align-items: center; min-height: 29px; }
 @media (pointer: coarse) { table.grid .t { width: 44px; } .grid tbody .t a.tlink { min-height: 44px; } }
 
+
+/* ── Less text (spec 38; D-336, D-337, D-338) ──────────────────────────────────────────────────────────────────────
+   No sentence that explains the page: the heading, and the definitions in one sheet behind the i. One row, one shape:
+   who, his status, the pickup, one number. Green with a plus is a gain; white is his average since the absence began.
+   The server's pages use the same classes. */
+.lt-h { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.lt-h h1, .lt-h h2 { flex: 1; min-width: min-content; }   /* very large text: the i goes under the heading, never over it */
+.lt-h h1 { font-size: clamp(min(1.85rem, 16vw), calc(13vw - 11px), 3.4rem); line-height: 1; }
+.lt-h h2::after { display: none; }
+.lt-sub { color: var(--text-2); font-size: 1rem; margin-top: 4px; }
+.lt-top { padding-bottom: 8px; }
+@media (max-width: 599px) { .hero.lt-top { padding-top: 20px; } }
+@media (min-width: 1000px) { .lt-h h1 { font-size: 3.6rem; } }
+details.info { flex: none; border: 0; padding: 0; margin: 0; }
+details.info > summary { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 44px; min-height: 44px; margin: 0;
+  list-style: none; cursor: pointer; color: var(--text-2); font-size: 0.82rem; font-weight: 500; border-radius: 8px; }
+details.info > summary::-webkit-details-marker { display: none; }
+details.info > summary::after, details.info[open] > summary::after { content: none; }
+details.info > summary:hover { color: var(--text); }
+details.info > summary svg { width: 20px; height: 20px; flex: none; }
+.info-box { position: absolute; z-index: 45; top: calc(100% + 2px); left: 0; right: 0; max-width: 27rem; margin-left: auto; padding: 14px 16px; border-radius: 14px;
+  background: #222A35; border: 1px solid rgba(139, 148, 158, 0.35); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  color: var(--text-2); font: 400 0.9rem/1.45 'Inter', system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
+.info-box ul { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.info-box li { max-width: none; }
+.info-box b { color: var(--text); font-weight: 600; }
+.info-box b.up { color: #3FB950; }
+.info-box a { color: var(--accent-2); }
+/* The numbers */
+.v { font-family: var(--display); font-weight: 800; font-size: 1.65rem; line-height: 1; color: var(--text); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.v.up { color: #3FB950; }
+.v small { display: block; margin-top: 4px; font: 400 0.75rem/1.2 'Inter', sans-serif; color: var(--text-2); }
+.v.words { font: 600 0.8rem/1.2 'Inter', sans-serif; color: var(--text-2); white-space: normal; max-width: 4.5rem; }
+/* A face: his initials until the headshot loads (or when there is none), the team's ring as before (D-202) */
+.av { position: relative; width: 40px; height: 40px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #2A313C; color: var(--text-2); font: 600 0.8rem/1 'Inter', sans-serif; box-shadow: 0 0 0 2px var(--team, var(--border)); }
+.av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #2A313C; }
+.av-w { position: relative; flex: none; display: inline-flex; }
+/* the star sits on the corner of the face, so it takes no width from the row */
+.av-w .star { position: absolute; right: -9px; bottom: -8px; margin: 0; padding: 0; min-width: 22px; width: 22px; min-height: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; background: var(--bg, #0D1117); border: 1px solid var(--border); }
+.av-w .star::before { inset: -8px; }
+/* A card of rows */
+.cd { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 2px 16px; }
+ul.cd, .cd ul { list-style: none; margin: 0; }
+.cd + .cd { margin-top: 12px; }
+.rw { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 44px; padding: 13px 0; }
+.rw + .rw, .cd ul .rw { border-top: 1px solid var(--border); }
+.rw.no-av { grid-template-columns: minmax(0, 1fr) auto; }
+.rw-b { min-width: 0; overflow-wrap: anywhere; }
+.rw-n { font-weight: 600; color: var(--text); }
+.rw-l { display: block; margin-top: 3px; color: var(--text-2); font-size: 0.88rem; line-height: 1.35; }
+.rw-l.pk { color: var(--text); font-size: 0.95rem; }
+a.rw-n, .rw-l a { color: inherit; text-decoration: none; }
+a.rw-n:hover, .rw-l a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the whole row opens his page; a second name in the row is a link of its own above it */
+a.rw-n.all::after { content: ""; position: absolute; inset: 0; }
+a.rw-n.all:focus-visible { outline: none; }
+a.rw-n.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-offset: -2px; border-radius: 8px; }
+.rw .up1, .rw .star { z-index: 1; }
+.rw .up1 { position: relative; padding: 7px 0; }
+.stt { font-weight: 700; font-size: 0.84rem; white-space: nowrap; }
+.stt.out { color: #F85149; } .stt.gtd { color: #E3B341; } .stt.dbt { color: #FFA657; } .stt.ok { color: #3FB950; } .stt.quiet { color: var(--text-2); }
+/* status and injury stay together; a long injury still wraps inside the row */
+.st-in { display: inline-block; max-width: 100%; }
+.stt-w { color: var(--text-2); font-size: 0.84rem; }
+.vb { font-weight: 700; color: var(--text-2); } .vb.add { color: #3FB950; }
+.own { display: block; margin-top: 2px; color: var(--text-2); font-size: 0.82rem; }
+.own.gtd { color: #E3B341; font-weight: 600; }
+/* Plain links instead of cards with sentences */
+.pl-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0 24px; margin: 14px 0 0; padding: 0; }
+.pl-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-2); font-weight: 600; text-decoration: none; }
+.pl-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* One line of filters on a phone: it scrolls sideways, never onto a second line */
+@media (max-width: 599px) {
+  .chips.one { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 2px 16px; }
+  .chips.one::-webkit-scrollbar { display: none; }
+  .chips.one .chip { flex: none; }
+}
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

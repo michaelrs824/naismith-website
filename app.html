@@ -625,98 +625,31 @@
 
     .compare-results.visible { display: block; }
 
-    .compare-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .compare-player-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      transition: border-color 0.2s;
-    }
-
-    .compare-player-card.winner {
-      border-color: rgba(63, 185, 80, 0.4);
-      box-shadow: 0 0 20px rgba(63, 185, 80, 0.05);
-    }
-
-    .compare-player-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1.25rem;
-    }
-
-    .compare-player-name {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .compare-player-team {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-
-    .compare-winner-badge {
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 100px;
-      background: rgba(63, 185, 80, 0.15);
-      color: var(--accent-green);
-      text-transform: uppercase;
-    }
-
-    .compare-stat-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid rgba(139, 148, 158, 0.05);
-    }
-
-    .compare-stat-row:last-child { border-bottom: none; }
-
-    .compare-stat-name {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-
-    .compare-stat-val {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .compare-stat-val.better { color: var(--accent-green); }
-
-    .compare-verdict {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-    }
-
-    .compare-verdict-title {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: 0.75rem;
-    }
-
-    .compare-verdict-text {
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: var(--text-secondary);
-    }
-
-    .compare-verdict-text strong { color: var(--text-primary); }
+    /* Compare (spec 38, LS-10): one table, the higher FPTS/g in green, other leads in white */
+    .cmp { max-width: 40rem; margin: 1.25rem auto 0; }
+    .cmp-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .cmp-p { min-width: 0; }
+    .cmp-p.b { text-align: right; }
+    .cmp-p.b .av { margin-left: auto; }
+    .cmp-name { font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.05; text-transform: uppercase; margin-top: 0.6rem; overflow-wrap: anywhere; }
+    .cmp-team, .cmp-st { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem; }
+    .cmp-st b { font-weight: 700; } .cmp-st.out b { color: #F85149; } .cmp-st.gtd b { color: #E3B341; } .cmp-st.dbt b { color: #FFA657; } .cmp-st.ok b { color: #3FB950; }
+    .cmp-t { width: 100%; border-collapse: collapse; }
+    .cmp-box { background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 14px; padding: 0.25rem 1rem; margin-top: 1.1rem; }
+    .cmp-t tr + tr { border-top: 1px solid var(--border-hover); }
+    .cmp-t { table-layout: fixed; }   /* vw caps: very large text stays inside the box */
+    .cmp-t td { font-family: var(--display); font-weight: 800; font-size: min(1.5rem, 8vw); line-height: 1; width: 33%; padding: 0.85rem 0; color: #848D97; font-variant-numeric: tabular-nums; }
+    .cmp-t tr:first-child td { font-size: min(1.9rem, 9.5vw); }
+    .cmp-t td:last-child { text-align: right; }
+    .cmp-t th { font-weight: 400; font-size: min(0.88rem, 5vw); overflow-wrap: anywhere; color: var(--text-secondary); text-align: center; padding: 0 0.25rem; }
+    .cmp-t td.hi { color: var(--text-primary); } .cmp-t td.top { color: var(--accent-green); }
+    .cmp-note { color: var(--text-secondary); font-size: 0.88rem; margin: 0.8rem 0 0; }
+    .cmp-an { background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 14px; padding: 1rem; margin-top: 1rem; }
+    .cmp-an h3 { font-family: var(--display); font-weight: 800; font-size: 1.45rem; text-transform: uppercase; color: var(--accent-2); line-height: 1.1; margin-bottom: 0.4rem; }
+    .cmp-an p { font-size: 1rem; line-height: 1.55; }
+    .cmp-change { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 1rem; border-radius: 12px; background: transparent; color: var(--text-primary);
+      border: 1px solid rgba(139, 148, 158, 0.45); font: 600 0.95rem 'Inter', sans-serif; cursor: pointer; }
+    .cmp-change:hover { border-color: var(--accent-2); }
 
     /* ── Simulator Page ──────────────────────── */
     .sim-container {
@@ -1121,6 +1054,20 @@
   <style>
     /* Match the rest of naismithai.com (site.css isn't loaded here: its generic class names collide with the dashboard's). */
     :root { color-scheme: dark; --text-muted: #848D97; --gradient: #6C3CE1; --accent: #6C3CE1; --accent-2: #A487F7; --display: 'Barlow Condensed', 'Inter', system-ui, sans-serif; }
+    /* The i beside a heading, and a face with his initials under the photo: the same rules as site.css (spec 38) */
+    .lt-h { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 1.25rem; }
+    .lt-h h2 { flex: 1; min-width: min-content; margin: 0 !important; }
+    details.info > summary { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 44px; min-height: 44px; list-style: none; cursor: pointer; color: var(--text-secondary); font-size: 0.82rem; font-weight: 500; }
+    details.info > summary::-webkit-details-marker { display: none; }
+    details.info > summary svg { width: 20px; height: 20px; flex: none; }
+    .info-box { position: absolute; z-index: 45; top: calc(100% + 2px); left: 0; right: 0; max-width: 27rem; margin-left: auto; padding: 14px 16px; border-radius: 14px; background: #222A35;
+      border: 1px solid rgba(139, 148, 158, 0.35); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5); color: var(--text-secondary); font: 400 0.9rem/1.45 'Inter', system-ui, sans-serif; }
+    .info-box ul { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+    .info-box b { color: var(--text-primary); font-weight: 600; } .info-box b.up { color: #3FB950; }
+    .av { position: relative; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #2A313C; color: var(--text-secondary); font: 600 1rem/1 'Inter', sans-serif; box-shadow: 0 0 0 2px var(--team, var(--border-hover)); }
+    .av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #2A313C; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .lookup-title { margin-bottom: 1rem; }
     .nav-logo-icon { background: var(--accent) !important; }
     .nav-logo-text { font-family: var(--display); font-weight: 700; font-size: 1.5rem; letter-spacing: 0.01em; }
     .feed-title, .lookup-title, .compare-title, .sim-title {
@@ -1520,7 +1467,6 @@
     <div class="page active" id="page-lookup">
       <div class="lookup-container">
         <h1 class="lookup-title">Player Lookup</h1>
-        <p class="lookup-subtitle">Search any NBA player to open the player page: injury status, recent games and who gains from an absence.</p>
 
         <form class="lookup-search-row" id="lookupForm" action="/app.html" method="get" role="search" data-player-search data-ps-msg="lookupHint">
           <input type="search" name="player" class="lookup-input" id="lookupInput" aria-label="Player name" placeholder="e.g. LeBron James, KAT, Wemby" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="40">
@@ -1528,18 +1474,22 @@
         </form>
         <p class="form-hint" id="lookupHint" role="status" aria-live="polite"></p>
 
-        <div class="lookup-empty" id="lookupEmpty">
-          <div class="lookup-empty-icon" aria-hidden="true">&#128270;</div>
-          <div class="lookup-empty-text">Start typing and pick a name from the list. Part of a name works too.</div>
-        </div>
       </div>
     </div>
 
     <!-- ═══ COMPARE PAGE ═══ -->
     <div class="page" id="page-compare">
       <div class="compare-container">
-        <h2 class="compare-title">Compare two players</h2>
-        <p class="compare-subtitle">Pick two players to see their numbers side by side, with each one's injury status. FPTS/g = fantasy points per game.</p>
+        <div class="lt-h"><h2 class="compare-title">Compare</h2>
+          <details class="info">
+            <summary><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
+            <div class="info-box"><ul>
+              <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
+              <li>Per-game numbers on current form.</li>
+              <li><b>Games:</b> games played this season</li>
+            </ul></div>
+          </details>
+        </div>
 
         <form id="compareForm" class="tab-form" novalidate>
         <div class="compare-input-row">
@@ -1570,8 +1520,20 @@
     <!-- ═══ SIMULATOR PAGE ═══ -->
     <div class="page" id="page-simulator">
       <div class="sim-container">
-        <h2 class="sim-title">What if a player sits?</h2>
-        <p class="sim-subtitle">Pick a player to see which teammates gain during the absence, and by how much. FPTS/g = fantasy points per game.</p>
+        <div class="lt-h"><h2 class="sim-title">What if a player sits?</h2>
+          <details class="info">
+            <summary><span>FPTS/g</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
+            <div class="info-box"><ul>
+              <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
+              <li><b class="up">+5.3</b> (example): extra FPTS/g each teammate is projected to add during the absence</li>
+              <li>Green with a plus is a gain. White is the player's average since the absence began.</li>
+              <li><b>All leagues:</b> worth adding in any league</li>
+              <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
+              <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
+              <li>Category league? Read the numbers as a guide to who's getting more minutes.</li>
+            </ul></div>
+          </details>
+        </div>
 
         <form id="simForm" class="tab-form" novalidate>
         <div class="sim-input-row">
@@ -1841,12 +1803,14 @@
       } catch (e) { return {error: true}; }
     }
 
-    // His status in plain words, e.g. "Out: at least 2 weeks (oblique)"
-    function statusWords(st) {
-      if (!st) return '';
-      const word = {out: 'Out', doubtful: 'Doubtful', questionable: 'Questionable', probable: 'Probable'}[st.status];
-      if (!word) return 'No injury reported';
-      return word + (hasTimeline(st) ? ': ' + plainTl(st) : '') + (st.injury ? ` (${injCaps(st.injury)})` : '');
+    // Compare: a line only when he has a status, in the site's words: "Out, knee, at least 2 weeks"
+    function statusRow(st) {
+      const w = {out: ['Out', 'out'], doubtful: ['Doubtful', 'dbt'], questionable: ['Questionable', 'gtd'], probable: ['Probable', 'ok']}[st && st.status];
+      if (!w) return '';
+      const inj = st.injury && !/^not reported$/i.test(st.injury) ? injCaps(st.injury) : '';
+      const due = st.reevaluation_was_due && window.NaismithFeed ? NaismithFeed.timelineWords(st).replace(/^R/, 'r') : '';
+      const rest = [inj, due || (w[1] === 'out' || w[1] === 'dbt' ? plainTl(st) : '')].filter(Boolean).join(', ');
+      return `<div class="cmp-st ${w[1]}"><b>${w[0]}</b>${rest ? ', ' + escH(rest) : ''}</div>`;
     }
     // Known knee/elbow ligament abbreviations in capitals ("mcl" -> "MCL"); other words stay as they are
     function injCaps(s) { return String(s).replace(/\b(mcl|acl|pcl|lcl|ucl)\b/gi, m => m.toUpperCase()); }
@@ -1869,10 +1833,17 @@
       {key: 'avg_blk', label: 'Blocks'},
     ];
 
-    // Look E on Compare (12/20, Michael: headshots and colours on every page): the alerts feed sets it (look_e);
-    // off, or no id, the card is as before
-    const cmpHead = P => (window.NaismithFeed && NaismithFeed.lookHead && P.pid) ? NaismithFeed.lookHead(P.pid, P.name, 'cmp-head') : '';
-    const cmpTeamStyle = team => { const c = window.NaismithFeed && NaismithFeed.lookColor ? NaismithFeed.lookColor(team) : ''; return c ? ` style="--team:${c}"` : ''; };
+    // The Analysis paragraph under the table (spec 38, 3a). Written by the server from its own numbers (GET /public/compare); the
+    // page types none of it and shows none of it until this is true. Turn on after product has read the 35 pairs again.
+    const ANALYSIS_ON = false;
+    async function fetchAnalysis(a, b) {
+      if (!ANALYSIS_ON) return null;
+      try {
+        const res = await fetchT(`${API_BASE}/public/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+        return res.ok ? await res.json() : null;
+      } catch (e) { return null; }
+    }
+    function showForm(on) { document.getElementById('compareForm').hidden = !on; }
 
     async function runComparison() {
       const inA = document.getElementById('comparePlayerA'), inB = document.getElementById('comparePlayerB');
@@ -1916,77 +1887,41 @@
         const A = buildPlayerStats(stA, dA), B = buildPlayerStats(stB, dB);
         const both = A.hasStats && B.hasStats;
 
-        // Higher FPTS/g gets the badge, only when both have numbers and neither is out (L-11)
-        // No green and no badge at all when either player is out
-        const noneOut = both && stA.status !== 'out' && stB.status !== 'out';
-        let top = null;
-        if (noneOut && A.avg_fpts !== B.avg_fpts) top = A.avg_fpts > B.avg_fpts ? 'A' : 'B';
-
-        let aheadA = 0, aheadB = 0;
-        if (both) CMP_ROWS.forEach(r => { if (A[r.key] > B[r.key]) aheadA++; else if (B[r.key] > A[r.key]) aheadB++; });
-
-        const card = (P, O, me) => `
-          <div class="compare-player-card ${top === me ? 'winner' : ''}"${cmpTeamStyle(P.team)}>
-            <div class="compare-player-header">
-              ${cmpHead(P)}<div class="cmp-id">
-                <div class="compare-player-name">${plink(P.name)}</div>
-                <div class="compare-player-team">${escH(P.team)}${P.position ? ' · ' + escH(P.position) : ''}</div>
-                <div class="compare-player-status ${P.st.status === 'out' ? 'is-out' : ''}">${escH(statusWords(P.st))}</div>
-              </div>
-              ${top === me ? '<span class="compare-winner-badge">Higher FPTS/g</span>' : ''}
-            </div>
-            ${P.hasStats ? `
-            <div class="compare-rows-h">Per game</div>
-            ${CMP_ROWS.map(r => `
-              <div class="compare-stat-row">
-                <span class="compare-stat-name">${r.label}</span>
-                <span class="compare-stat-val ${noneOut && P[r.key] > O[r.key] ? 'better' : ''}">${P[r.key].toFixed(1)}</span>
-              </div>`).join('')}
-            <div class="compare-stat-row">
-              <span class="compare-stat-name">Games this season</span>
-              <span class="compare-stat-val">${P.games_current}</span>
-            </div>
-            <p class="compare-basis">${escH(P.basisNote)}</p>` : `<p class="compare-basis">No stats yet.</p>`}
-          </div>`;
-
-        const lines = [];
-        // "X is out" lines come first (out players get no "higher" styling: see top)
-        [A, B].forEach(P => {
-          const st = P.st;
-          if (isSeasonOut(st)) lines.push(`<strong>${escH(P.name)} is out for the season</strong>.`);
-          else if (st.status === 'out' && /season/i.test(plainTl(st))) lines.push(`<strong>${escH(P.name)} is out</strong> (${escH(plainTl(st))}).`);
-          else if (st.status === 'out') lines.push(`<strong>${escH(P.name)} is out</strong>${hasTimeline(st) ? ' (' + escH(plainTl(st)) + ')' : ', with no timeline reported'}. No fantasy points until the return.`);
-        });
-        if (!both) {
-          [A, B].filter(P => !P.hasStats).forEach(P => lines.push(`${plink(P.name)} has no stats yet, so there's nothing to compare.`));
-        } else {
-          if (A.avg_fpts === B.avg_fpts) lines.push(`Both are at <strong>${A.avg_fpts.toFixed(1)}</strong> FPTS/g.`);
-          else {
-            const [hi, lo] = A.avg_fpts > B.avg_fpts ? [A, B] : [B, A];
-            lines.push(`${plink(hi.name)} is higher in FPTS/g: <strong>${hi.avg_fpts.toFixed(1)}</strong> to ${lo.avg_fpts.toFixed(1)}.`);
-          }
-          if (!aheadA || !aheadB) { const lead = aheadA ? A : aheadB ? B : null;
-            if (lead) lines.push(`${escH(lead.name)} is higher in ${Math.max(aheadA, aheadB) === CMP_ROWS.length ? 'all ' + CMP_ROWS.length : Math.max(aheadA, aheadB) + ' of ' + CMP_ROWS.length} per-game stats.`); }
-          else lines.push(`${escH(A.name)} is higher in ${aheadA} of ${CMP_ROWS.length} per-game stats and ${escH(B.name)} in ${aheadB}.`);
-        }
-        [A, B].forEach(P => {
-          const st = P.st;
-          if (st.status === 'doubtful' || st.status === 'questionable')
-            lines.push(`${escH(P.name)} is ${escH(st.status)}: check the status before lineups lock.`);
-        });
-
+        // With the paragraph on, the table's FPTS/g is the one the paragraph uses, so the two can't disagree
+        const an = both ? await fetchAnalysis(stA.player, stB.player) : null;
+        if (an && an.analysis) [A, B].forEach(P => { const x = (an.players || []).find(y => y.player === P.name); if (x && typeof x.fpts_per_game === 'number') P.avg_fpts = x.fpts_per_game; });
+        // Green for the higher FPTS/g only when neither is out (L-11); games played is not a contest
+        const noneOut = stA.status !== 'out' && stB.status !== 'out';
+        const F1 = window.NaismithFeed;
+        const head = (P, side) => `<div class="cmp-p ${side}">${F1.face(P.pid, P.name, P.team)}
+            <div class="cmp-name">${plink(P.name)}</div>
+            <div class="cmp-team">${escH(P.team)}</div>${statusRow(P.st)}</div>`;
+        const cell = (P, O, r) => {
+          if (!P.hasStats) return '<td>–</td>';
+          const v = P[r.key].toFixed(1), o = O.hasStats ? O[r.key].toFixed(1) : null, lead = o !== null && +v > +o;
+          return `<td class="${lead ? (r.key === 'avg_fpts' && noneOut ? 'hi top' : 'hi') : o === null || v === o ? 'hi' : ''}">${v}${lead ? '<span class="vh"> (higher)</span>' : ''}</td>`;
+        };
+        const notes = [A, B].filter(P => !P.hasStats).map(P => `${escH(P.name)} has no stats yet.`)
+          .concat([A, B].filter(P => P.hasStats && P.games_current === 0).map(P => `${escH(P.name)}: no games this season. These numbers are from earlier seasons.`));
         results.innerHTML = `
-          <div class="compare-grid" style="margin-top: 2rem;">${card(A, B, 'A')}${card(B, A, 'B')}</div>
-          <div class="compare-verdict">
-            <h3 class="compare-verdict-title">How they compare</h3>
-            <div class="compare-verdict-text">${lines.map(l => `<p>${l}</p>`).join('')}</div>
+          <div class="cmp">
+            <div class="cmp-heads">${head(A, 'a')}${head(B, 'b')}</div>
+            <div class="cmp-box"><table class="cmp-t"><caption class="vh">${escH(A.name)} and ${escH(B.name)}, per game</caption><tbody>
+              ${CMP_ROWS.map(r => `<tr>${cell(A, B, r)}<th scope="row">${r.label}</th>${cell(B, A, r)}</tr>`).join('')}
+              <tr><td class="hi">${A.hasStats ? A.games_current : '–'}</td><th scope="row">Games</th><td class="hi">${B.hasStats ? B.games_current : '–'}</td></tr>
+            </tbody></table></div>
+            ${notes.length ? `<p class="cmp-note">${notes.join(' ')}</p>` : ''}
+            ${an && an.analysis ? `<section class="cmp-an" aria-labelledby="cmp-an-h"><h3 id="cmp-an-h">Analysis</h3><p>${escH(an.analysis)}</p></section>` : ''}
+            <button type="button" class="cmp-change" id="cmpChange">Change players</button>
           </div>
           <nav class="tab-next" aria-label="Next">
             <a href="/rankings">Rankings →</a>
             <a href="/alerts.html">Latest alerts →</a>
           </nav>`;
+        showForm(false);
+        document.getElementById('cmpChange').addEventListener('click', () => { showForm(true); inA.focus(); inA.select(); document.getElementById('page-compare').scrollIntoView({block: 'start'}); });
         results.classList.add('visible');
-        setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        window.scrollTo(0, 0);
       } finally {
         setBusy(btn, false, 'Compare', 'Comparing...');
       }
@@ -2007,11 +1942,6 @@
         avg_stl: n(ri.avg_stl), avg_blk: n(ri.avg_blk),
         pid: ri.player_id || null,  // NBA person id: the headshot (look E)
         games_current: games,
-        // One rule for everyone (C-12): the server's stats_basis ("current" or "projection") isn't the games count
-        // (Jenkins and Reed, both 17 games, had one each), and both are the connector's current form, 6 of 6
-        // players on 12/23 (D-299, D-302: never "projected"). So the note says that, the same for every player.
-        basisNote: games === 0 ? 'No games this season. These numbers are from earlier seasons.'
-          : 'Per-game numbers on current form.',
       };
     }
 
@@ -2029,23 +1959,20 @@
         if (!res.ok) return null;
         const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
         const sec = doc.querySelector('section[aria-labelledby="fan-h"]');
-        const gains = sec ? [...sec.querySelectorAll('ul.gains li')].filter(li => li.querySelector('.g') && li.querySelector('a.pl')).map(li => ({
+        const rows = sec ? [...sec.querySelectorAll('li[data-gain]')] : [];   // spec 38's page carries them as data
+        const gains = rows.length ? rows.map(li => ({name: li.dataset.name, tag: li.dataset.tag, why: li.dataset.why, gain: li.dataset.gain}))
+          : sec ? [...sec.querySelectorAll('ul.gains li')].filter(li => li.querySelector('.g') && li.querySelector('a.pl')).map(li => ({
           name: li.querySelector('a.pl').textContent.trim(),
           tag: (li.querySelector('.tag') || {}).textContent || '',
           why: (li.querySelector('.why') || {}).textContent || '',
-          gain: li.querySelector('.g').textContent.replace(/\s*FPTS\/g/i, '').trim(),
+          gain: (li.querySelector('.g').firstChild || {textContent: ''}).textContent.replace(/\s*FPTS\/g/i, '').trim(),
         })) : [];
-        let proj = null;
-        doc.querySelectorAll('.facts span').forEach(s => { if (/Projected fantasy points/i.test(s.textContent) && s.querySelector('b')) proj = s.querySelector('b').textContent.trim(); });
-        return {found: !!sec || !!proj, gains, losersOnly: !!(sec && !gains.length && sec.querySelector('.l')), proj};
+        let proj = (doc.querySelector('[data-proj]') || {getAttribute: () => null}).getAttribute('data-proj') || null;   // spec 38's page
+        if (!proj)        doc.querySelectorAll('.facts span').forEach(s => { if (/Projected fantasy points/i.test(s.textContent) && s.querySelector('b')) proj = s.querySelector('b').textContent.trim(); });
+        return {found: !!sec || !!proj, gains, losersOnly: !!(sec && !gains.length && sec.querySelector('.l, .gains.l')), proj};
       } catch (e) { return null; }
     }
 
-    const TAG_KEY = {
-      'All leagues': 'All leagues: worth adding in any league',
-      '12+ team': '12+ team: worth adding in 12+ team leagues',
-      'Deep league': 'Deep league: only worth adding in 14+ team leagues',
-    };
     const DUR = {
       'tonight': {label: 'out tonight', line: "Out tonight is one game, so each number is a teammate's expected gain for that game."},
       '1-2games': {label: 'out 1-2 games', line: 'These are per game: each teammate gains this much in every missed game.'},
@@ -2075,7 +2002,6 @@
         const dur = DUR[duration] || DUR['1-2weeks'];
         const already = st.status === 'out';
         const typed = st.matched_from && cleanName(st.matched_from).toLowerCase() !== full.toLowerCase();
-        const tags = [...new Set(g.gains.map(x => x.tag).filter(t => TAG_KEY[t]))];
 
         let statusLine;
         // Already out: the heading says "X is out", so this line is just the timeline
@@ -2085,22 +2011,17 @@
 
         const list = g.gains.length ? `
           <h4 class="sim-list-h">Teammates who gain</h4>
-          <p class="sim-note">Extra FPTS/g each teammate is projected to add during the absence.</p>
           <ul class="sim-ripple-list">
             ${g.gains.map(x => `<li class="sim-ripple">
               <div>
                 <div class="sim-ripple-player">${plink(x.name)}${x.tag ? `<span class="sim-tag">${escH(x.tag)}</span>` : ''}</div>
                 <div class="sim-ripple-reason">${escH(x.why)}</div>
               </div>
-              <div class="sim-ripple-change change-up">${escH(x.gain)} <span class="u">FPTS/g</span></div>
+              <div class="sim-ripple-change${/^\+/.test(x.gain) ? ' change-up' : ''}">${escH(x.gain)} <span class="u">FPTS/g</span></div>
             </li>`).join('')}
           </ul>
           <p class="sim-note">${already ? 'These are per game. The total depends on how many games are missed.' : dur.line}</p>
-          ${tags.length ? `<details class="tag-key"><summary>What the tags mean</summary><ul>
-            ${tags.map(t => `<li>${escH(TAG_KEY[t])}</li>`).join('')}
-            <li>+5.3 (example): extra FPTS/g while the injured player is out</li>
-          </ul></details>` : ''}
-          <p class="sim-note">Category league? Read the numbers as a guide to who's getting more minutes.</p>`
+          `
           : `<p class="sim-note sim-empty">${g.losersOnly
               ? "Just back from an absence: the player page lists who loses value now."
               : 'No teammate is projected to gain from this absence.'}</p>`;
@@ -2117,8 +2038,6 @@
             <a href="/rankings">Rankings →</a>
             <a href="/alerts.html">Latest alerts →</a>
           </nav>`;
-        const key = results.querySelector('.tag-key');
-        if (key && window.matchMedia('(min-width: 760px)').matches) key.open = true;
         results.classList.add('visible');
         setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
       } finally {
