@@ -167,6 +167,7 @@
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/pieces.css">
   <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -185,6 +186,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html" aria-current="page">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -205,6 +207,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html" aria-current="page">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -230,9 +233,6 @@
               <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
               <li><b class="up">+5.3</b> (example): extra FPTS/g while the injured player is out</li>
               <li>Green with a plus is a gain. White is the player's average since the absence began.</li>
-              <li><b>All leagues:</b> worth adding in any league</li>
-              <li><b>12+ team:</b> worth adding in 12+ team leagues</li>
-              <li><b>Deep league:</b> only worth adding in 14+ team leagues</li>
               <li><b>88% rostered</b> (example): share of ESPN leagues that roster the player</li>
               <li>Category league? Read the numbers as a guide to who's getting more minutes.</li>
               <li>☆ <b>Star a player</b> to save it on this device. Starred players show under Your players on the <a href="/">home page</a> and on <a href="/tonight.html">Tonight</a>.</li>
@@ -258,56 +258,18 @@
       </section>
 
       <section class="next" aria-labelledby="next-h">
-        <h2 id="next-h">Next</h2>
-        <ul class="pl-links"><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight's games</a></li></ul>
-      </section>
-      <section class="cta-end" aria-label="Follow on X">
-        <h2>Get each new injury alert on X.</h2>
-        <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          Follow Naismith AI on X
-        </a>
+        <h2 id="next-h" class="sec40">More</h2>
+        <ul class="lrows"><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight's games</a></li></ul>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <nav class="foot-nav" aria-label="Site">
-        <div class="foot-group">
-          <h2 class="foot-h">Today</h2>
-          <ul>
-            <li><a href="/tonight.html">Tonight</a></li>
-            <li><a href="/alerts.html" aria-current="page">Latest alerts</a></li>
-            <li><a href="/rankings">Rankings</a></li>
-            <li><a href="/strategy.html">Weekly strategy</a></li>
-            <li><a href="/recap.html">Recap</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Players</h2>
-          <ul>
-            <li><a href="/app.html#lookup">Player lookup</a></li>
-            <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/teams">Teams</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Help &amp; more</h2>
-          <ul>
-            <li><a href="/connector.html">Ask AI</a></li>
-            <li><a href="/help.html">Help</a></li>
-            <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
-            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Legal</h2>
-          <ul>
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </div>
-      </nav>
+    <footer class="site-footer pg-end">
+      <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
+      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Follow Naismith AI on X
+      </a>
+      <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>
@@ -359,11 +321,11 @@
     function emptyText() {
       var q = state.q.trim();
       if (q && state.k === 'all') {
-        return '<p class="empty">No alerts for “' + F.esc(q) + '” in the last week. <a href="/app.html?player=' +
+        return '<p class="msgc">No alerts for “' + F.esc(q) + '” in the last week. <a href="/app.html?player=' +
           F.esc(encodeURIComponent(q)) + '#lookup">Look up ' + F.esc(q) + '</a></p>';
       }
-      if (state.k === 'mine' && !q) return '<p class="empty">No alerts for your starred players in the last week.</p>';
-      return '<p class="empty">No alerts match. Try another filter or name.</p>';
+      if (state.k === 'mine' && !q) return '<p class="msgc">No alerts for your starred players in the last week.</p>';
+      return '<p class="msgc">No alerts match. Try another filter or name.</p>';
     }
     function counts() {
       var n = {all: all.length, out: 0, gtd: 0, exit: 0, back: 0, mine: 0};
@@ -411,11 +373,11 @@
         counts();
         var on = document.querySelector('#filters [aria-pressed="true"]');
         if (on && on.dataset.k !== 'all') on.parentNode.scrollLeft = on.offsetLeft - 16;   // #mine: its chip in sight
-        if (!all.length) { document.getElementById('list').innerHTML = '<p class="empty">No alerts in the last week.</p>'; return; }
+        if (!all.length) { document.getElementById('list').innerHTML = '<p class="msgc">No alerts in the last week.</p>'; return; }
         apply();
       })
       .catch(function () {
-        document.getElementById('list').innerHTML = '<p class="empty">Couldn\'t load alerts. Try again in a minute.</p>';
+        document.getElementById('list').innerHTML = '<p class="msgc">Couldn\'t load alerts. Try again in a minute.</p>';
       });
   })();
   </script>

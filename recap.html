@@ -170,6 +170,7 @@
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/pieces.css">
   <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -188,6 +189,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html" aria-current="page">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -208,6 +210,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html" aria-current="page">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -227,11 +230,12 @@
       <script>(function (c) { c.add('loading'); setTimeout(function () { c.remove('loading'); }, 8000); })(document.documentElement.classList);</script>
       <div class="hero lt-top">
         <div class="lt-h"><h1 id="recap-h">Recap</h1>
+          <span class="needs-js" id="recap-date"></span>
           <details class="info">
-            <summary><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the lists mean</span></summary>
+            <summary><span>FPTS</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the lists mean</span></summary>
             <div class="info-box"><ul>
               <li><b>FPTS:</b> fantasy points in that game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
-              <li><b>usually 50</b> (example): the player's season average</li>
+              <li><b>Avg 50 FPTS</b> (example): the player's season average</li>
               <li><b>Top lines:</b> the most fantasy points of the night</li>
               <li><b>Breakouts:</b> far more fantasy points than usual</li>
               <li><b>More minutes:</b> played more minutes than usual</li>
@@ -239,65 +243,25 @@
             </ul></div>
           </details>
         </div>
-        <p class="lt-sub needs-js" id="recap-date">&nbsp;</p>
       </div>
       <section aria-label="Recap" style="border-top:0;padding-top:0">
-        <div id="thread" data-load><p class="vh needs-js">Loading the recap…</p><div class="cd needs-js" style="margin-top:16px"><ul class="sk needs-js" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></div><noscript><p class="noscript-msg">This page needs JavaScript to load the recap. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
+        <div id="thread" data-load><p class="vh needs-js">Loading the recap…</p><div class="cd needs-js" style="margin-top:48px"><ul class="sk needs-js" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></div><noscript><p class="noscript-msg">This page needs JavaScript to load the recap. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
         <a class="btn" id="on-x" style="margin-top:16px;display:none" target="_blank" rel="noopener">Read it on X</a>
       </section>
 
       <section class="next" aria-labelledby="next-h">
-        <h2 id="next-h">Next</h2>
-        <ul class="pl-links"><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight's games</a></li></ul>
-      </section>
-
-      <section class="cta-end" aria-label="Follow on X">
-        <h2>Get each night's recap and injury news on X.</h2>
-        <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          Follow Naismith AI on X
-        </a>
+        <h2 id="next-h" class="sec40">More</h2>
+        <ul class="lrows"><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight's games</a></li></ul>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <nav class="foot-nav" aria-label="Site">
-        <div class="foot-group">
-          <h2 class="foot-h">Today</h2>
-          <ul>
-            <li><a href="/tonight.html">Tonight</a></li>
-            <li><a href="/alerts.html">Latest alerts</a></li>
-            <li><a href="/rankings">Rankings</a></li>
-            <li><a href="/strategy.html">Weekly strategy</a></li>
-            <li><a href="/recap.html" aria-current="page">Recap</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Players</h2>
-          <ul>
-            <li><a href="/app.html#lookup">Player lookup</a></li>
-            <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/teams">Teams</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Help &amp; more</h2>
-          <ul>
-            <li><a href="/connector.html">Ask AI</a></li>
-            <li><a href="/help.html">Help</a></li>
-            <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
-            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Legal</h2>
-          <ul>
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </div>
-      </nav>
+    <footer class="site-footer pg-end">
+      <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
+      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Follow Naismith AI on X
+      </a>
+      <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>
@@ -357,41 +321,60 @@
         .replace(/\b(\d+) 3PM\b/g, '$1 3PM')
         .replace(/\b(\d+) TO\b/g, function (x, n) { return plural(n, 'turnover', 'turnovers'); });
     }
-    // One row, one shape (spec 38): the player, a line, one number at the right with what is usual under it
+    // One player (spec 40): his name over tags, his fantasy points at the right, the box score in a strip under them
     function row(o) {
-      return '<li class="rw">' + F.face(o.id, o.name, o.team) + '<div class="rw-b"><a class="rw-n all" href="/players/' + esc(F.slug(o.name)) + '">' + esc(o.name) + '</a>' +
-        (o.lines || []).filter(Boolean).map(function (l) { return '<span class="rw-l">' + esc(l) + '</span>'; }).join('') + '</div>' +
-        (o.num ? '<span class="v">' + esc(o.num) + (o.usual ? '<small>' + esc(o.usual) + '</small>' : '') + '</span>' : '<span></span>') + '</li>';
+      return '<li><div class="p-row">' + F.face(o.id, o.name, o.team) + '<div class="p-b">' + F.nameHtml(o.name, '/players/' + F.slug(o.name)) + F.tags(o.tags || []) + '</div>' +
+        (o.num ? '<span class="v">' + esc(o.num) + '</span>' : '') + '</div>' + (o.box || '') + '</li>';
     }
-    function section(title, rows) { return '<section class="rsec"><h2>' + esc(title) + '</h2><ul class="cd">' + rows.map(row).join('') + '</ul></section>'; }
-    function whole(x) { return x == null || x === '' ? '' : String(Math.round(+x)); }
-    // "2 3PM, 39 pts, 7 reb, 15 ast, 1 stl, 1 blk" -> "39 pts, 7 reb, 15 ast": the full line is on his page
+    function section(title, rows) { return '<section class="rsec"><h2 class="sec40">' + esc(title) + '</h2><ul class="rows40">' + rows.map(row).join('') + '</ul></section>'; }
+    // The full box score from a row of the feed's "lines"
+    function box(l) {
+      function n(v) { return v == null ? 0 : v; }
+      return F.strip([['PTS', n(l.pts)], ['REB', n(l.reb)], ['AST', n(l.ast)], ['STL', n(l.stl)], ['BLK', n(l.blk)], ['3PM', n(l.fg3m)], ['TO', n(l.tov)],
+        ['FG', n(l.fgm) + '-' + n(l.fga)], ['FT', n(l.ftm) + '-' + n(l.fta)]], true);
+    }
+    // No such row (an older feed, or the X post read back): the stats its sentence names, as cells
     var ORDER = ['pts', 'reb', 'ast', 'stl', 'blk', '3PM'];
-    function short(line) {
-      var parts = String(line || '').split(/,\s*/).map(function (x) { return /^(\d+) (pts|reb|ast|stl|blk|3PM)$/.exec(x); });
-      if (!parts.length || parts.some(function (m) { return !m; })) return line || '';
-      return parts.sort(function (a, b) { return ORDER.indexOf(a[2]) - ORDER.indexOf(b[2]); }).slice(0, 3).map(function (m) { return m[0]; }).join(', ');
+    function cells(line) {
+      var got = {};
+      String(line || '').replace(/(\d+) (pts|reb|ast|stl|blk|3PM)\b/g, function (x, v, k) { got[k] = v; });
+      return F.strip(ORDER.filter(function (k) { return got[k] != null; }).map(function (k) { return [k.toUpperCase(), got[k]]; }));
+    }
+    // 48.5 -> 48, 49.5 -> 50: the server rounds a half to the even number, and the X card and this page show the same average
+    function whole(x) {
+      if (x == null || x === '') return '';
+      var r = Math.round(+x);
+      return String(Math.abs(+x % 1) === 0.5 && r % 2 ? r - 1 : r);
     }
     // "Williams out" -> "While Williams is out", "Knueppel and Miller out" -> "While Knueppel and Miller are out"
     function whileOut(c) {
       var m = /^(.+) out$/.exec(c || '');
       return m ? 'While ' + m[1] + (/ and |, /.test(m[1]) ? ' are' : ' is') + ' out' : c ? 'With ' + c : '';
     }
+    function avgTag(v) { return v == null || v === '' ? '' : F.tag('Avg ' + whole(v) + ' FPTS'); }
     function renderSections(sections) {
       return sections.map(function (sec) {
         return section(heading(sec.title), sec.rows.map(function (r) {
-          return {name: r.name, team: r.team, num: r.fpts, usual: r.avg ? 'usually ' + whole(r.avg) : '',
-                  lines: [readable(r.stat), r.avgMin ? 'usually ' + r.avgMin + ' min' : ''].concat(r.notes.map(whileOut))};
+          var text = readable(r.stat), b = cells(text), m = / in (\d+) min$/.exec(text);
+          return {name: r.name, team: r.team, num: r.fpts, box: b, tags: [F.tag(r.team), b ? (m ? F.tag(m[1] + ' min') : '') : F.tag(text), avgTag(r.avg)].concat(r.notes.map(whileOut).map(function (x) { return F.tag(x); }))};
         }));
       }).join('');
     }
-    // SA-21: /public/recap carries the rows (panels and every line), so the page no longer reads the X post.
-    function renderPanels(panels) {
-      return panels.filter(function (p) { return p.rows && p.rows.length; }).map(function (p) {
+    // SA-21: /public/recap carries the rows (panels and every line), so the page no longer reads the X post. A panel's row is
+    // the player's own line in full; More minutes and Trending down show his usual minutes against last night's.
+    function renderPanels(panels, lines) {
+      var by = {}, off = {};
+      lines.forEach(function (l) { by[l.nba_id || l.player] = l; });
+      panels.forEach(function (p) { if (p.key === 'off') (p.rows || []).forEach(function (r) { off[r.nba_id || r.player] = 1; }); });
+      return panels.map(function (p) {
+        // a player in Off nights isn't said twice (product, spec 40)
+        return Object.assign({}, p, {rows: (p.rows || []).filter(function (r) { return p.key !== 'down' || !off[r.nba_id || r.player]; })});
+      }).filter(function (p) { return p.rows.length; }).map(function (p) {
         return section(heading(p.title || ''), p.rows.map(function (r) {
-          var m = /^(\d+) mins? \(season average (\d+) mins?\)/.exec(r.line || ''), avg = /([\d.]+)\s*FPTS/.exec(r.season || ''), wo = whileOut(r.context);
-          if (m) return {id: r.nba_id, name: r.player, team: r.team, num: m[1], usual: 'min, usually ' + m[2], lines: [wo || r.team]};
-          return {id: r.nba_id, name: r.player, team: r.team, num: r.fpts, usual: avg ? 'usually ' + whole(avg[1]) : '', lines: [short(r.line), wo]};
+          var l = by[r.nba_id || r.player], avg = /([\d.]+)\s*FPTS/.exec(r.season || ''), was = /^(\d+) mins? \(season average (\d+) mins?\)/.exec(r.line || '');
+          var up = was && +was[1] >= +was[2];
+          return {id: r.nba_id, name: r.player, team: r.team, num: r.fpts, box: l ? box(l) : cells(r.line),
+            tags: [F.tag(r.team), was ? F.tag(was[2] + ' → ' + was[1] + ' min', up ? 'up' : 'down') : l ? F.tag(l.minutes + ' min') : '', was ? '' : avgTag(l && l.season_fpts != null ? l.season_fpts : avg && avg[1]), F.tag(whileOut(r.context))]};
         }));
       }).join('');
     }
@@ -420,12 +403,7 @@
       }
       return out;
     }
-    // Every line, one game per fold, most fantasy points first. The whole line, minutes first.
-    function statLine(l) {
-      var parts = [[l.pts, 'pts'], [l.reb, 'reb'], [l.ast, 'ast'], [l.stl, 'stl'], [l.blk, 'blk'], [l.fg3m, '3PM']]
-        .filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + x[1]; });
-      return [l.minutes + ' min'].concat(parts).join(', ');
-    }
+    // Every line, one game per fold, most fantasy points first, each a full box score
     function renderLines(lines) {
       var games = [], byKey = {};
       lines.filter(function (l) { return l.minutes > 0; }).forEach(function (l) {
@@ -434,36 +412,35 @@
         byKey[key].rows.push(l);
       });
       if (!games.length) return '';
-      return '<section class="rsec"><h2>Every line</h2>' + games.map(function (g) {
+      return '<section class="rsec rsec-all"><h2 class="sec40">Every line</h2><div class="folds40">' + games.map(function (g) {
         g.rows.sort(function (a, b) { return (b.fpts || 0) - (a.fpts || 0); });
-        return '<details><summary><span>' + g.teams.map(F.teamLink).join(' vs ') + '</span></summary><ul class="cd">' +
-          g.rows.map(function (l) { return row({id: l.nba_id, name: l.player, team: l.team, num: (l.fpts || 0).toFixed(1), lines: [l.team + ', ' + statLine(l)]}); }).join('') +
+        return '<details><summary><span>' + g.teams.map(F.teamLink).join(' vs ') + '</span></summary><ul class="rows40">' +
+          g.rows.map(function (l) { return row({id: l.nba_id, name: l.player, team: l.team, num: (l.fpts || 0).toFixed(1), box: box(l), tags: [F.tag(l.team), F.tag(l.minutes + ' min'), l.season_fpts ? avgTag(l.season_fpts) : '']}); }).join('') +
           '</ul></details>';
-      }).join('') + '</section>';
+      }).join('') + '</div></section>';
     }
-    var ONWARD = '<p class="state-links"><a href="/rankings">Rankings</a><a href="/tonight.html">Tonight\'s games</a></p>';
 
     function noDate() { document.getElementById('recap-date').hidden = true; }   // its line was only being kept
     fetch('https://naismith-api-production.up.railway.app/public/recap')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (d) {
         var el = document.getElementById('thread');
-        if (!d.thread || !d.thread.length) { noDate(); el.innerHTML = '<p class="empty">No recap yet. It\'s posted after the last game of the night ends.</p>' + ONWARD; return; }
+        if (!d.thread || !d.thread.length) { noDate(); el.innerHTML = '<p class="msgc">No recap yet. It\'s posted after the last game of the night ends.</p>'; return; }
         F.useLook(d);  // headshots and team rings, off unless the server's look_e is on
         if (d.game_day && d.game_day.length === 8) {
           var dt = new Date(+d.game_day.slice(0, 4), +d.game_day.slice(4, 6) - 1, +d.game_day.slice(6, 8));
           var de = document.getElementById('recap-date');
           de.hidden = false;   // the date says which night it is, last night or an older one (C-08)
-          de.textContent = dt.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+          de.innerHTML = F.dayPill([d.game_day.slice(0, 4), d.game_day.slice(4, 6), d.game_day.slice(6, 8)].join('-'), dt.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}));
         }
         var rows = !!((d.panels && d.panels.some(function (p) { return p.rows && p.rows.length; })) || (d.lines && d.lines.length));
         var sections = rows ? [] : parse(d.thread);
         el.className = '';
-        el.innerHTML = rows ? renderPanels(withTrendingDown(d.panels, d.minutes_changes)) + renderLines(d.lines || []) : sections.length ? renderSections(sections)
+        el.innerHTML = rows ? renderPanels(withTrendingDown(d.panels, d.minutes_changes), d.lines || []) + renderLines(d.lines || []) : sections.length ? renderSections(sections)
           : '<div class="feed">' + d.thread.map(function (t) { return F.card(t, null, ''); }).join('') + '</div>';
         if (d.first_tweet_id) { var a = document.getElementById('on-x'); a.href = F.X + d.first_tweet_id; a.style.display = 'flex'; }
       })
-      .catch(function () { noDate(); document.getElementById('thread').innerHTML = '<p class="empty">Couldn\'t load the recap. Try again in a minute.</p>' + ONWARD; });
+      .catch(function () { noDate(); document.getElementById('thread').innerHTML = '<p class="msgc">Couldn\'t load the recap. Try again in a minute.</p>'; });
   })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>

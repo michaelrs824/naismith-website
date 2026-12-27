@@ -164,6 +164,7 @@
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/pieces.css">
   <style>
     /* Ask AI page (simpler layout draft, Nov 2026). Page-only rules; loaded after site.css on purpose. */
     .ask-hero { padding: 28px 0 8px; }
@@ -239,7 +240,7 @@
     .ask details.picker > summary { text-transform: uppercase; }
     .picker-body > .ask-btn { max-width: none; margin-top: 0; }
     .ask details.by-addr { border: 0; padding: 0; margin: 8px 0 0; }
-    .ask details.by-addr > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-2); font-weight: 600; font-size: 0.95rem; cursor: pointer; list-style: none; }
+    .ask details.by-addr > summary { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-weight: 600; font-size: 0.95rem; cursor: pointer; list-style: none; }
     .ask details.by-addr > summary::-webkit-details-marker { display: none; }
     .ask details.by-addr > summary::after { content: none; }
     .by-addr .steps { margin: 6px 0 4px; }
@@ -273,6 +274,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -293,6 +295,7 @@
             <a href="/connector.html" aria-current="page">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -310,8 +313,7 @@
 
     <main id="main" class="ask">
       <div class="hero ask-hero">
-        <h1>Ask your AI</h1>
-        <p class="lt-sub">Free, no account.</p>
+        <div class="lt-h"><h1>Ask your AI</h1><span class="tg up">Free, no account</span></div>
       </div>
 
       <section class="ask-setup" aria-label="Add Naismith AI to your assistant">
@@ -379,17 +381,19 @@
       </section>
 
       <section id="try" aria-labelledby="try-h">
-        <h2 id="try-h">Ask</h2>
+        <h2 id="try-h" class="sec40">Ask</h2>
         <ul class="cd asks">
           <li>Is Jalen Brunson playing tonight?</li>
           <li>Who should I pick up with Stephen Curry out?</li>
           <li>Here's my roster: … Anything I should know before tonight?</li>
         </ul>
-        <div class="ask-more">
-        <p class="ask-links"><a href="/help.html">Help</a></p>
-        <details class="more-box">
-          <summary>How the numbers work</summary>
-          <div class="more-body">
+      </section>
+
+      <section id="ask-more" aria-labelledby="ask-more-h">
+        <h2 id="ask-more-h" class="sec40">More</h2>
+        <div class="folds40">
+        <a class="fold-a" href="/help.html">Help</a>
+        <details><summary><span>How the numbers work</span></summary><div class="fold-b">
             <ul class="lines">
               <li>Numbers use points scoring: points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
               <li>When a player has missed games before, they lean on what each teammate actually did in those games.</li>
@@ -398,64 +402,31 @@
               <li>Statuses come from the official NBA injury report and trusted NBA reporters.</li>
               <li>Check before lineups lock.</li>
             </ul>
-          </div>
-        </details>
-
-        <details class="more-box">
-          <summary>For developers</summary>
-          <div class="more-body">
+        </div></details>
+        <details><summary><span>For developers</span></summary><div class="fold-b">
             <p>Address: <span class="addr"><code>https://www.naismithai.com/<wbr>mcp/v1</code><button type="button" class="copy-btn" data-copy="https://www.naismithai.com/mcp/v1">Copy</button></span></p>
             <p>Authentication: <strong>none</strong>. Transport: <strong>Streamable HTTP</strong>.</p>
             <p>Assistants that support prompts also get three ready-made ones: check my roster, who to start tonight, and best pickups.</p>
-          </div>
-        </details>
+        </div></details>
+        <details open><summary><span>What your AI sends us</span></summary><div class="fold-b">
+          <ul class="checks">
+            <li>The connector is read-only and needs no account.</li>
+            <li>It receives only what your assistant sends it, such as player names.</li>
+            <li>We don't store your questions or link them to you.</li>
+          </ul>
+          <p>See the <a href="/privacy.html">privacy policy</a> and <a href="/terms.html">terms of use</a>.</p>
+        </div></details>
         </div>
-      </section>
-
-      <section class="ask-end" aria-label="Privacy">
-        <p>The connector is read-only and needs no account. It receives only what your assistant sends it, such as player names, and we don't store your questions or link them to you. See the <a href="/privacy.html">privacy policy</a> and <a href="/terms.html">terms of use</a>.</p>
-
       </section>
     </main>
 
-    <footer class="site-footer">
-      <nav class="foot-nav" aria-label="Site">
-        <div class="foot-group">
-          <h2 class="foot-h">Today</h2>
-          <ul>
-            <li><a href="/tonight.html">Tonight</a></li>
-            <li><a href="/alerts.html">Latest alerts</a></li>
-            <li><a href="/rankings">Rankings</a></li>
-            <li><a href="/strategy.html">Weekly strategy</a></li>
-            <li><a href="/recap.html">Recap</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Players</h2>
-          <ul>
-            <li><a href="/app.html#lookup">Player lookup</a></li>
-            <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/teams">Teams</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Help &amp; more</h2>
-          <ul>
-            <li><a href="/connector.html" aria-current="page">Ask AI</a></li>
-            <li><a href="/help.html">Help</a></li>
-            <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
-            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Legal</h2>
-          <ul>
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </div>
-      </nav>
+    <footer class="site-footer pg-end">
+      <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
+      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Follow Naismith AI on X
+      </a>
+      <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>

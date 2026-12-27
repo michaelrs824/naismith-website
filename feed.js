@@ -274,7 +274,8 @@
     var x = shownValue(p);
     if (!x) return '';
     if (x.words) return '<span class="v words">' + esc(x.words) + '</span>';
-    return '<span class="v' + (x.up ? ' up' : '') + '">' + esc(x.num) + '<span class="vh"> FPTS/g' + (x.since ? ' since ' + esc(x.since) : '') + '</span></span>';
+    // an average says so (D-354): white and green stood in one list with nothing in sight to tell them apart
+    return '<span class="v' + (x.up ? ' up' : '') + '">' + esc(x.num) + '<span class="vh"> FPTS/g' + (x.up ? '' : ', average' + (x.since ? ' since ' + esc(x.since) : '')) + '</span>' + (x.up ? '' : '<span class="avg" aria-hidden="true">Avg</span>') + '</span>';
   }
   function initials(name) {
     var w = String(name || '').replace(/\b(Jr|Sr|II|III|IV)\.?$/i, '').trim().split(/\s+/);
@@ -302,6 +303,37 @@
     if (!d && /^(questionable|probable|doubtful)$/i.test(p.own_injury_status || '')) d = cap(String(p.own_injury_status).toLowerCase());
     var o = Number(p.owned);
     return (d ? '<span class="own gtd">' + esc(d) + '</span>' : '') + (o > 50 ? '<span class="own">' + Math.round(o) + '% rostered</span>' : '');
+  }
+  // ── No text that looks typed underneath (spec 40): the pieces, styled in site.css ──
+  function tag(text, cls) { return text ? '<span class="tg' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</span>' : ''; }
+  function tags(list) { var t = list.filter(Boolean).join(''); return t ? '<span class="tgs">' + t + '</span>' : ''; }
+  // "Out" on red, "calf · at least 1 week" on its tint. "Out", "back" side by side reads as he's back: "back injury" (D-354)
+  // length: a string, or a list (the timeline, then the game)
+  function badge(word, cls, injury, length) {
+    var i = injuryWords(injury), w = [/^back$/i.test(i.trim()) ? i + ' injury' : i].concat(length || []).filter(Boolean).map(esc);
+    return '<span class="bdg ' + cls + '"><span class="s">' + esc(word) + '</span>' +
+      (w.length ? '<span class="w"><span><span class="vh">, </span>' + w.join('<span aria-hidden="true"> · </span><span class="vh">, </span>') + '</span></span>' : '') + '</span>';
+  }
+  // His name, the link to his page over the whole row or panel; smaller from 19 letters on
+  function nameHtml(name, url) {
+    var c = 'p-nm' + (String(name).length >= 19 ? ' long' : '');
+    return url ? '<a class="' + c + ' all" href="' + esc(url) + '">' + esc(name) + '</a>' : '<b class="' + c + '">' + esc(name) + '</b>';
+  }
+  // A pickup in its own panel: green for Add and If out, grey for Watch
+  // url: his page when the caller knows it (null: no page), else the feed's or the slug rule
+  function pickPanel(k, word, green, url) {
+    var d = String(k.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, '$1 $2'), o = Number(k.owned);
+    if (!d && /^(questionable|probable|doubtful)$/i.test(k.own_injury_status || '')) d = cap(String(k.own_injury_status).toLowerCase());
+    return '<div class="pkp' + (green ? ' add' : '') + '">' + face(k.nba_id, k.player, k.team) + '<div class="p-b"><span class="vbs">' + (word ? '<span class="vb' + (green ? ' add' : '') + '">' + esc(word) + '</span>' : '') +
+      tag(d, 'gtd') + (o > 50 ? tag(Math.round(o) + '% rostered') : '') + '</span>' + nameHtml(k.player, url === undefined ? pageUrl(k, k.player) : url) + '</div>' + valueHtml(k) + '</div>';
+  }
+  // cells: [label, value]; a zero is dimmer. all: the full box score's column widths
+  function strip(cells, all) {
+    return cells.length ? '<dl class="bx' + (all ? '' : ' some') + '">' + cells.map(function (c) {
+      return '<div' + (/^0(-0)?$/.test(String(c[1])) ? ' class="z"' : '') + '><dt>' + esc(c[0]) + '</dt><dd>' + esc(String(c[1])) + '</dd></div>'; }).join('') + '</dl>' : '';
+  }
+  function dayPill(iso, words) {
+    return '<time class="pill-d" datetime="' + esc(iso) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>' + esc(words) + '</time>';
   }
   function useLook(d) {
     FACTS = !!(d && (d.alerts || []).some(function (x) { return x && x.event && x.event.injury; }));
@@ -378,33 +410,33 @@
         });
     })(names.slice(i, i + 30));
   }
-  // LS-3: his status and the injury, when, the player, up to three pickups with one number each, and the source, which
-  // opens the original post. Everything else about a pickup is on his page.
+  // His name over one badge (status, injury, timeline, game), team and time as tags, up to three pickups in their panels
+  // with one number each, and the source, which opens the original post (spec 40). The rest is on a player's page.
   function structured(a, link, when, linkLabel) {
-    var L = a.look, src = a.source || linkLabel;
-    return '<article class="acard k-' + a.kind + (/^doubtful/i.test(a.line) ? ' dbt' : '') + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
-      '<div class="ac-top"><span class="ac-st">' + esc(a.line) + '</span><span class="ac-time">' + esc(when) + '</span></div>' +
-      '<div class="ac-player">' + faceStar(L && L.head, a.player, a.team) + '<div class="ac-who">' + nameLink(a.player, a.url, 'ac-name') + '</div>' +
-        '<span class="ac-tm">' + (L ? lookImg(LOOK.logo, L.logo, 'ac-logo', TEAM_NAMES[a.team] || a.team) : '') + esc(a.team) + '</span></div>' +
-      (a.picks.length ? '<ul class="ac-rows">' + a.picks.slice(0, 3).map(function (p) {
-        return '<li><span class="vb' + (p.verb === 'Add' ? ' add' : '') + '">' + esc(p.verb || '') + '</span><div class="ac-pn">' + nameLink(p.name, p.url, '') + pickNotes(p.row) + '</div>' +
-          '<span class="lg">' + esc(p.tag || '').replace(' league', '<span class="lx"> league</span>').replace('</span>s', 's</span>') + '</span>' + valueHtml(p.row) + '</li>';
-      }).join('') + '</ul>' : '') +
+    var L = a.look, src = a.source || linkLabel, b = a.badge;
+    var cls = a.kind === 'back' ? 'ok' : a.kind === 'out' || a.kind === 'exit' ? 'out' : a.kind === 'gtd' ? (/^doubtful/i.test(b.s) ? 'dbt' : 'gtd') : 'quiet';
+    return '<article class="acard n40 k-' + a.kind + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
+      '<div class="p-row">' + faceStar(L && L.head, a.player, a.team) + '<div class="p-b">' + nameHtml(a.player, a.url) + '<span class="tgs">' + badge(b.s, cls, b.injury, b.rest) + '</span></div>' +
+        '<span class="p-e tgs">' + tag(a.team) + tag(when) + '</span></div>' +
+      a.picks.slice(0, 3).map(function (p) {
+        return pickPanel(Object.assign({}, p.row, {player: p.name, team: p.row.team || a.team}), p.verb, p.verb === 'Add', p.url || null);
+      }).join('') +
       // no pickups now: he's back from this injury, or his last ruling was for a finished game (SW-20)
       (a.over ? overLine(a.over, a.player) : '') +
-      '<div class="ac-src">' + (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(src) + (a.source ? '<span class="vh">, original post</span>' : '') + '</a>' : esc(a.source || '')) + '</div>' +
+      (src ? '<div class="ac-src">' + (link ? '<a class="tg src" href="' + link + '" target="_blank" rel="noopener">' + esc(src) + (a.source ? '<span class="vh">, original post</span>' : '') + '</a>' : a.source ? tag(a.source) : '') + '</div>' : '') +
       '</article>';
   }
-  // "OUT Sat vs MEM" + the injury in the card's words + the timeline: "Out Sat vs MEM, knee, at least 1 week". The injury is
-  // the server's (D-327: an illness or a personal reason only when the league's report gives it). A feed from before that
-  // field (no alert in it has one): the words the post has, as before.
+  // "OUT Sat vs MEM" and the feed's facts as a badge: "Out" | "knee · at least 1 week · Sat vs MEM". The injury is the
+  // server's (D-327: an illness or a personal reason only when the league's report gives it). A feed from before that field
+  // (no alert in it has one): the words the post has, as before.
   var FACTS = false;
-  function statusLine(parts, ev) {
-    var w = String(parts.word || parts.status || '').replace(/^OUT\b/, 'Out').replace(/^DOUBTFUL\b/, 'Doubtful').replace(/^QUESTIONABLE\b/, 'Questionable');
-    var tl = plainDuration(ev.duration_estimate), m = w.match(/^(.*?)\s*\(([^()]*)\)$/);
+  function statusParts(parts, ev) {
+    var w = String(parts.word || parts.status || ''), tl = plainDuration(ev.duration_estimate), m = w.match(/^(.*?)\s*\(([^()]*)\)$/);
     if (m) { w = m[1]; tl = tl || m[2]; }
-    if (!FACTS && parts.tail) return [w, parts.tail].join(', ');
-    return [w, injuryWords(ev.injury), parts.kind === 'out' || parts.kind === 'gtd' ? tl : ''].filter(Boolean).join(', ');
+    m = w.match(/^(out|doubtful|questionable|probable|won'?t return|left (?:the )?game|back in the game)\b[\s·,]*(.*)$/i);
+    var s = cap((m ? m[1] : w).toLowerCase()), game = m ? m[2] : '';
+    if (!FACTS && parts.tail) return {s: s, injury: parts.tail, rest: [game]};
+    return {s: s, injury: injuryWords(ev.injury), rest: [parts.kind === 'out' || parts.kind === 'gtd' ? tl : '', game]};
   }
 
   // The unserved Pickups page's note (alert cards no longer show category lines: spec 38, they are on his page)
@@ -466,6 +498,7 @@
   })();
 
   window.NaismithFeed = {
+    tag: tag, tags: tags, badge: badge, nameHtml: nameHtml, pickPanel: pickPanel, strip: strip, dayPill: dayPill,
     CAT_NOTE: CAT_NOTE,
     catNote: function () { return '<p class="cat-note">' + esc(CAT_NOTE) + '</p>'; },
     esc: esc, ago: ago, calledOff: calledOff, card: card, X: X, parse: parse, cleanSource: cleanSource, slug: slug, plainDuration: plainDuration,
@@ -507,7 +540,7 @@
         // never posted: the game's day comes from the report's sentence, "is out for Saturday's game." -> "Out Sat" (SW-25)
         var gd = !a.tweet_text && !/ /.test(parts.word || parts.status || '') && /\bfor (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day's game\b/.exec((a.event || {}).detail || '');
         if (gd) parts.word = (parts.word || parts.status) + ' ' + gd[1].slice(0, 3);
-        parts.line = statusLine(parts, a.event || {});
+        parts.badge = statusParts(parts, a.event || {});
         // a pickup read back from an older post: its own words as the row, with today's row for his status and rostered share
         parts.picks.forEach(function (p) {
           if (p.row) return;

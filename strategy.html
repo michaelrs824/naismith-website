@@ -175,6 +175,7 @@
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/pieces.css">
   <style>
     /* Weekly strategy page (draft, Nov 27). After site.css so it wins at equal specificity. */
     @media (max-width: 599px) { .hero { padding-top: 24px; } .lede { margin-top: 10px; } }
@@ -237,7 +238,7 @@
     .trend a { color: var(--text); font-weight: 600; text-decoration: none; padding: 12px 0; display: inline-block; }
     .trend .pick-meta { color: var(--text-2); }
     .trend .yo { margin-left: auto; color: var(--text-2); font-size: 0.9rem; }
-    .empty a, .wk-msg a { color: var(--accent-2); }
+    .msgc a { color: var(--accent-2); }
     .wk-msg { color: var(--text-2); margin-top: 16px; max-width: 40rem; }
     .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
     .next-links a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-decoration: none; }
@@ -265,6 +266,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -285,6 +287,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -316,18 +319,18 @@
             </ul></div>
           </details>
         </div>
-        <p class="lt-sub needs-js" id="wk-range">&nbsp;</p>
         <div class="chips" role="group" aria-label="Week" id="wk-pick" hidden></div>
         <script>/* Friday to Sunday (ET) the feed has two weeks: keep the chips' room until they come */
           if (/Fri|Sat|Sun/.test(new Date().toLocaleDateString('en-US', {weekday: 'short', timeZone: 'America/New_York'}))) {
             var wp = document.getElementById('wk-pick'); wp.hidden = false; wp.innerHTML = '<span class="sk-chip" aria-hidden="true"></span><span class="sk-chip" aria-hidden="true"></span>'; }</script>
+        <p class="needs-js wk-day" id="wk-range">&nbsp;</p>
       </div>
 
       <noscript><p class="noscript-msg">This page needs JavaScript to load the schedule. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript>
       <section id="pk" aria-labelledby="pk-h" class="needs-js" style="border-top:0;padding-top:8px">
-        <div class="lt-h"><h2 id="pk-h">Pickups</h2>
+        <div class="lt-h"><h2 id="pk-h" class="sec40">Pickups</h2>
           <details class="info">
-            <summary><span>FPTS/g</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
+            <summary><span id="pk-unit">FPTS/g</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg><span class="vh">What the numbers mean</span></summary>
             <div class="info-box"><ul>
               <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
               <li><b class="up">+5.3</b> (example): extra FPTS/g while the injured player is out</li>
@@ -341,7 +344,7 @@
           </details>
         </div>
         <p class="vh" id="pk-wait">Loading…</p>
-        <ul class="cd sk" id="pk-list" data-load aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+        <ul class="rows40 sk" id="pk-list" data-load aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
       </section>
 
       <section id="sched" aria-label="The week's schedule" class="wait">
@@ -349,62 +352,23 @@
       </section>
 
       <section id="tr" aria-labelledby="tr-h" hidden>
-        <h2 id="tr-h">Most added on Yahoo</h2>
-        <ul class="trend" id="tr-list"></ul>
+        <h2 id="tr-h" class="sec40">Most added on Yahoo</h2>
+        <ul class="rows40" id="tr-list"></ul>
       </section>
 
       <section class="next" aria-labelledby="next-h">
-        <h2 id="next-h">Next</h2>
-        <ul class="pl-links"><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight's games</a></li></ul>
-      </section>
-
-      <section class="cta-end" aria-label="Follow on X">
-        <h2>Get each new injury alert on X.</h2>
-        <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          Follow Naismith AI on X
-        </a>
+        <h2 id="next-h" class="sec40">More</h2>
+        <ul class="lrows"><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight's games</a></li></ul>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <nav class="foot-nav" aria-label="Site">
-        <div class="foot-group">
-          <h2 class="foot-h">Today</h2>
-          <ul>
-            <li><a href="/tonight.html">Tonight</a></li>
-            <li><a href="/alerts.html">Latest alerts</a></li>
-            <li><a href="/rankings">Rankings</a></li>
-            <li><a href="/strategy.html" aria-current="page">Weekly strategy</a></li>
-            <li><a href="/recap.html">Recap</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Players</h2>
-          <ul>
-            <li><a href="/app.html#lookup">Player lookup</a></li>
-            <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/teams">Teams</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Help &amp; more</h2>
-          <ul>
-            <li><a href="/connector.html">Ask AI</a></li>
-            <li><a href="/help.html">Help</a></li>
-            <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
-            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Legal</h2>
-          <ul>
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </div>
-      </nav>
+    <footer class="site-footer pg-end">
+      <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
+      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Follow Naismith AI on X
+      </a>
+      <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>
@@ -422,25 +386,18 @@
     function esc(s) { return F.esc(s == null ? '' : s); }
     function day(iso) { return new Date(iso + 'T12:00:00Z'); }
     function md(iso) { return day(iso).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}); }
-    function range(w) {
-      var a = day(w.start), b = day(w.end);
-      return md(w.start) + ' to ' + (a.getUTCMonth() === b.getUTCMonth() ? b.getUTCDate() : md(w.end));
-    }
+    // "Mon, Dec 28 to Sun, Jan 3"
+    function range(w) { return [w.start, w.end].map(function (d) { return day(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC'}); }).join(' to '); }
     function and(xs) { return xs.length < 3 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; }
     function games(n) { return n + (n === 1 ? ' game' : ' games'); }
     function dow(iso, w) { for (var i = 0; i < w.nights.length; i++) if (w.nights[i].date === iso) return w.nights[i].dow; return ''; }
-    // his page: the feed's "url" (null: no page, plain text), else the slug rule (feed.js pageUrl)
-    function playerLink(o, cls) {
-      var u = F.pageUrl(o, o.player);
-      return u ? '<a class="' + cls + '" href="' + esc(u) + '">' + esc(o.player) + '</a>' : '<span class="' + cls + '">' + esc(o.player) + '</span>';
-    }
     function label(w) { return w.key === 'next' ? 'Next week' : (data.weeks.length > 1 ? 'Rest of this week' : 'This week'); }
     function wide() { return window.matchMedia && window.matchMedia('(min-width: 760px)').matches; }
 
     // "LAC, PHX", each opening its team's page (D-274). On touch screens the commas give way to 44px targets (site.css).
     function teamList(ts) { return ts.map(F.teamLink).join('<span class="tsep">, </span>'); }
 
-    function line(a, b) { return '<li><b>' + a + '</b> <span class="teams">' + b + '</span></li>'; }
+    function line(a, b) { return '<li><b>' + F.tag(a) + '</b> <span class="teams">' + b + '</span></li>'; }
     // Teams grouped by their count: "4 games | LAC, PHX"
     function byCount(by, left) {
       var groups = {};
@@ -456,11 +413,11 @@
     function renderWeek(w) {
       var left = w.started, out = [];
       // one week in the feed (Monday to Thursday): no chips, so the line itself says which week it is
-      document.getElementById('wk-range').textContent = (data.weeks.length > 1 ? '' : label(w) + ': ') + range(w);
+      document.getElementById('wk-range').innerHTML = F.dayPill(w.start, (data.weeks.length > 1 ? '' : label(w) + ': ') + range(w));
       // only for a whole week whose counts are final: not mid-week, and not while games can still be added
       document.getElementById('wk-adv').hidden = left || !!w.provisional;
       if (!w.games_total && !w.tbd_total) {
-        document.getElementById('sched-body').innerHTML = '<p class="wk-msg">No games are scheduled ' +
+        document.getElementById('sched-body').innerHTML = '<p class="msgc">No games are scheduled ' +
           (w.key === 'next' ? 'next week' : 'this week') + '. ' + ONWARD + '</p>';
         return;
       }
@@ -542,18 +499,32 @@
       var names = last.filter(function (n, i) { return last.indexOf(n) === i; }).length === last.length ? last : B.map(function (b) { return b.player; });
       return (B.every(function (b) { return b.status === 'OUT'; }) ? 'While ' : 'If ') + and(names) + (B.length > 1 ? ' are out' : ' is out');
     }
+    // His own status, and rostered over half of ESPN's leagues, as on every list
+    function own(p) {
+      var d = String(p.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, '$1 $2') || (/^(questionable|probable|doubtful)$/i.test(p.own_injury_status || '') ? F.cap(p.own_injury_status.toLowerCase()) : '');
+      return [F.tag(d, 'gtd'), Number(p.owned) > 50 ? F.tag(Math.round(p.owned) + '% rostered') : ''];
+    }
+    function pickRow(p, tags, value) {
+      return '<li><div class="p-row">' + F.face(p.nba_id, p.player, p.team) + '<div class="p-b">' + F.nameHtml(p.player, F.pageUrl(p, p.player)) + tags + '</div>' + value + '</div></li>';
+    }
+    // The week's own list (D-257, spec 35), in the server's order: his total at the right, "32.8 × 4 games" as a tag. Until
+    // the server sends it, the board's list with each player's number a game.
+    function weekRow(p) {
+      return pickRow(p, F.tags([F.tag(Number(p.fppg_while_out).toFixed(1) + ' × ' + games(p.games_counted)), F.tag(because({because: [].concat(p.because || [])}), 'down')].concat(own(p))),
+        '<span class="v">' + Math.round(p.week_total) + '<span class="vh"> FPTS in total</span></span>');
+    }
     function renderPicks() {
-      var sec = document.getElementById('pk'), P = data.pickups || [], list = document.getElementById('pk-list');
+      var wk = data.weeks.filter(function (w) { return w.key === sel; })[0], totals = !!wk && Array.isArray(wk.pickups);
+      document.getElementById('pk-unit').textContent = totals ? 'Total FPTS' : 'FPTS/g';
+      var sec = document.getElementById('pk'), P = (totals ? wk.pickups : data.pickups) || [], list = document.getElementById('pk-list');
       document.getElementById('pk-wait').hidden = true;
       list.classList.remove('sk');
       list.removeAttribute('aria-hidden');
       if (!P.length) { sec.hidden = true; list.innerHTML = ''; return; }
       sec.hidden = false;
-      list.innerHTML = P.map(function (p) {
+      list.innerHTML = totals ? P.map(weekRow).join('') : P.map(function (p) {
         var g = gamesIn(p), why = because(p);
-        return '<li class="rw">' + F.face(p.nba_id, p.player, p.team) + '<div class="rw-b">' + playerLink(p, 'rw-n all') +
-          '<span class="rw-l">' + esc([p.tag, g].filter(Boolean).join(', ')) + '</span>' +
-          (why ? '<span class="rw-l">' + esc(why) + '</span>' : '') + F.pickNotes(p) + '</div>' + F.valueHtml(p) + '</li>';
+        return pickRow(p, F.tags([F.tag(p.tag), F.tag(g), F.tag(why, 'down')].concat(own(p))), F.valueHtml(p));
       }).join('');
     }
     function renderTrending() {
@@ -561,8 +532,7 @@
       sec.hidden = !T.length;
       if (!T.length) return;
       document.getElementById('tr-list').innerHTML = T.map(function (t) {
-        return '<li>' + playerLink(t, '') + (t.team ? ' <span class="pick-meta">' + esc(t.team) + '</span>' : '') +
-          '<span class="yo">Rostered in ' + t.yahoo_owned + '% of Yahoo leagues</span></li>';
+        return '<li><div class="p-row"><div class="p-b">' + F.nameHtml(t.player, F.pageUrl(t, t.player)) + F.tags([F.tag(t.team), F.tag('Rostered in ' + t.yahoo_owned + '% of Yahoo leagues')]) + '</div></div></li>';
       }).join('');
     }
     function renderChips() {
@@ -606,7 +576,7 @@
       document.getElementById('pk').hidden = true;   // no list to wait for: the message alone
       document.getElementById('wk-pick').hidden = true;
       document.getElementById('pk-list').innerHTML = '';
-      document.getElementById('sched-body').innerHTML = '<p class="wk-msg">' + msg + ' ' + ONWARD + '</p>';
+      document.getElementById('sched-body').innerHTML = '<p class="msgc">' + msg + ' ' + ONWARD + '</p>';
     }
     function load() {
       fetch(API + '/public/week').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })

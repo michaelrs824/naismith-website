@@ -165,13 +165,11 @@
     #games > .pl-links { grid-column: 1 / -1; }
     .game-head { flex-wrap: wrap; row-gap: 2px; }
     .game-head .game-state.live { margin-top: 0; }  /* .live is also the page's status line, with a top margin */
-    .game .gp-avail { font-size: 0.8rem; }
     /* Two lists on one page (spec 33 C): the next day's games, and tonight's once they are over */
-    #games .slate-h, #games > .empty { grid-column: 1 / -1; margin: 8px 0 0; }
-    #games .slate-h { display: flex; align-items: baseline; gap: 12px; }
+    #games .slate-h, #games > .msgc, #games > .lrows { grid-column: 1 / -1; margin: 8px 0 0; }
+    #games .slate-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
     #games .slate-h:not(:first-child) { margin-top: 14px; }
     #games .slate-h h2 { flex: 1; min-width: 0; }
-    #games .slate-h time { color: var(--text-2); font-size: 0.95rem; white-space: nowrap; }
     #games.none .slate-h { margin-top: 14px; }
     .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
     .next-links a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-decoration: none; }
@@ -182,6 +180,7 @@
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/pieces.css">
   <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -200,6 +199,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -220,6 +220,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -263,56 +264,18 @@
         <div class="games" id="games" data-load><p class="vh needs-js">Loading tonight's games…</p><ul class="sk sk-cards needs-js" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ul><noscript><p class="noscript-msg">This page needs JavaScript to load tonight's games. See <a href="/injuries">today's injuries and pickups</a> without it.</p></noscript></div>
       </section>
       <section class="next" id="next" aria-labelledby="next-h">
-        <h2 id="next-h">Next</h2>
-        <ul class="pl-links"><li><a href="/rankings">Rankings</a></li><li><a href="/alerts.html">Latest alerts</a></li></ul>
-      </section>
-      <section class="cta-end" aria-label="Follow on X">
-        <h2>Get each new injury alert on X.</h2>
-        <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          Follow Naismith AI on X
-        </a>
+        <h2 id="next-h" class="sec40">More</h2>
+        <ul class="lrows"><li><a href="/rankings">Rankings</a></li><li><a href="/alerts.html">Latest alerts</a></li></ul>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <nav class="foot-nav" aria-label="Site">
-        <div class="foot-group">
-          <h2 class="foot-h">Today</h2>
-          <ul>
-            <li><a href="/tonight.html" aria-current="page">Tonight</a></li>
-            <li><a href="/alerts.html">Latest alerts</a></li>
-            <li><a href="/rankings">Rankings</a></li>
-            <li><a href="/strategy.html">Weekly strategy</a></li>
-            <li><a href="/recap.html">Recap</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Players</h2>
-          <ul>
-            <li><a href="/app.html#lookup">Player lookup</a></li>
-            <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/teams">Teams</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Help &amp; more</h2>
-          <ul>
-            <li><a href="/connector.html">Ask AI</a></li>
-            <li><a href="/help.html">Help</a></li>
-            <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
-            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Legal</h2>
-          <ul>
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </div>
-      </nav>
+    <footer class="site-footer pg-end">
+      <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
+      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Follow Naismith AI on X
+      </a>
+      <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>
@@ -349,17 +312,12 @@
     function link(o) { return F.pageUrl(o, o.player); }
     // Nobody has ruled on him for this game (the next day's list; the connector's word for it, or the alerts feed's)
     function noRuling(p) { return p.no_ruling_yet === true || p.next_game_status === 'not yet reported'; }
-    // His status, then the injury in the card's words (D-337): "Out, quadriceps". Nobody has ruled on him for this game: that,
+    // His status, the injury and the length in one badge (spec 40): "Out", "calf · at least 1 week". Nobody has ruled on him for this game: that,
     // never "Out" for a day nobody named
     function status(p) {
       var q = noRuling(p), w = q ? 'No ruling yet' : p.status === 'OUT' ? 'Out' : p.status === 'DOUBTFUL' ? 'Doubtful' : p.probable ? 'Probable' : 'Questionable';
       var cls = q ? 'quiet' : {Out: 'out', Doubtful: 'dbt', Questionable: 'gtd', Probable: 'ok'}[w];
-      return '<span class="stt ' + cls + '">' + w + '</span>' + (p.injury ? '<span class="stt-w">, ' + esc(F.injuryWords(p.injury)) + '</span>' : '');
-    }
-    // The timeline on a line of its own, for a player who is out or doubtful
-    function when(p) {
-      var t = !noRuling(p) && (p.status === 'OUT' || p.status === 'DOUBTFUL') ? F.cap(F.timelineWords(p)) : '';
-      return t ? '<span class="rw-l">' + esc(t) + '</span>' : '';
+      return F.badge(w, cls, p.injury, !q && (p.status === 'OUT' || p.status === 'DOUBTFUL') ? F.timelineWords(p) : '');
     }
     // The pill already says Live or Final: "Final" isn't repeated beside it ("Final/OT" -> "OT")
     function detail(g) {
@@ -374,17 +332,17 @@
       return d ? d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : '';
     }
     function heading(words, day) {
-      return '<div class="slate-h"><h2>' + words + '</h2>' + (day && dayName(day) ? '<time datetime="' + esc(day) + '">' + esc(dayName(day)) + '</time>' : '') + '</div>';
+      return '<div class="slate-h"><h2 class="sec40">' + words + '</h2>' + (day && dayName(day) ? F.dayPill(day, dayName(day)) : '') + '</div>';
     }
-    function empty(html) { document.getElementById('games').innerHTML = '<p class="empty">' + html + '</p>'; }
+    function empty(html) { document.getElementById('games').innerHTML = '<p class="msgc">' + html + '</p>'; }
     // No games, or the list didn't load: hide the controls, key and star line, and move the Next links up.
     // extra: what follows the sentence when the next day has no list yet (its heading and date)
     function controls(on) { ['t-controls', 'next'].forEach(function (id) { document.getElementById(id).hidden = !on; }); }
     function slate(on, msg, extra) {
       controls(on);
       document.getElementById('games').classList.toggle('none', !on);
-      if (!on) document.getElementById('games').innerHTML = '<p class="empty">' + msg + '</p>' + (extra || '') +
-        document.querySelector('#next .pl-links').outerHTML;
+      if (!on) document.getElementById('games').innerHTML = '<p class="msgc">' + msg + '</p>' + (extra || '') +
+        document.querySelector('#next .lrows').outerHTML;
     }
 
     var openGames = {};  // game key -> open (true/false) once the reader taps it
@@ -418,15 +376,15 @@
       if (!next) {
         var games = shown(tonight);
         if (!games.length) return empty(W.names().length ? MINE_NONE : NOBODY);
-        el.innerHTML = cards(games, {});   // new injuries in sight, older ones folded (D-338), so no game folds on its own
+        el.innerHTML = cards(games, {});   // every injury in one list (D-352), so no game folds on its own
       } else {
         // Tonight has nothing left: the next day's games, then tonight's finished ones, folded to their headers
         var a = shown(later), b = shown(tonight), none = view !== 'all' && !a.length && !b.length;
         if (none && view === 'mine' && !W.names().length) return empty(NOBODY);
-        el.innerHTML = (tonight.length ? '' : '<p class="empty">No NBA games tonight.</p>') + heading('Next games', next.date) +
+        el.innerHTML = (tonight.length ? '' : '<p class="msgc">No NBA games tonight.</p>') + heading('Next games', next.date) +
           (a.length ? cards(a, {day: next.date})
-            : later.length ? '<p class="empty">' + 'None of your players have injury news for these games.' + '</p>'
-            : none ? '<p class="empty">' + MINE_NONE + '</p>' : '') +
+            : later.length ? '<p class="msgc">' + 'None of your players have injury news for these games.' + '</p>'
+            : none ? '<p class="msgc">' + MINE_NONE + '</p>' : '') +
           (b.length ? heading('Final') + cards(b, {fold: view === 'all'}) : '');
       }
       Array.prototype.forEach.call(el.querySelectorAll('details[data-key]'), function (d) {
@@ -434,19 +392,22 @@
         d.querySelector('summary').addEventListener('click', function (ev) { if (!ev.defaultPrevented && !ev.target.closest('a')) openGames[d.dataset.key] = !d.open; });
       });
       // spec 28 part 1 (D-226): the server's line, once per page, under the first pickup list; none unless the feed carries it
-      var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.rw .pk');
-      if (first) first.insertAdjacentHTML('afterend', '<span class="rw-l gp-avail">' + esc(av) + '</span>');
+      var av = typeof data.availability_line === 'string' ? data.availability_line.trim() : '', first = av && el.querySelector('.plr .pkp');
+      if (first) first.insertAdjacentHTML('afterend', '<p class="tgs gp-avail">' + F.tag(av) + '</p>');
     }
-    // One injured player: his status, what it is and the timeline; the first pickup with one number. The rest is on his page.
+    // One injured player: his name, team and badge, then the first pickup in its panel with one number. The rest is on his page.
     function row(p, g) {
       // under Your players, somebody else's injury is there for the starred pickup: name him, not the first one
       var his = view === 'mine' && !W.has(p.player) ? p.pickups.filter(function (x) { return W.has(x.player); })[0] : null;
-      var u = link(p), k = F.calledOff(g) ? null : his || p.pickups[0], ku = k && link(k), ifOut = p.status !== 'OUT' || noRuling(p);
-      return '<li class="rw' + (W.has(p.player) ? ' mine-row' : '') + '">' + F.faceStar(p.nba_id, p.player, p.team) + '<div class="rw-b">' +
-        (u ? '<a class="rw-n all" href="' + esc(u) + '">' + esc(p.player) + '</a>' : '<span class="rw-n">' + esc(p.player) + '</span>') + ' ' +
-        F.lookLogo(p.nba_team_id, p.team) + ' <span class="st-in">' + status(p) + '</span>' + when(p) +
-        (k ? '<span class="rw-l pk"><span class="vb' + (k.verb === 'Watch' && !ifOut ? '' : ' add') + '">' + (ifOut ? 'If out' : k.verb === 'Watch' ? 'Watch' : 'Add') + '</span> ' +
-          (ku ? '<a class="up1" href="' + esc(ku) + '">' + esc(k.player) + '</a>' : esc(k.player)) + F.pickNotes(k) + '</span>' : '') + '</div>' + (k ? F.valueHtml(k) : '<span></span>') + '</li>';
+      var k = F.calledOff(g) ? null : his || p.pickups[0], ifOut = p.status !== 'OUT' || noRuling(p), watch = !ifOut && k && k.verb === 'Watch';
+      return '<li class="plr' + (W.has(p.player) ? ' mine-row' : '') + '"><div class="p-row">' + F.faceStar(p.nba_id, p.player, p.team) + '<div class="p-b">' + F.nameHtml(p.player, link(p)) +
+        '<span class="tgs">' + status(p) + '</span></div><span class="p-e">' + F.tag(p.team) + '</span></div>' +
+        (k ? F.pickPanel(k, ifOut ? 'If out' : watch ? 'Watch' : 'Add', !watch) : '') + '</li>';
+    }
+    // Newest first, by the day the absence began (D-348); one without a day is news of today
+    function newest(ps) {
+      var at = function (p) { var t = Date.parse(p.since || ''); return isNaN(t) ? Infinity : Date.parse(new Date(t).toLocaleDateString('en-US', {timeZone: 'America/New_York'})); };
+      return ps.map(function (p, i) { return {p: p, i: i, t: at(p)}; }).sort(function (a, b) { return a.t === b.t ? a.i - b.i : b.t > a.t ? 1 : -1; }).map(function (x) { return x.p; });
     }
     // o.fold: each game folds to its header (finished games under Final). o.day: the list's game date, when not tonight
     function cards(games, o) {
@@ -454,17 +415,11 @@
         var g = x.g, key = gameKey(g);
         var state = F.calledOff(g) ? '' : g.state === 'live' ? '<span class="game-state live">Live</span>' : g.state === 'final' ? '<span class="game-state final">Final</span>' : '';
         var head = '<span class="game-teams">' + g.teams.map(F.teamLink).join(' vs ') + '</span>' + state +
-          '<span class="game-time">' + (F.calledOff(g) ? esc(g.detail || 'Postponed') : g.state === 'upcoming' ? esc(time(g.start, true, o.day)) : esc(detail(g))) + '</span>';
-        // D-338: the server says who is new (is_new). Older ones fold under "Still out (n)"; a feed without the field folds nobody
-        var fresh = x.ps.filter(function (p) { return p.is_new !== false; }), old = x.ps.filter(function (p) { return p.is_new === false; });
-        var rows = function (ps) { return ps.map(function (p) { return row(p, g); }).join(''); };
-        // under Your players everyone shown is his, so nothing folds
-        if (view === 'mine') { fresh = x.ps; old = []; }
-        var body = (fresh.length ? '<ul class="game-rows">' + rows(fresh) + '</ul>' : '') +
-          (old.length ? '<details class="still" data-key="' + esc(key) + '|old"' + (openGames[key + '|old'] ? ' open' : '') + '><summary>Still out (' + old.length + ')</summary><ul class="game-rows">' + rows(old) + '</ul></details>' : '') +
-          (x.ps.length ? '' : '<p class="game-quiet">No fantasy injury news.</p>');
-        return o.fold ? '<details class="game game-fold" data-key="' + esc(key) + '"' + (openGames[key] ? ' open' : '') + '><summary class="game-head">' + head + '</summary>' + body + '</details>'
-          : '<article class="game"><div class="game-head">' + head + '</div>' + body + '</article>';
+          '<span class="game-time">' + F.tag(F.calledOff(g) ? g.detail || 'Postponed' : g.state === 'upcoming' ? time(g.start, true, o.day) : detail(g)) + '</span>';
+        var body = x.ps.length ? '<div class="barl"><span>Injuries</span></div><ul class="game-rows">' + newest(x.ps).map(function (p) { return row(p, g); }).join('') + '</ul>'
+          : '<p class="game-quiet">No fantasy injury news.</p>';
+        return o.fold ? '<details class="game game-fold n40" data-key="' + esc(key) + '"' + (openGames[key] ? ' open' : '') + '><summary class="game-head">' + head + '</summary>' + body + '</details>'
+          : '<article class="game n40"><div class="game-head">' + head + '</div>' + body + '</article>';
       }).join('');
     }
     function chips() {

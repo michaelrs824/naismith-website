@@ -632,7 +632,7 @@
     .cmp-p { min-width: 0; }
     .cmp-p.b { text-align: right; }
     .cmp-p.b .av { margin-left: auto; }
-    .cmp-name { font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.05; text-transform: uppercase; margin-top: 0.6rem; overflow-wrap: anywhere; }
+    .cmp-name { font-family: var(--display); font-weight: 800; font-size: min(1.45rem, 7.3vw); line-height: 1.05; text-transform: uppercase; margin-top: 0.6rem; overflow-wrap: anywhere; }
     .cmp-team, .cmp-st { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem; }
     .cmp-st b { font-weight: 700; } .cmp-st.out b { color: #F85149; } .cmp-st.gtd b { color: #E3B341; } .cmp-st.dbt b { color: #FFA657; } .cmp-st.ok b { color: #3FB950; }
     .cmp-t { width: 100%; border-collapse: collapse; }
@@ -642,7 +642,7 @@
     .cmp-t td { font-family: var(--display); font-weight: 800; font-size: min(1.5rem, 8vw); line-height: 1; width: 33%; padding: 0.85rem 0; color: #848D97; font-variant-numeric: tabular-nums; }
     .cmp-t tr:first-child td { font-size: min(1.9rem, 9.5vw); }
     .cmp-t td:last-child { text-align: right; }
-    .cmp-t th { font-weight: 400; font-size: min(0.88rem, 5vw); overflow-wrap: anywhere; color: var(--text-secondary); text-align: center; padding: 0 0.25rem; }
+    .cmp-t th { font-weight: 400; font-size: min(0.88rem, 4.4vw); overflow-wrap: anywhere; color: var(--text-secondary); text-align: center; padding: 0 0.25rem; }
     .cmp-t td.hi { color: var(--text-primary); } .cmp-t td.top { color: var(--accent-green); }
     .cmp-note { color: var(--text-secondary); font-size: 0.88rem; margin: 0.8rem 0 0; }
     .cmp-an { background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 14px; padding: 1rem; margin-top: 1rem; }
@@ -1054,7 +1054,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     /* Match the rest of naismithai.com (site.css isn't loaded here: its generic class names collide with the dashboard's). */
-    :root { color-scheme: dark; --text-muted: #848D97; --gradient: #6C3CE1; --accent: #6C3CE1; --accent-2: #A487F7; --display: 'Barlow Condensed', 'Inter', system-ui, sans-serif; }
+    :root { color-scheme: dark; --text-muted: #848D97; --gradient: #6C3CE1; --accent: #6C3CE1; --accent-2: #A487F7; --display: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+      --card: #1C2129; --text: #E6EDF3; --text-2: #8B949E; --text-3: #848D97; --text-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }   /* the names pieces.css uses */
     /* The i beside a heading, and a face with his initials under the photo: the same rules as site.css (spec 38) */
     .lt-h { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 1.25rem; }
     .lt-h h2 { flex: 1; min-width: min-content; margin: 0 !important; }
@@ -1400,6 +1401,25 @@
       -webkit-box-shadow: 0 0 0 1000px var(--bg-surface) inset; transition: background-color 9999s ease-out 0s;
     }
   </style>
+  <link rel="stylesheet" href="/pieces.css">
+  <style>
+    /* The new look (spec 40): what pieces.css takes from site.css on the other pages */
+    .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid rgba(139, 148, 158, 0.35); color: var(--text); font: 600 0.95rem/1.3 var(--text-font); text-align: center; text-decoration: none; }
+    .btn:hover { border-color: var(--accent-2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); border-color: var(--accent); }
+    .v { flex: none; font-family: var(--display); font-weight: 800; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; } .v.up { color: #3FB950; }
+    .p-row .av { width: 44px; height: 44px; font-size: 0.9rem; flex: none; }
+    .cmp-p.b .tgs { justify-content: flex-end; }
+    .cmp-note { margin-top: 12px; }
+    .sim-out .tgs, .sim-out .rows40 { margin-top: 10px; }
+    .sim-out .p-row .tgs { margin-top: 6px; }
+    .sim-out .sec40, .tab-more .sec40 { line-height: 1.1; overflow-wrap: break-word; }
+    .sim-out .sim-list-h { margin: 22px 0 0; }
+    .sim-out .sim-per, .sim-page { margin-top: 12px; }
+    .tab-more { margin-top: 28px; }
+    .compare-results .tab-more { max-width: 40rem; margin-left: auto; margin-right: auto; }
+  </style>
 </head>
 <body>
 
@@ -1419,6 +1439,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -1439,6 +1460,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -1566,44 +1588,13 @@
   </main>
 
   <div class="wrap">
-    <footer class="site-footer">
-      <nav class="foot-nav" aria-label="Site">
-        <div class="foot-group">
-          <h2 class="foot-h">Today</h2>
-          <ul>
-            <li><a href="/tonight.html">Tonight</a></li>
-            <li><a href="/alerts.html">Latest alerts</a></li>
-            <li><a href="/rankings">Rankings</a></li>
-            <li><a href="/strategy.html">Weekly strategy</a></li>
-            <li><a href="/recap.html">Recap</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Players</h2>
-          <ul>
-            <li><a href="/app.html#lookup" aria-current="page">Player lookup</a></li>
-            <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/teams">Teams</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Help &amp; more</h2>
-          <ul>
-            <li><a href="/connector.html">Ask AI</a></li>
-            <li><a href="/help.html">Help</a></li>
-            <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
-            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Legal</h2>
-          <ul>
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </div>
-      </nav>
+    <footer class="site-footer pg-end">
+      <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
+      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Follow Naismith AI on X
+      </a>
+      <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>
@@ -1804,14 +1795,14 @@
       } catch (e) { return {error: true}; }
     }
 
-    // Compare: a line only when he has a status, in the site's words: "Out, knee, at least 2 weeks"
+    // A badge only when he has a status: "Out" | "knee · at least 2 weeks"
     function statusRow(st) {
       const w = {out: ['Out', 'out'], doubtful: ['Doubtful', 'dbt'], questionable: ['Questionable', 'gtd'], probable: ['Probable', 'ok']}[st && st.status];
       if (!w) return '';
       const inj = st.injury && !/^not reported$/i.test(st.injury) ? injCaps(st.injury) : '';
       const due = st.reevaluation_was_due && window.NaismithFeed ? NaismithFeed.timelineWords(st).replace(/^R/, 'r') : '';
-      const rest = [inj, due || (w[1] === 'out' || w[1] === 'dbt' ? plainTl(st) : '')].filter(Boolean).join(', ');
-      return `<div class="cmp-st ${w[1]}"><b>${w[0]}</b>${rest ? ', ' + escH(rest) : ''}</div>`;
+      const len = due || (w[1] === 'out' || w[1] === 'dbt' ? plainTl(st) : '');
+      return NaismithFeed.badge(w[0], w[1], inj, len);
     }
     // Known knee/elbow ligament abbreviations in capitals ("mcl" -> "MCL"); other words stay as they are
     function injCaps(s) { return String(s).replace(/\b(mcl|acl|pcl|lcl|ucl)\b/gi, m => m.toUpperCase()); }
@@ -1909,7 +1900,7 @@
         const F1 = window.NaismithFeed;
         const head = (P, side) => `<div class="cmp-p ${side}">${F1.face(P.pid, P.name, P.team)}
             <div class="cmp-name">${plink(P.name)}</div>
-            <div class="cmp-team">${escH(P.team)}</div>${statusRow(P.st)}</div>`;
+            <div class="tgs">${F1.tag(P.team)}${statusRow(P.st)}</div></div>`;
         const cell = (P, O, r) => {
           if (!P.hasStats || P[r.key] === null) return '<td>–</td>';
           const v = P[r.key].toFixed(1), o = O.hasStats && O[r.key] !== null ? O[r.key].toFixed(1) : null, lead = o !== null && (r.low ? +v < +o : +v > +o);
@@ -1924,14 +1915,14 @@
               ${CMP_ROWS.concat(more).map(r => `<tr>${cell(A, B, r)}<th scope="row">${r.label}</th>${cell(B, A, r)}</tr>`).join('')}
               <tr><td class="hi">${A.hasStats ? A.games_current : '–'}</td><th scope="row">Games</th><td class="hi">${B.hasStats ? B.games_current : '–'}</td></tr>
             </tbody></table></div>
-            ${notes.length ? `<p class="cmp-note">${notes.join(' ')}</p>` : ''}
+            ${notes.length ? `<p class="msgc cmp-note">${notes.join(' ')}</p>` : ''}
             ${an && an.analysis ? `<section class="cmp-an" aria-labelledby="cmp-an-h"><h3 id="cmp-an-h">Analysis</h3><p>${escH(an.analysis)}</p></section>` : ''}
             <button type="button" class="cmp-change" id="cmpChange">Change players</button>
           </div>
-          <nav class="tab-next" aria-label="Next">
-            <a href="/rankings">Rankings →</a>
-            <a href="/alerts.html">Latest alerts →</a>
-          </nav>`;
+          <section class="tab-more" aria-labelledby="more-h">
+            <h3 class="sec40" id="more-h">More</h3>
+            <ul class="lrows"><li><a href="/rankings">Rankings</a></li><li><a href="/alerts.html">Latest alerts</a></li></ul>
+          </section>`;
         showForm(false);
         document.getElementById('cmpChange').addEventListener('click', () => { showForm(true); inA.focus(); inA.select(); document.getElementById('page-compare').scrollIntoView({block: 'start'}); });
         results.classList.add('visible');
@@ -1964,6 +1955,21 @@
     // ═══════════════════════════════════════════
     // The gains are read from the player's own page (/players/<slug>, the server's get_injury_impact),
     // so What-If and the page always show the same numbers. /public/lookup has different ones.
+    // What stands behind a gain, as tags: "15 → 31 min (3 games)", "based on few games", "88% rostered" (over half of ESPN's
+    // leagues, as on every list), after the league label his page shows. The rest is on his page.
+    function gainTags(shown, why, label) {
+      if (label && !shown.includes(label)) shown = [label].concat(shown);
+      const out = [], parts = String(why || '').split(' · ').filter(Boolean);
+      parts.forEach(p => {
+        const m = /^Minutes: ([\d.]+) with .+?, ([\d.]+) without \((\d+ games?)\)$/.exec(p), o = /^Rostered in (\d+)% of ESPN leagues$/.exec(p);
+        // the minutes as his page rounds them, when it shows them (16.5 can be 16.46)
+        if (m) out.push(`${shown.find(t => /→/.test(t)) || `${Math.round(m[1])} → ${Math.round(m[2])} min`} (${m[3]})`);
+        else if (o) { if (+o[1] > 50) out.push(`${o[1]}% rostered`); }
+        else if (!/^Rostered in/.test(p)) out.push(p);
+      });
+      const has = t => /→/.test(t) ? out.some(x => /→/.test(x)) : out.some(x => x.toLowerCase() === t.toLowerCase());
+      return shown.filter(t => t && !has(t)).concat(out);
+    }
     async function fetchGains(name) {
       const slug = pslug(name);
       const onSite = /(^|\.)naismithai\.com$/.test(location.hostname);
@@ -1974,12 +1980,17 @@
         const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
         const sec = doc.querySelector('section[aria-labelledby="fan-h"]');
         const rows = sec ? [...sec.querySelectorAll('li[data-gain]')] : [];   // spec 38's page carries them as data
-        const gains = rows.length ? rows.map(li => ({name: li.dataset.name, tag: li.dataset.tag, why: li.dataset.why, gain: li.dataset.gain}))
+        // the number, its colour and the tags as his page shows them: an average (white, Avg) once the player is out, else the gain
+        const gains = rows.length ? rows.map(li => {
+          const v = li.querySelector('.v'), img = li.querySelector('.av img'), num = v && v.firstChild ? v.firstChild.textContent.trim() : '';
+          const sub = li.querySelector('.rw-l'), id = img && /\/(\d+)\.png/.exec(img.getAttribute('src') || '');
+          return {name: li.dataset.name, gain: num || li.dataset.gain, up: num ? v.classList.contains('up') : /^\+/.test(li.dataset.gain), id: id && id[1],
+            tags: gainTags(sub ? sub.textContent.split(/,\s+/) : [...li.querySelectorAll('.tgs .tg')].map(t => t.textContent.trim()), li.dataset.why, li.dataset.tag)};
+        })
           : sec ? [...sec.querySelectorAll('ul.gains li')].filter(li => li.querySelector('.g') && li.querySelector('a.pl')).map(li => ({
           name: li.querySelector('a.pl').textContent.trim(),
-          tag: (li.querySelector('.tag') || {}).textContent || '',
-          why: (li.querySelector('.why') || {}).textContent || '',
-          gain: (li.querySelector('.g').firstChild || {textContent: ''}).textContent.replace(/\s*FPTS\/g/i, '').trim(),
+          tags: [(li.querySelector('.tag') || {}).textContent || ''],
+          gain: (li.querySelector('.g').firstChild || {textContent: ''}).textContent.replace(/\s*FPTS\/g/i, '').trim(), up: true,
         })) : [];
         let proj = (doc.querySelector('[data-proj]') || {getAttribute: () => null}).getAttribute('data-proj') || null;   // spec 38's page
         if (!proj)        doc.querySelectorAll('.facts span').forEach(s => { if (/Projected fantasy points/i.test(s.textContent) && s.querySelector('b')) proj = s.querySelector('b').textContent.trim(); });
@@ -2017,41 +2028,33 @@
         const already = st.status === 'out';
         const typed = st.matched_from && cleanName(st.matched_from).toLowerCase() !== full.toLowerCase();
 
-        let statusLine;
-        // Already out: the heading says "X is out", so this line is just the timeline
-        if (already) statusLine = hasTimeline(st) ? `${escH(plainTl(st).charAt(0).toUpperCase() + plainTl(st).slice(1))}${st.injury ? ' (' + escH(injCaps(st.injury)) + ')' : ''}.` : 'No return date reported.';
-        else if (['doubtful', 'questionable', 'probable'].includes(st.status)) statusLine = `${escH(full)} is ${escH(st.status)}${st.injury ? ' (' + escH(injCaps(st.injury)) + ')' : ''} right now.`;
-        else statusLine = 'No injury reported right now.';
-
+        const F1 = window.NaismithFeed;
+        const facts = [statusRow(st) || F1.tag('No injury reported right now'), F1.tag(st.team), g.proj ? F1.tag(`Projected for ${g.proj} FPTS/g`) : '',
+          already && !hasTimeline(st) ? F1.tag('No return date reported') : ''].join('');
         const list = g.gains.length ? `
-          <h4 class="sim-list-h">Teammates who gain</h4>
-          <ul class="sim-ripple-list">
-            ${g.gains.map(x => `<li class="sim-ripple">
-              <div>
-                <div class="sim-ripple-player">${plink(x.name)}${x.tag ? `<span class="sim-tag">${escH(x.tag)}</span>` : ''}</div>
-                <div class="sim-ripple-reason">${escH(x.why)}</div>
-              </div>
-              <div class="sim-ripple-change${/^\+/.test(x.gain) ? ' change-up' : ''}">${escH(x.gain)} <span class="u">FPTS/g</span></div>
-            </li>`).join('')}
+          <h4 class="sec40 sim-list-h">Teammates who gain</h4>
+          <ul class="rows40">
+            ${g.gains.map(x => `<li><div class="p-row">${F1.face(x.id, x.name, st.team)}<div class="p-b">${F1.nameHtml(x.name, pageUrl(x.name))}${F1.tags(x.tags.map(t => F1.tag(t)))}</div>
+              <span class="v${x.up ? ' up' : ''}">${escH(x.gain)}<span class="vh"> FPTS/g${x.up ? '' : ', average'}</span>${x.up || !x.gain ? '' : '<span class="avg" aria-hidden="true">Avg</span>'}</span></div></li>`).join('')}
           </ul>
-          <p class="sim-note">${already ? 'These are per game. The total depends on how many games are missed.' : dur.line}</p>
+          <p class="msgc sim-per">${already ? 'These are per game. The total depends on how many games are missed.' : dur.line}</p>
           `
-          : `<p class="sim-note sim-empty">${g.losersOnly
+          : `<p class="msgc sim-per">${g.losersOnly
               ? "Just back from an absence: the player page lists who loses value now."
               : 'No teammate is projected to gain from this absence.'}</p>`;
 
         results.innerHTML = `
-          <div class="sim-scenario" style="margin-top: 1rem;">
-            <h3 class="sim-scenario-title">${already ? `${plink(full)} is out` : `If ${plink(full)} is ${escH(dur.label)}`}</h3>
-            ${typed ? `<p class="sim-note">Showing ${escH(full)} for "${escH(name)}".</p>` : ''}
-            <p class="sim-note">${statusLine}${g.proj ? ` Projected for <strong>${escH(g.proj)}</strong> FPTS/g${st.team ? ' with ' + escH(st.team) : ''}.` : ''}</p>
+          <div class="sim-out">
+            <h3 class="sec40">${already ? `${plink(full)} is out` : `If ${plink(full)} is ${escH(dur.label)}`}</h3>
+            ${typed ? `<p class="form-hint neutral">Showing ${escH(full)} for "${escH(name)}".</p>` : ''}
+            <div class="tgs">${facts}</div>
             ${list}
-            <p class="sim-more"><a href="${escH(pageUrl(full))}">Player page: injury news and recent games →</a></p>
+            <a class="btn sim-page" href="${escH(pageUrl(full))}">Player page: injury news and recent games</a>
           </div>
-          <nav class="tab-next" aria-label="Next">
-            <a href="/rankings">Rankings →</a>
-            <a href="/alerts.html">Latest alerts →</a>
-          </nav>`;
+          <section class="tab-more" aria-labelledby="more-h2">
+            <h3 class="sec40" id="more-h2">More</h3>
+            <ul class="lrows"><li><a href="/rankings">Rankings</a></li><li><a href="/alerts.html">Latest alerts</a></li></ul>
+          </section>`;
         results.classList.add('visible');
         setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
       } finally {
