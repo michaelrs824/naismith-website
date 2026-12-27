@@ -22,6 +22,7 @@ a.p-nm.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
 .bdg .w > span { min-width: 0; text-align: left; }
 .bdg .s { flex: none; white-space: nowrap; color: #0D1117; }
 .bdg .w { min-width: min-content; line-height: 1.15; color: var(--text); overflow-wrap: break-word; }
+.bdg .nb { white-space: nowrap; }
 .bdg.out .s { background: #F85149; } .bdg.out .w { background: rgba(248, 81, 73, 0.16); }
 .bdg.dbt .s { background: #FFA657; } .bdg.dbt .w { background: rgba(255, 166, 87, 0.16); }
 .bdg.gtd .s { background: #E3B341; } .bdg.gtd .w { background: rgba(227, 179, 65, 0.16); }
@@ -43,7 +44,7 @@ a.p-nm.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
 .v .avg { display: block; margin-top: 3px; font: 700 0.75rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #9DA5AF; }
 /* A stat strip: the number over its label */
 .bx { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(min-content, 1.55fr) minmax(min-content, 1.25fr); margin: 11px 0 0; padding: 10px 4px 9px; border-radius: 9px; background: rgba(139, 148, 158, 0.09); }
-.bx:not(.some) > :last-child { padding-left: 7px; }   /* 13-23 and 15-16 side by side */
+.bx:not(.some) > :last-child { padding-left: 14px; }   /* 13-23 and 15-16 side by side */
 .bx.some { grid-template-columns: repeat(auto-fit, minmax(2rem, 1fr)); }
 .bx div { display: flex; flex-direction: column-reverse; gap: 5px; text-align: center; }
 .bx dt { font: 600 min(0.69rem, 3.9cqi)/1 var(--text-font); color: var(--text-2); }

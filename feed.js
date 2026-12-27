@@ -180,7 +180,7 @@
   var VERB = {Add: 'Add', Watch: 'Watch'};  // the server's verb for a pick (as X prints it); anything else: no verb
   var TAG2 = {'all leagues': 'All leagues', '12+ team leagues': '12+ team', 'deep leagues': 'Deep league'};
   var SOURCE2 = /^Source:\s+(.+?)(?:\s+·\s+#\w+)?$/;
-  var SKIP2 = /^No clear pickup while he's out\.$|^See more:/;
+  var SKIP2 = /^No clear pickup (?:while he's out|if he sits)\.$|^See more:/;
   var NEXT2 = /^🗓️\s*Next game:\s+(.+)$/;
   var BACK2 = /^✅\s+Back in the game:\s+(.+?)\s+\(([A-Z]{2,4})(?:,[^)]*)?\)$/;
   var KIND = {'🚨': 'out', '🔴': 'gtd', '⚠️': 'gtd', '🚑': 'exit', '✅': 'back'};
@@ -290,10 +290,25 @@
   function faceStar(id, name, team) { return '<span class="av-w">' + face(id, name, team) + W.star(name) + '</span>'; }
   // Ligaments in capitals; the server sends the injury in the card's words ("left ankle")
   function injuryWords(s) { return String(s || '').replace(/\b(mcl|acl|pcl|lcl|ucl)\b/gi, function (m) { return m.toUpperCase(); }); }
-  // "Until mid to late January"; once the day is past, "Re-evaluation was due Dec 23"
+  // "Until mid to late January"; a minimum the team gave says its day ("to be re-evaluated around Dec 30", the server's
+  // out_length, as X and the app: "at least 1 week" is stale a day later); once the day is past, "Re-evaluation was due Dec 23"
   function timelineWords(p) {
-    var due = shortDay(p.reevaluation_was_due);
-    return due ? 'Re-evaluation was due ' + due : plainDuration(p.duration);
+    var due = shortDay(p.reevaluation_was_due), len = String(p.out_length || '');
+    return due ? 'Re-evaluation was due ' + due : /^to be re-evaluated around /i.test(len) ? len : plainDuration(p.duration);
+  }
+  function etDay(s) {   // the day in New York, as the server counts an absence; a bare date is that day already
+    var t = Date.parse(s || '');
+    return isNaN(t) ? '' : /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : new Date(t).toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
+  }
+  // A pickup under one absence (D-360, the Injury report's rule): his average since this very absence when the list has it
+  // (Flemings 24.4 since McCollum went out, not 27.4 since Johnson did); his average since another one shows only when this
+  // one began no later than a day after that average starts; otherwise what he gains here. No gain to show: the average stays.
+  function forAbsence(k, since) {
+    if (k && k.average_since && roleValue(k)) return Object.assign({}, k, {average_since: null});
+    var a = k && k.average_since, day = etDay(since), start = a ? etDay(a.since) : '';
+    if (!a || !start || (day && Date.parse(day) - Date.parse(start) <= 864e5)) return k;
+    var gain = Object.assign({}, k, {average_since: null}), x = shownValue(gain);
+    return x && x.up ? gain : k;
   }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   // His own status for his next game, "Questionable for Sat vs MEM" -> "Questionable Sat"; rostered in more than half of
@@ -309,8 +324,10 @@
   function tags(list) { var t = list.filter(Boolean).join(''); return t ? '<span class="tgs">' + t + '</span>' : ''; }
   // "Out" on red, "calf · at least 1 week" on its tint. "Out", "back" side by side reads as he's back: "back injury" (D-354)
   // length: a string, or a list (the timeline, then the game)
+  // "re-evaluated" and "Dec 30" each stay on one line in a narrow badge
+  function unsplit(s) { return esc(s).replace(/re-evaluat(?:ed|ion)/gi, '<span class="nb">$&</span>').replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d)/g, '$1\u00a0$2'); }
   function badge(word, cls, injury, length) {
-    var i = injuryWords(injury), w = [/^back$/i.test(i.trim()) ? i + ' injury' : i].concat(length || []).filter(Boolean).map(esc);
+    var i = injuryWords(injury), w = [/^back$/i.test(i.trim()) ? i + ' injury' : i].concat(length || []).filter(Boolean).map(unsplit);
     return '<span class="bdg ' + cls + '"><span class="s">' + esc(word) + '</span>' +
       (w.length ? '<span class="w"><span><span class="vh">, </span>' + w.join('<span aria-hidden="true"> · </span><span class="vh">, </span>') + '</span></span>' : '') + '</span>';
   }
@@ -413,13 +430,14 @@
   // His name over one badge (status, injury, timeline, game), team and time as tags, up to three pickups in their panels
   // with one number each, and the source, which opens the original post (spec 40). The rest is on a player's page.
   function structured(a, link, when, linkLabel) {
-    var L = a.look, src = a.source || linkLabel, b = a.badge;
+    // nobody has ruled on a questionable or doubtful player: his pickups are for if he's out, as on Tonight and the Injury report
+    var L = a.look, src = a.source || linkLabel, b = a.badge, ruled = a.kind !== 'gtd';
     var cls = a.kind === 'back' ? 'ok' : a.kind === 'out' || a.kind === 'exit' ? 'out' : a.kind === 'gtd' ? (/^doubtful/i.test(b.s) ? 'dbt' : 'gtd') : 'quiet';
     return '<article class="acard n40 k-' + a.kind + (L ? ' look-e' : '') + '"' + (L && L.color ? ' style="--team:' + L.color + '"' : '') + '>' +
       '<div class="p-row">' + faceStar(L && L.head, a.player, a.team) + '<div class="p-b">' + nameHtml(a.player, a.url) + '<span class="tgs">' + badge(b.s, cls, b.injury, b.rest) + '</span></div>' +
         '<span class="p-e tgs">' + tag(a.team) + tag(when) + '</span></div>' +
       a.picks.slice(0, 3).map(function (p) {
-        return pickPanel(Object.assign({}, p.row, {player: p.name, team: p.row.team || a.team}), p.verb, p.verb === 'Add', p.url || null);
+        return pickPanel(Object.assign({}, p.row, {player: p.name, team: p.row.team || a.team}), ruled ? p.verb : p.verb && 'If out', p.verb === 'Add' || !ruled, p.url || null);
       }).join('') +
       // no pickups now: he's back from this injury, or his last ruling was for a finished game (SW-20)
       (a.over ? overLine(a.over, a.player) : '') +
@@ -433,7 +451,7 @@
   // at: when it was posted. "tonight" is that day's game: once the day has turned, its weekday ("Sat vs DET")
   function statusParts(parts, ev, at) {
     var et = function (d, o) { return d.toLocaleDateString('en-US', Object.assign({timeZone: 'America/New_York'}, o)); }, d = new Date(at || NaN);
-    var w = String(parts.word || parts.status || '').replace(/\btonight\b/i, function (x) { return isNaN(d) || et(d) === et(new Date()) ? x : et(d, {weekday: 'short'}); }), tl = plainDuration(ev.duration_estimate), m = w.match(/^(.*?)\s*\(([^()]*)\)$/);
+    var w = String(parts.word || parts.status || '').replace(/\btonight\b/i, function (x) { return isNaN(d) || et(d) === et(new Date()) ? x : et(d, {weekday: 'short'}); }), tl = timelineWords({duration: ev.duration_estimate, out_length: ev.out_length, reevaluation_was_due: ev.reevaluation_was_due}), m = w.match(/^(.*?)\s*\(([^()]*)\)$/);
     if (m) { w = m[1]; tl = tl || m[2]; }
     m = w.match(/^(out|doubtful|questionable|probable|won'?t return|left (?:the )?game|back in the game)\b[\s·,]*(.*)$/i);
     var s = cap((m ? m[1] : w).toLowerCase()), game = m ? m[2] : '';
@@ -510,7 +528,7 @@
     // spec 29 role picks: {num, since, text} for a no-gain pick, else null
     roleValue: roleValue,
     // spec 38: one number, a face, the injury and the timeline in the site's words
-    shownValue: shownValue, valueHtml: valueHtml, face: face, faceStar: faceStar, injuryWords: injuryWords, timelineWords: timelineWords, pickNotes: pickNotes, cap: cap,
+    shownValue: shownValue, valueHtml: valueHtml, face: face, faceStar: faceStar, injuryWords: injuryWords, timelineWords: timelineWords, forAbsence: forAbsence, pickNotes: pickNotes, cap: cap,
     // Look E pieces for pages that draw their own rows (Tonight): '' while the switch is off
     lookHead: function (id, name, cls) { return LOOK ? lookImg(LOOK.img, id, cls || 'ac-ph', name) : ''; },
     lookLogo: function (id, team) { return LOOK ? lookImg(LOOK.logo, id, 'ac-logo', TEAM_NAMES[team] || team) : ''; },

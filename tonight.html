@@ -402,7 +402,7 @@
       var k = F.calledOff(g) ? null : his || p.pickups[0], ifOut = p.status !== 'OUT' || noRuling(p), watch = !ifOut && k && k.verb === 'Watch';
       return '<li class="plr' + (W.has(p.player) ? ' mine-row' : '') + '"><div class="p-row">' + F.faceStar(p.nba_id, p.player, p.team) + '<div class="p-b">' + F.nameHtml(p.player, link(p)) +
         '<span class="tgs">' + status(p) + '</span></div><span class="p-e">' + F.tag(p.team) + '</span></div>' +
-        (k ? F.pickPanel(k, ifOut ? 'If out' : watch ? 'Watch' : 'Add', !watch) : '') + '</li>';
+        (k ? F.pickPanel(F.forAbsence(k, p.since), ifOut ? 'If out' : watch ? 'Watch' : 'Add', !watch) : '') + '</li>';
     }
     // Newest first, by the day the absence began (D-348); one without a day is news of today
     function newest(ps) {

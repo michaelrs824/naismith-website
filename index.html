@@ -358,13 +358,13 @@ Source: NBA injury report · #FantasyNBA</div>
           if (st) {
             if (LABEL[st.status]) {
               what = LABEL[st.status];
-              if (st.status === 'out' || st.status === 'doubtful') len = F.plainDuration(st.timeline);   // "6 to 8 weeks", as on /injuries
+              if (st.status === 'out' || st.status === 'doubtful') len = F.timelineWords({duration: st.timeline, out_length: st.out_length, reevaluation_was_due: st.reevaluation_was_due});   // "6 to 8 weeks", "to be re-evaluated around Dec 30": Tonight's words
               cls = {out: 'out', doubtful: 'dbt', questionable: 'gtd', probable: 'ok'}[st.status];
               if (latest) when = ago(latest.timestamp);
             } else if (st.stale) what = 'No report yet';   // last ruled on for a finished game: his page's answer (SA-24)
             else { what = st.status === 'available' ? 'Available' : (latest ? 'No current news' : 'No injury news this week'); if (st.status === 'available') cls = 'ok'; }
           } else if (inj) {
-            what = inj.status === 'DOUBTFUL' ? 'Doubtful' : 'Out'; len = F.plainDuration(inj.duration); cls = inj.status === 'DOUBTFUL' ? 'dbt' : 'out';
+            what = inj.status === 'DOUBTFUL' ? 'Doubtful' : 'Out'; len = F.timelineWords(inj); cls = inj.status === 'DOUBTFUL' ? 'dbt' : 'out';
             if (latest) when = ago(latest.timestamp);
           } else if (latest) {
             var p = F.info(latest) || {};

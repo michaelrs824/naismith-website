@@ -1800,8 +1800,9 @@
       const w = {out: ['Out', 'out'], doubtful: ['Doubtful', 'dbt'], questionable: ['Questionable', 'gtd'], probable: ['Probable', 'ok']}[st && st.status];
       if (!w) return '';
       const inj = st.injury && !/^not reported$/i.test(st.injury) ? injCaps(st.injury) : '';
-      const due = st.reevaluation_was_due && window.NaismithFeed ? NaismithFeed.timelineWords(st).replace(/^R/, 'r') : '';
-      const len = due || (w[1] === 'out' || w[1] === 'dbt' ? plainTl(st) : '');
+      // "to be re-evaluated around Dec 30" where the team gave only a minimum, as on Tonight
+      const said = window.NaismithFeed ? NaismithFeed.timelineWords({duration: st.timeline, out_length: st.out_length, reevaluation_was_due: st.reevaluation_was_due}).replace(/^Re-/, 're-') : plainTl(st);
+      const len = st.reevaluation_was_due || w[1] === 'out' || w[1] === 'dbt' ? said : '';
       return NaismithFeed.badge(w[0], w[1], inj, len);
     }
     // Known knee/elbow ligament abbreviations in capitals ("mcl" -> "MCL"); other words stay as they are
