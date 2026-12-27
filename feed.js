@@ -430,8 +430,10 @@
   // server's (D-327: an illness or a personal reason only when the league's report gives it). A feed from before that field
   // (no alert in it has one): the words the post has, as before.
   var FACTS = false;
-  function statusParts(parts, ev) {
-    var w = String(parts.word || parts.status || ''), tl = plainDuration(ev.duration_estimate), m = w.match(/^(.*?)\s*\(([^()]*)\)$/);
+  // at: when it was posted. "tonight" is that day's game: once the day has turned, its weekday ("Sat vs DET")
+  function statusParts(parts, ev, at) {
+    var et = function (d, o) { return d.toLocaleDateString('en-US', Object.assign({timeZone: 'America/New_York'}, o)); }, d = new Date(at || NaN);
+    var w = String(parts.word || parts.status || '').replace(/\btonight\b/i, function (x) { return isNaN(d) || et(d) === et(new Date()) ? x : et(d, {weekday: 'short'}); }), tl = plainDuration(ev.duration_estimate), m = w.match(/^(.*?)\s*\(([^()]*)\)$/);
     if (m) { w = m[1]; tl = tl || m[2]; }
     m = w.match(/^(out|doubtful|questionable|probable|won'?t return|left (?:the )?game|back in the game)\b[\s·,]*(.*)$/i);
     var s = cap((m ? m[1] : w).toLowerCase()), game = m ? m[2] : '';
@@ -540,7 +542,7 @@
         // never posted: the game's day comes from the report's sentence, "is out for Saturday's game." -> "Out Sat" (SW-25)
         var gd = !a.tweet_text && !/ /.test(parts.word || parts.status || '') && /\bfor (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day's game\b/.exec((a.event || {}).detail || '');
         if (gd) parts.word = (parts.word || parts.status) + ' ' + gd[1].slice(0, 3);
-        parts.badge = statusParts(parts, a.event || {});
+        parts.badge = statusParts(parts, a.event || {}, a.timestamp);
         // a pickup read back from an older post: its own words as the row, with today's row for his status and rostered share
         parts.picks.forEach(function (p) {
           if (p.row) return;

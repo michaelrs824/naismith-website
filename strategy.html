@@ -379,7 +379,7 @@
   (function () {
     var API = 'https://naismith-api-production.up.railway.app';
     var F = window.NaismithFeed;
-    var data = null, sel = null, tries = 0;
+    var data = null, sel = null, tries = 0, injured = [];  // injured: everyone hurt, for telling two of one last name apart
     var ONWARD = 'See <a href="/rankings">Rankings</a> or <a href="/tonight.html">tonight\'s games</a>.';
     var DAYS = {Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday'};
 
@@ -492,11 +492,13 @@
       return (now ? now + ', ' : '') + p.next_week + ' next week' + (nextProvisional() ? ' so far' : '');
     }
     // Who the number depends on (D-341): "While Embiid is out"; "If Dončić is out" when one of them may still play
+    function lastName(n) { return String(n).replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/, '').split(/\s+/).slice(1).join(' ') || n; }
     function because(p) {
       var B = (Array.isArray(p.because) ? p.because : []).filter(function (b) { return b && b.player; });
       if (!B.length) return '';
-      var last = B.map(function (b) { return String(b.player).replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/, '').split(/\s+/).slice(1).join(' ') || b.player; });
-      var names = last.filter(function (n, i) { return last.indexOf(n) === i; }).length === last.length ? last : B.map(function (b) { return b.player; });
+      var last = B.map(function (b) { return lastName(b.player); });
+      // two injured players with one last name (Jalen and Jaylin Williams): the full name
+      var names = last.map(function (n, i) { return injured.concat(B.map(function (b) { return b.player; })).some(function (o) { return o !== B[i].player && lastName(o) === n; }) ? B[i].player : n; });
       return (B.every(function (b) { return b.status === 'OUT'; }) ? 'While ' : 'If ') + and(names) + (B.length > 1 ? ' are out' : ' is out');
     }
     // His own status, and rostered over half of ESPN's leagues, as on every list
@@ -510,7 +512,7 @@
     // The week's own list (D-257, spec 35), in the server's order: his total at the right, "32.8 × 4 games" as a tag. Until
     // the server sends it, the board's list with each player's number a game.
     function weekRow(p) {
-      return pickRow(p, F.tags([F.tag(Number(p.fppg_while_out).toFixed(1) + ' × ' + games(p.games_counted)), F.tag(because({because: [].concat(p.because || [])}), 'down')].concat(own(p))),
+      return pickRow(p, F.tags([F.tag(Number(p.fppg_while_out).toFixed(1) + ' × ' + games(p.games_counted)), F.tag(because({because: [].concat(p.because || [])}))].concat(own(p))),
         '<span class="v">' + Math.round(p.week_total) + '<span class="vh"> FPTS in total</span></span>');
     }
     function renderPicks() {
@@ -524,7 +526,7 @@
       sec.hidden = false;
       list.innerHTML = totals ? P.map(weekRow).join('') : P.map(function (p) {
         var g = gamesIn(p), why = because(p);
-        return pickRow(p, F.tags([F.tag(p.tag), F.tag(g), F.tag(why, 'down')].concat(own(p))), F.valueHtml(p));
+        return pickRow(p, F.tags([F.tag(p.tag), F.tag(g), F.tag(why)].concat(own(p))), F.valueHtml(p));
       }).join('');
     }
     function renderTrending() {
@@ -602,6 +604,10 @@
         });
     }
     load();
+    fetch(API + '/public/pickups').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
+      injured = (d.injuries || []).map(function (x) { return x.player; }).filter(Boolean);
+      if (data) renderPicks();
+    }).catch(function () {});  // without it a last name alone, as before
   })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>

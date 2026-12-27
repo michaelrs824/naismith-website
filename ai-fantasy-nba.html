@@ -23,6 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/base.css">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/pieces.css">
   <style>
     .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; color: var(--text-2); font-size: 0.95rem; }
     .facts b { color: var(--text); }
@@ -37,20 +38,19 @@
     a.pl:hover { color: var(--accent-2); }
     .muted { color: var(--text-3); font-size: 0.85rem; }
 
-    .hero-cta { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
-    .hero-cta .btn { max-width: 100%; }
-    .hero-more { margin-top: 6px; }
-    .hero-more a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--accent-2); font-weight: 600; }
-    a.tlink { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-2); font-weight: 600; }
-    .asks li { display: block; }
-    .faq { max-width: 44rem; }
-    .faq summary { min-height: 44px; align-items: center; }
-    .next-links { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
-    .next-links a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-decoration: none; }
-    .next-links a:hover { border-color: var(--accent); }
-    .next-links b { display: block; color: var(--accent-2); }
-    .next-links span { display: block; color: var(--text-2); font-size: 0.9rem; margin-top: 2px; }
-    @media (min-width: 760px) { .next-links { grid-template-columns: repeat(3, 1fr); } }
+    .hero-cta { margin-top: 18px; display: grid; gap: 12px; max-width: 30rem; }
+    .hero-cta .btn { text-align: center; padding-top: 8px; padding-bottom: 8px; }
+    .ai-top { display: inline-flex; margin-bottom: 12px; }
+    .hero .msgc, .ai-card, .ai-page .folds40, .ai-page .key40, .ai-page .lrows, .ai-page .cd { max-width: 44rem; }
+    .hero .msgc { margin-top: 16px; }
+    .msgc p + p { margin-top: 12px; }
+    .msgc a { color: var(--accent-2); font-weight: 600; }
+    .ai-page .sec40 { margin-bottom: 12px; }
+    .ai-page .cd { list-style: none; }
+    .ai-page .cd li { padding: 13px 0; }
+    .ai-page .cd li + li { border-top: 1px solid var(--border); }
+    .ai-page .key40 dt { flex: 0 1 9rem; }
+    .key40 + .msgc { margin-top: 12px; }
 
   </style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "AI for fantasy NBA injuries: live injury news in ChatGPT, Claude, Gemini and Grok · Naismith AI", "description": "Naismith AI adds live NBA injury news to ChatGPT, Claude, Gemini and Grok: who's out tonight, return timelines and who to pick up. Free, no sign-in.", "url": "https://www.naismithai.com/ai-fantasy-nba.html"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can ChatGPT or Claude tell me who's injured in the NBA tonight?", "acceptedAnswer": {"@type": "Answer", "text": "Not reliably on their own. Their built-in knowledge is out of date, and a quick web search can miss news from the last hour. With Naismith AI added, they get the current injury status."}}, {"@type": "Question", "name": "Which AI assistants does it work with?", "acceptedAnswer": {"@type": "Answer", "text": "Claude and ChatGPT, both tested. Gemini works too (use Auto mode), and so does Grok."}}, {"@type": "Question", "name": "Can AI check my fantasy basketball roster for injuries?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste your roster (misspellings are fine) and ask what you should know before tonight. You get each player's status, expected return and who gains from an absence."}}, {"@type": "Question", "name": "Does Naismith AI connect to my ESPN, Yahoo or Sleeper league?", "acceptedAnswer": {"@type": "Answer", "text": "Not directly. It needs no account and never sees your league. Paste in the players you care about. It covers player availability, the pickups an injury creates, rankings for your league settings, and comparing players."}}, {"@type": "Question", "name": "Who should I pick up when a player gets hurt?", "acceptedAnswer": {"@type": "Answer", "text": "Ask \"Who should I pick up with [player] out?\" You get the teammates who gain, best pickup first, with fantasy points per game for each."}}, {"@type": "Question", "name": "Where does the injury news come from?", "acceptedAnswer": {"@type": "Answer", "text": "The official NBA injury report and trusted NBA reporters. Still, check before your lineup locks."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free, and no sign-in. It's also on X at @NaismithAIApp."}}]}]}</script>
@@ -71,6 +71,7 @@
           <div class="nav-more-menu">
             <a href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -91,6 +92,7 @@
             <a href="/connector.html">Ask AI</a>
             <a class="nm-more" href="/recap.html">Recap</a>
             <a href="/alerts.html">Alerts</a>
+            <a href="/injuries">Injury report</a>
             <a href="/teams">Teams</a>
             <a href="/whats-new">New on Naismith AI</a>
             <a href="/help.html">Help</a>
@@ -106,24 +108,25 @@
       </div>
     </header>
     <main id="main">
+      <div class="ai-page">
       <div class="hero" style="padding-bottom:8px">
-        <p class="eyebrow">Naismith AI in your AI assistant</p>
+        <span class="tg ai-top">Naismith AI in your AI assistant</span>
         <h1>AI for fantasy NBA injuries</h1>
-        <p class="lede">Ask Claude, ChatGPT, Gemini or Grok who's out tonight, when they're expected back and who to pick up. Naismith AI gives your assistant the current injury news to answer from. Free, no sign-in.</p>
+        <p class="msgc">Ask Claude, ChatGPT, Gemini or Grok who's out tonight, when they're expected back and who to pick up. Naismith AI gives your assistant the current injury news to answer from. Free, no sign-in.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="/connector.html">Set it up in your AI</a>
-          <a class="tlink" href="https://chatgpt.com/plugins/plugin_asdk_app_6aff73a914608191bb59bfcefb3b625f" target="_blank" rel="noopener">Using ChatGPT? Add it from ChatGPT</a>
+          <a class="btn" href="https://chatgpt.com/plugins/plugin_asdk_app_6aff73a914608191bb59bfcefb3b625f" target="_blank" rel="noopener">Using ChatGPT? Add it from ChatGPT</a>
         </div>
-        <p class="sub hero-more">Just want today's injuries? See <a href="/tonight.html">Tonight's games</a> or <a href="/rankings">Rankings</a>.</p>
+        <p class="msgc">Just want today's injuries? See <a href="/tonight.html">Tonight's games</a> or <a href="/rankings">Rankings</a>.</p>
       </div>
       <section aria-labelledby="why-h">
-        <h2 id="why-h">Why injuries trip up AI assistants</h2>
-        <p class="sub">There's a gap between a player getting hurt and working out who to pick up. An AI assistant's own knowledge is out of date, and a quick web search can miss news from the last hour.</p>
-        <p class="sub" style="margin-top:10px">Naismith AI gives it the current injury status and who gains, from the official NBA injury report and trusted NBA reporters.</p>
+        <h2 id="why-h" class="sec40">Why injuries trip up AI assistants</h2>
+        <div class="msgc ai-card"><p>There's a gap between a player getting hurt and working out who to pick up. An AI assistant's own knowledge is out of date, and a quick web search can miss news from the last hour.</p>
+        <p>Naismith AI gives it the current injury status and who gains, from the official NBA injury report and trusted NBA reporters.</p></div>
       </section>
       <section aria-labelledby="ask-h">
-        <h2 id="ask-h">What you can ask</h2>
-        <ul class="plist asks">
+        <h2 id="ask-h" class="sec40">What you can ask</h2>
+        <ul class="cd">
           <li>“Here&#x27;s my roster: … Anything I should know before tonight?”</li>
           <li>“Is Jalen Brunson playing tonight?”</li>
           <li>“How long is Chet Holmgren out?”</li>
@@ -133,79 +136,41 @@
         </ul>
       </section>
       <section aria-labelledby="diff-h">
-        <h2 id="diff-h">What the answers include</h2>
-        <ul class="plist">
-          <li><div><b>Status and return</b><div class="muted">A player&#x27;s status and expected return.</div></div></li>
-          <li><div><b>Who gains</b><div class="muted">Who gains when a player sits, in fantasy points per game.</div></div></li>
-          <li><div><b>Best pickups</b><div class="muted">For 10-team, 12-team or deep leagues.</div></div></li>
-          <li><div><b>Tonight&#x27;s games</b><div class="muted">Every game tonight, with each team&#x27;s injury news.</div></div></li>
-          <li><div><b>Latest news</b><div class="muted">Injury news from the last few hours.</div></div></li>
-        </ul>
-        <p class="sub" style="margin-top:12px">Numbers use points scoring. Category league? Read the numbers as a guide to who's getting more minutes.</p>
+        <h2 id="diff-h" class="sec40">What the answers include</h2>
+        <dl class="key40">
+          <div><dt><span class="tg">Status and return</span></dt><dd>A player&#x27;s status and expected return.</dd></div>
+          <div><dt><span class="tg">Who gains</span></dt><dd>Who gains when a player sits, in fantasy points per game.</dd></div>
+          <div><dt><span class="tg">Best pickups</span></dt><dd>For 10-team, 12-team or deep leagues.</dd></div>
+          <div><dt><span class="tg">Tonight&#x27;s games</span></dt><dd>Every game tonight, with each team&#x27;s injury news.</dd></div>
+          <div><dt><span class="tg">Latest news</span></dt><dd>Injury news from the last few hours.</dd></div>
+        </dl>
+        <p class="msgc ai-card">Numbers use points scoring. Category league? Read the numbers as a guide to who's getting more minutes.</p>
       </section>
       <section aria-labelledby="faq-h">
-        <h2 id="faq-h">Questions</h2>
-        <div class="faq">
-          <details><summary>Can ChatGPT or Claude tell me who&#x27;s injured in the NBA tonight?</summary><p>Not reliably on their own. Their built-in knowledge is out of date, and a quick web search can miss news from the last hour. With Naismith AI added, they get the current injury status.</p></details>
-          <details><summary>Which AI assistants does it work with?</summary><p>Claude and ChatGPT, both tested. Gemini works too (use Auto mode), and so does Grok.</p></details>
-          <details><summary>Can AI check my fantasy basketball roster for injuries?</summary><p>Yes. Paste your roster (misspellings are fine) and ask what you should know before tonight. You get each player&#x27;s status, expected return and who gains from an absence.</p></details>
-          <details><summary>Does Naismith AI connect to my ESPN, Yahoo or Sleeper league?</summary><p>Not directly. It needs no account and never sees your league. Paste in the players you care about. It covers player availability, the pickups an injury creates, rankings for your league settings, and comparing players.</p></details>
-          <details><summary>Who should I pick up when a player gets hurt?</summary><p>Ask &quot;Who should I pick up with [player] out?&quot; You get the teammates who gain, best pickup first, with fantasy points per game for each.</p></details>
-          <details><summary>Where does the injury news come from?</summary><p>The official NBA injury report and trusted NBA reporters. Still, check before your lineup locks.</p></details>
-          <details><summary>Is it free?</summary><p>Yes. Free, and no sign-in. It&#x27;s also on X at @NaismithAIApp.</p></details>
+        <h2 id="faq-h" class="sec40">Questions</h2>
+        <div class="folds40">
+          <details><summary><span>Can ChatGPT or Claude tell me who&#x27;s injured in the NBA tonight?</span></summary><div class="fold-b"><p>Not reliably on their own. Their built-in knowledge is out of date, and a quick web search can miss news from the last hour. With Naismith AI added, they get the current injury status.</p></div></details>
+          <details><summary><span>Which AI assistants does it work with?</span></summary><div class="fold-b"><p>Claude and ChatGPT, both tested. Gemini works too (use Auto mode), and so does Grok.</p></div></details>
+          <details><summary><span>Can AI check my fantasy basketball roster for injuries?</span></summary><div class="fold-b"><p>Yes. Paste your roster (misspellings are fine) and ask what you should know before tonight. You get each player&#x27;s status, expected return and who gains from an absence.</p></div></details>
+          <details><summary><span>Does Naismith AI connect to my ESPN, Yahoo or Sleeper league?</span></summary><div class="fold-b"><p>Not directly. It needs no account and never sees your league. Paste in the players you care about. It covers player availability, the pickups an injury creates, rankings for your league settings, and comparing players.</p></div></details>
+          <details><summary><span>Who should I pick up when a player gets hurt?</span></summary><div class="fold-b"><p>Ask &quot;Who should I pick up with [player] out?&quot; You get the teammates who gain, best pickup first, with fantasy points per game for each.</p></div></details>
+          <details><summary><span>Where does the injury news come from?</span></summary><div class="fold-b"><p>The official NBA injury report and trusted NBA reporters. Still, check before your lineup locks.</p></div></details>
+          <details><summary><span>Is it free?</span></summary><div class="fold-b"><p>Yes. Free, and no sign-in. It&#x27;s also on X at @NaismithAIApp.</p></div></details>
         </div>
       </section>
       <section class="next" aria-labelledby="next-h">
-        <h2 id="next-h">Next</h2>
-        <ul class="next-links">
-          <li><a href="/connector.html"><b>Set it up in your AI</b><span>Steps for ChatGPT, Claude, Gemini and Grok.</span></a></li>
-          <li><a href="/rankings"><b>Rankings</b><span>Waiver pickups for your league type and size</span></a></li>
-          <li><a href="/tonight.html"><b>Tonight&#x27;s games</b><span>Every game tonight, with each team&#x27;s injury news.</span></a></li>
-        </ul>
+        <h2 id="next-h" class="sec40">More</h2>
+        <ul class="lrows"><li><a href="/connector.html">Set it up in your AI</a></li><li><a href="/rankings">Rankings</a></li><li><a href="/tonight.html">Tonight&#x27;s games</a></li></ul>
       </section>
-      <section class="cta-end" aria-label="Follow on X">
-        <h2>Get each new injury alert on X.</h2>
-        <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow Naismith AI on X</a>
-      </section>
+      </div>
     </main>
-    <footer class="site-footer">
-      <nav class="foot-nav" aria-label="Site">
-        <div class="foot-group">
-          <h2 class="foot-h">Today</h2>
-          <ul>
-            <li><a href="/tonight.html">Tonight</a></li>
-            <li><a href="/alerts.html">Latest alerts</a></li>
-            <li><a href="/rankings">Rankings</a></li>
-            <li><a href="/strategy.html">Weekly strategy</a></li>
-            <li><a href="/recap.html">Recap</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Players</h2>
-          <ul>
-            <li><a href="/app.html#lookup">Player lookup</a></li>
-            <li><a href="/injuries">Injury report</a></li>
-            <li><a href="/teams">Teams</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Help &amp; more</h2>
-          <ul>
-            <li><a href="/connector.html">Ask AI</a></li>
-            <li><a href="/help.html">Help</a></li>
-            <li><a href="/whats-new">New on Naismith AI</a></li>
-            <li><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a></li>
-            <li><a href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">@NaismithAIApp on X</a></li>
-          </ul>
-        </div>
-        <div class="foot-group">
-          <h2 class="foot-h">Legal</h2>
-          <ul>
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </div>
-      </nav>
+    <footer class="site-footer pg-end">
+      <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
+      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Follow Naismith AI on X
+      </a>
+      <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>
