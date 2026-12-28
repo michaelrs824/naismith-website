@@ -1,7 +1,7 @@
 /* League sync (desk D-65): every customer-facing string of the sign-in, My leagues, Delete account and
    "Your players, tonight" screens. The pages read text only from here.
-   Keys s1..s47 are the numbered strings of the approved mock (Wording for approval, 12/2), s_age is legal's line
-   next to the Google button. {braces} are filled with real values by the page (times, names, counts).
+   Keys s1..s47 are the numbered strings of the approved mock (Wording for approval, 12/2; those the redraws of 12/28 no
+   longer show are gone), s_age is legal's line next to the Google button. {braces} are filled with real values by the page (times, names, counts).
    The copy lane owns this file. Sections:
      1. numbered strings (approved, with legal's two corrections at #28 and #44)
      2. reused strings (already approved elsewhere; listed at the bottom of the mock)
@@ -15,14 +15,6 @@ window.NAI_STRINGS = {
   s1: "Sign in",
   // #2  sub-heading of the starred list when signed out
   s2: "Starred on this browser",
-  // #3  injury line: when the news was updated ({time} = "4:12 PM ET")
-  s3: "as of {time}",
-  // #4  signed out pickup line, before the pickup's name
-  s4: "If out: add",
-  // #5  after the pickup's gain
-  s5: "likely available",
-  // #6  player's team has no game tonight
-  s6: "No game tonight",
   // #7  the Sync a league box
   s7: "Sign in to bring in your Sleeper or Fantrax league, or paste your team from ESPN or Yahoo. Starred players keep working without an account.",
 
@@ -49,60 +41,35 @@ window.NAI_STRINGS = {
   s15: "Sync now",
   // #16
   s16: "Unlink",
-  // #17 {date} = "Dec 2"
-  s17: "Pasted {date}. Paste again when your team changes.",
   // #18 {n} = 1 (more than one: n_18_plural below)
   s18: "We couldn't match {n} name:",
   // #19
   s19: "Did you mean",
   // #20
   s20: "Paste again",
-  // #21 heading of the add box (also the link text when there are no leagues yet on Tonight)
-  s21: "Add a league",
   // #22
   s22: "Sleeper username",
-  // #23
-  s23: "Find leagues",
-  // #24
-  s24: "Choose a league",
   // #25 beside a league that is already linked
   s25: "already added",
   // #26
   s26: "Add league",
   // #27
-  s27: "Or paste your team",
-  // #28 legal's correction replaces the mock's text
-  s28: "On Fantrax, ESPN or Yahoo, open your team page, select all, copy, and paste it here. We keep the players we find and the league name you give, never the text you paste.",
+  s27: "Paste your team",
   // #29
   s29: "League name (optional)",
   // #30
   s30: "Add team",
-  // #31
-  s31: "ESPN and Fantrax: paste for now.",
   // #32 link to the delete screen
   s32: "Delete account",
 
   /* ===== 4. Your players, tonight ===== */
-  // #33 {leagues} = "Hoops and Work league"
-  s33: "From {leagues}",
   // #34 {time} = "9:41 PM ET"
   s34: "updated {time}",
-  // #35 slot line, e.g. "Starter in Hoops · bench in Work league". Built from #38 (starter) and s35_bench, joined with " · ";
-  //     the page lower-cases the first letter of every phrase after the first. Full pattern, for reference:
-  s35: "Starter in {league} · bench in {league}",
   s35_bench: "bench in {league}",
   // #36 before the bench player's name
   s36: "If out: start",
-  // #37 after the bench player's name: {league} = "Hoops"; the standby add follows
-  s37: "from your {league} bench, or add",
   // #38 {league}
   s38: "Starter in {league}",
-  // #39 {n} = how many; "Show" (#40) opens the group
-  s39: "+ {n} more playing, no news",
-  // #40
-  s40: "Show",
-  // #41 {n} = how many (4 or more; fewer are listed)
-  s41: "{n} players have no game tonight.",
   // #42 (legal checks this against the privacy redraft)
   s42: "Starred players stay on this browser. They aren't added to your account.",
   // #43
@@ -128,24 +95,15 @@ window.NAI_STRINGS = {
   n_link_line: "Link your league and get answers for your own team.",   // the home page's card (D-155)
   r_who_to_add: "Who to add instead",             // app batch 4
   r_not_available: "Not available yet",           // app batch 4
-  r_needs_a_move: "Needs a move",                 // app home sections
   r_playing_tonight: "Playing tonight",           // app home sections
   r_not_playing_tonight: "Not playing tonight",   // app home sections
-  r_ans_out: "No · Out",                          // player page answers (guide)
-  r_ans_doubtful: "Unlikely · Doubtful",          // player page answers (guide)
-  r_ans_questionable: "Uncertain · Questionable", // player page answers (guide)
-  r_ans_probable: "Likely · Probable",            // player page answers (guide)
-  r_ans_available: "Yes · Available",             // player page answers (guide)
-  r_ans_none: "No injury reported",               // player page answers (guide)
   r_ans_no_report: "No report yet",               // player page answers (guide)
   r_star_line: "Star a player to save it on this device. Starred players show under Your players on the home page and on Tonight.", // Star line (guide; "Your players" everywhere, Michael 12/11)
-  r_gain: "+{gain} FPTS/g",                       // gain format (guide)
   r_cancel: "Cancel",                             // standard
 
   /* ===== 3. NEW: not in the mock; approved 12/4 (desk D-84). "We'll keep trying." only where true (Sleeper links). ===== */
   // labels the mock showed but did not number
   n_sleeper: "Sleeper",                                   // league card: "Hoops · Sleeper · Team Docs"
-  n_pasted: "pasted",                                     // league card: "Work league · pasted"
   n_pasted_team: "Pasted team",                           // a pasted team with no league name given
   n_players: "{n} players",                               // "13 players"
   n_player_one: "1 player",
@@ -157,9 +115,6 @@ window.NAI_STRINGS = {
   n_slot_il: "on IL in {league}",                         // "Starter in Hoops · on IL in Work league"
   n_slot_none: "in {league}",                             // a pasted team has no slots: "In Work league"
   n_bench_end: "from your {league} bench",                // "If out: start Isaiah Joe from your Hoops bench"
-  // NEW (desk D-65 follow-up): a starred player's row with no game tonight; the player pages' "Next game {game}" form. Approved as written 12/6 (desk D-102)
-  //   {game} = "Thu vs SAS" or "Thu at HOU" (weekday, then vs for home or at for away, as the player pages write it)
-  n_next_game: "Next game {game}",
   n_replaces: "This replaces your {league} team.",         // note above the paste box after "Paste again"
   // loading, retry
   n_loading: "Loading…",
@@ -196,7 +151,6 @@ window.NAI_STRINGS = {
   n_fx_where: "Where to find your Secret ID",             // link to Fantrax's profile page
   n_fx_find: "Find my leagues",                           // button (the Sleeper one is #23, "Find leagues")
   n_fx_resync: "Re-enter your Secret ID to sync again.",  // on a Fantrax card, in place of Sync now
-  n_paste_espn: "ESPN: paste for now.",                   // replaces #31 ("ESPN and Fantrax: paste for now.") now Fantrax has its own box
   e_fx_bad: "That doesn't look like a Fantrax Secret ID.",
   e_fx_refused: "Fantrax didn't accept that Secret ID.",
   e_fx_down: "Fantrax isn't answering right now. Try again later.",
@@ -215,10 +169,27 @@ window.NAI_STRINGS = {
   // result screen right after a link, under the league and team name: {n} = players we found and added
   n_added: "{n} players added",
   n_added_one: "1 player added",                           // n_added for exactly one
-  // league card in My leagues: opens the team's players (name, team, position, slot, today's status word)
-  n_show_players: "Show players",
   // result screen: button to Tonight, opened on this team's tab
   n_to_tonight: "See this team tonight",
   // Tonight, 2 or more linked teams: the tab with every team's players merged (today's list)
-  n_all_teams: "All teams"
+  n_all_teams: "All teams",
+
+  /* ===== 6. The sync pages as five screens (spec 43, desk D-373 and D-374, approved as drawn by Michael 12/28) ===== */
+  n_choose: "Choose your leagues",
+  n_add_many: "Add {n} leagues",                           // 2 or more ticked; one is #26, "Add league"
+  n_account: "Account",
+  n_espn: "ESPN",
+  // ESPN and Yahoo, above the box; the third step is n_fx_step3
+  n_step_espn: "Open your team page on ESPN.",
+  n_step_yahoo: "Open your team page on Yahoo.",
+  n_step_copy: "Select all and copy.",
+  n_paste_keep: "We keep the players we find and the league name you give, never the text you paste.",   // legal's line, the end of the old #28
+  n_pasted_on: "Pasted {date}",                            // a pasted team's tag; {date} = "Dec 28"
+  // a player's tags: his status (the site's badge words) and his slot on this one team
+  n_out: "Out", n_doubtful: "Doubtful", n_questionable: "Questionable", n_probable: "Probable",
+  n_no_ruling: "No ruling yet",
+  n_starter: "Starter", n_bench: "Bench", n_on_il: "On IL",
+  // Your players on Home and Tonight, as the app's approved screen (D-348)
+  n_injured: "Injured",
+  n_add: "Add", n_watch: "Watch", n_if_out: "If out"
 };

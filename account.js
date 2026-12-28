@@ -1,10 +1,10 @@
-/* League sync (desk D-65): /account.html (sign in, My leagues) and /account-delete.html (Delete account).
+/* League sync (desk D-65): /account.html (sign in, My leagues, Sync a league; spec 43) and /account-delete.html (Delete account).
    Screens show only when the API serves sign-in (GET /me/roster answers 200 or 401; a 404 means "not served"). */
 (function () {
   'use strict';
   var N = window.NaiSync, h = N.h, t = N.t, C = N.config;
   var app = document.getElementById('app'), page = document.body.getAttribute('data-page');
-  var feed = null, sleeperUser = '', replacing = null, gsiBusy = false;
+  var feed = null, sleeperUser = '', gsiBusy = false;
 
   N.takeUrlCode();
 
@@ -17,7 +17,8 @@
   }
   function forget() {
     era++;
-    feed = null; found = null; sleeperUser = ''; replacing = null; openCards = {}; gsiBusy = false; forgetFx();
+    feed = null; found = null; sleeperUser = ''; picked = {}; flash = null; adding = false; step++; gsiBusy = false; forgetFx();
+    afterHome = null; if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
   }
 
   function title(text) { document.title = text + ' · Naismith AI'; }
@@ -42,7 +43,7 @@
   function show() {
     N.clear(app);
     for (var i = 0; i < arguments.length; i++) if (arguments[i]) app.appendChild(arguments[i]);
-    var tn = testerNote();
+    var tn = feed && page !== 'delete' ? null : testerNote();   // signed in, it is a row under Account
     if (tn) app.appendChild(tn);
   }
 
@@ -52,7 +53,7 @@
     N.clear(app);
     app.appendChild(h('p', {class: 'nai-note'}, t('n_loading')));
     ask('GET', '/me/roster').then(function (res) {
-      if (res.status === 200 && res.data) { feed = res.data; return page === 'delete' ? deleteView() : leaguesView(); }
+      if (res.status === 200 && res.data) { feed = res.data; return page === 'delete' ? deleteView() : route(false); }
       if (res.status === 401) {
         if (page === 'delete') { location.replace('/account.html'); return; }
         return signInView();
@@ -76,6 +77,7 @@
   // ---- sign in (screen 2) ----
   function signInView() {
     forget();   // signed out or expired
+    if (page !== 'delete') put('replaceState', {v: '', d: 0});   // the next person starts at the first screen
     N.header('out'); title(t('s1'));
     var box = h('div', {class: 'nai-gbtn'}), err = msg();
     show(
@@ -123,8 +125,75 @@
     });
   }
 
-  // ---- My leagues (screen 3) ----
+  // ---- The screens (spec 43) ----
+  // Each screen is a step the browser's Back understands: history.state.nai says which one ({v: name, d: how many steps in,
+  // and a platform or a league's link_id, the opaque id /me/roster returns). Never an address, a username, a Secret ID or a
+  // pasted text. Every screen is drawn again when it is opened, so its fields come up empty, going Back or Forward too.
+  var step = 0;            // counts the screens drawn: an answer for a screen that is gone draws nothing
+  var flash = null;        // an error to show on the form he is sent back to
+  var afterHome = null, homeTimer = null;
+
+  function at() { var s = null; try { s = history.state; } catch (e) {} s = s && s.nai; return s && typeof s.v === 'string' ? s : {v: '', d: 0}; }
+  function put(how, s) { try { history[how]({nai: s}, ''); } catch (e) {} }
+  function go(v, more) { put('pushState', Object.assign({v: v, d: (at().d || 0) + 1}, more || {})); route(true); }
+  function instead(v, more) { put('replaceState', Object.assign({v: v, d: at().d || 0}, more || {})); route(true); }
+  function goBack() { if (at().d > 0) history.back(); else instead(''); }
+  // back to the first screen, however many steps in he is; then: what to open from there
+  function home(then) {
+    var d = at().d || 0, done = then || function () { route(true); };
+    if (!d) { put('replaceState', {v: '', d: 0}); return done(); }
+    afterHome = done;
+    homeTimer = setTimeout(function () { put('replaceState', {v: '', d: 0}); arrive(); }, 800);   // the browser didn't go
+    history.go(-d);
+  }
+  function arrive() {
+    var f = afterHome; afterHome = null;
+    if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
+    if (!feed) return start();
+    if (f) return f();
+    route(true);
+  }
+  if (page !== 'delete') {
+    window.addEventListener('popstate', arrive);
+    // the skip link would add a step of its own to the history: it only moves the focus here
+    var skip = document.querySelector('.skip-link'), main = document.getElementById('main');
+    if (skip && main) skip.addEventListener('click', function (e) { e.preventDefault(); main.setAttribute('tabindex', '-1'); main.focus(); });
+  }
+
+  // moved: he went to this screen (the page goes to its top and the heading takes the focus), not a redraw in place
+  function route(moved) {
+    var s = at(), chosen = s.v === 'choose' && (s.p === 'fantrax' ? fxLeagues && fxSecret : found);
+    if (s.v !== 'choose' || s.p !== 'fantrax') forgetFx();   // the Secret ID lives from "Find my leagues" to the end of "Choose your leagues"
+    if (s.v === '' || s.v === 'sync') { found = null; sleeperUser = ''; }
+    step++; fxInEl = null;
+    N.header('in');
+    var lg = s.id ? league(s.id) : null, again = s.again ? league(s.again) : null;
+    if ((s.id && !lg) || (s.again && !again)) return home();        // unlinked meanwhile, or somebody else's step in the history
+    if (s.v === 'league') leagueView(lg);
+    else if (s.v === 'added') resultView(lg);
+    else if (s.v === 'sync') syncView(true);
+    else if (s.v === 'sleeper') sleeperView();
+    else if (s.v === 'fantrax') fantraxView(again);
+    else if (s.v === 'paste') pasteView(PASTE[s.p] ? s.p : '', again);
+    else if (s.v === 'choose' && chosen) chooseView(s.p);
+    else if (s.v === 'choose') return instead(s.p === 'fantrax' ? 'fantrax' : 'sleeper', s.again ? {again: s.again} : null);   // Forward, or a reload: nothing was kept
+    else if (leagues().length) leaguesView();
+    else syncView(false);
+    if (!moved) return;
+    var h1 = app.querySelector('h1');
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({preventScroll: true}); }
+  }
+  // the same screen again, with the focus where it was
+  function redraw() {
+    var a = document.activeElement, id = a && app.contains(a) ? a.id : '';
+    route(false);
+    var el = id && document.getElementById(id);
+    if (el) el.focus({preventScroll: true});
+  }
+
   function leagues() { return (feed && feed.leagues) || []; }
+  function league(id) { return leagues().filter(function (l) { return l.link_id === id; })[0] || null; }
   function reload() {
     return ask('GET', '/me/roster').then(function (res) {
       if (res.status === 401) { signInView(); return null; }   // null: signed out (the sign-in screen is up)
@@ -132,12 +201,66 @@
       return false;
     });
   }
-  var cardsBox, addMsg, fieldsBox;
 
-  function playerCount(r) {
-    var n = ((r && r.players) || []).length;
-    return n === 1 ? t('n_player_one') : t('n_players', {n: n});
+  // ---- pieces ----
+  var ICON = {
+    back: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m10 3-5 5 5 5"/></svg>',
+    check: '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="#3FB950" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 9.5 3.4 3.5L14 5.5"/></svg>'
+  };
+  function icon(name) { var s = h('span', {class: 'nai-ico'}); s.innerHTML = ICON[name]; return s; }   // static markup only
+  function head(text, back) {   // back: the name of the screen before this one
+    var h1 = h('h1', {class: 'nai-h1'}, text);
+    title(text);
+    if (!back) return h1;
+    var b = h('button', {type: 'button', class: 'nai-back'}, icon('back'), h('span', null, back));
+    b.addEventListener('click', goBack);
+    return h('div', {class: 'nai-top'}, b, h1);
   }
+  function button(label, cls) { return h('button', {type: 'button', class: 'nai-btn nai-wide' + (cls ? ' ' + cls : '')}, label); }
+  function tagRow(list) {
+    var box = h('span', {class: 'tgs'});
+    list.filter(Boolean).forEach(function (x) { box.appendChild(typeof x === 'string' ? h('span', {class: 'tg'}, x) : x); });
+    return box;
+  }
+  function assure(text) { return h('p', {class: 'nai-assure'}, icon('check'), h('span', null, text)); }
+  function steps(list) { return h.apply(null, ['ol', {class: 'nai-steps'}].concat(list.map(function (x) { return h('li', null, x); }))); }
+  // A field with Paste inside it. Paste fills it from the clipboard; if the browser has no clipboard reading or the person
+  // says no, the field gets the focus for a paste by hand, with no message. The clipboard's text is put only in the field
+  // (never stored, logged or sent from here). next: the button that comes after it
+  function withPaste(input, next, take, err) {
+    var b = h('button', {type: 'button', class: 'nai-paste'}, t('n_fx_paste'));
+    b.addEventListener('click', function () {
+      say(err, '');
+      function byHand() { if (input.isConnected) input.focus(); }
+      var cb = navigator.clipboard, p = null;
+      try { p = cb && typeof cb.readText === 'function' ? cb.readText() : null; } catch (e) { p = null; }
+      if (!p || typeof p.then !== 'function') return byHand();
+      p.then(function (text) {
+        var v = typeof text === 'string' ? take(text) : '';
+        text = null;
+        if (!v || !input.isConnected) { v = null; return byHand(); }
+        input.value = v; v = null;
+        next.focus();                  // filled: no keyboard over the button that comes next
+      }, byHand);
+    });
+    return h('div', {class: 'nai-box' + (input.tagName === 'TEXTAREA' ? ' nai-box-t' : '')}, input, b);
+  }
+  function onEnter(input, btn) { input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!btn.disabled) btn.click(); } }); }
+  function field(label, id, control) { return h('div', {class: 'nai-field'}, h('label', {for: id}, label), control); }
+
+  // ---- what a league says about itself ----
+  function platform(lg) {   // a pasted team says where it came from once the server keeps it (lg.platform)
+    if (lg.source !== 'paste') return t(lg.source === 'fantrax' ? 'n_fantrax' : 'n_sleeper');
+    return PASTE[lg.platform] ? t(PASTE[lg.platform].name) : N.leagueName(lg) === t('n_pasted_team') ? '' : t('n_pasted_team');
+  }
+  function teamName(lg) { var r = lg.roster || {}; return (r.team && r.team.name) || lg.team_name || ''; }
+  function matched(lg) { return ((lg.roster && lg.roster.players) || []).filter(function (p) { return p && typeof p.matched_player === 'string' && p.matched_player; }); }
+  function countTag(lg) { var n = ((lg.roster && lg.roster.players) || []).length; return n === 1 ? t('n_player_one') : t('n_players', {n: n}); }
+  function whenTag(lg) {
+    if (lg.source === 'paste') return t('n_pasted_on', {date: N.etDate(lg.last_synced_at)});
+    return t('s14', {time: N.etWhen(lg.last_synced_at).replace(/ ET$/, '')});
+  }
+  function troubled(lg) { return lg.status === 'error' ? h('p', {class: 'nai-msg'}, t('e_link_error')) : null; }
   function unmatchedBox(r) {
     var u = (r && r.unmatched) || [];
     if (!u.length) return null;
@@ -155,188 +278,383 @@
       }
       ul.appendChild(li);
     });
-    return h('div', {class: 'nai-unmatched'}, h('div', null, t(u.length === 1 ? 's18' : 'n_18_plural', {n: u.length})), ul);
+    return h('section', {class: 'nai-card nai-unmatched'}, h('p', null, t(u.length === 1 ? 's18' : 'n_18_plural', {n: u.length})), ul);
   }
-  // ---- a team's players (spec 18): after a link and under Show players ----
-  function teamName(lg) { var r = lg.roster || {}; return (r.team && r.team.name) || lg.team_name || ''; }
-  // "Sleeper · Team Docs", "Fantrax · Skai", "pasted"
-  function metaLine(lg) {
-    if (lg.source === 'paste') return t('n_pasted');
-    return [t(lg.source === 'fantrax' ? 'n_fantrax' : 'n_sleeper'), teamName(lg)].filter(Boolean).join(' · ');
-  }
-  var SLOT_ORDER = {starter: 0, bench: 1, il: 2};
-  function slotWords(slot, league) {
-    return slot === 'starter' ? t('s38', {league: league}) : slot === 'bench' ? N.upperFirst(t('s35_bench', {league: league})) :
-      slot === 'il' ? N.upperFirst(t('n_slot_il', {league: league})) : '';
-  }
-  // One row per player we found: name (his page), team · position, today's status word, his slot on this team.
-  // The status words come from POST /public/status (names in the body), filled in when it answers.
-  function playerList(lg, noUnmatched) {
-    var league = N.leagueName(lg), rows = [];
-    var players = ((lg.roster && lg.roster.players) || []).filter(function (p) { return p && typeof p.matched_player === 'string' && p.matched_player; });
-    players = players.map(function (p, i) { return {p: p, i: i}; }).sort(function (a, b) {
+
+  // A team's players: his face, his name, his status and injury on its color, his slot on this team; his own team and
+  // position at the right. The status comes from POST /public/status (names in the body) and is filled in when it answers.
+  var SLOT_ORDER = {starter: 0, bench: 1, il: 2}, SLOT = {starter: 'n_starter', bench: 'n_bench', il: 'n_on_il'};
+  function playerList(lg) {
+    var players = matched(lg).map(function (p, i) { return {p: p, i: i}; }).sort(function (a, b) {
       var x = SLOT_ORDER[a.p.slot], y = SLOT_ORDER[b.p.slot];
       return (x == null ? 3 : x) - (y == null ? 3 : y) || a.i - b.i;
     }).map(function (x) { return x.p; });
-    var list = h('ul', {class: 'nai-plist'});
+    if (!players.length) return null;
+    var F = window.NaismithFeed, list = h('ul', {class: 'rows40 nai-players'}), rows = [];
+    function fill(row, p, s) {   // every value goes through feed.js's own escaping
+      var name = p.matched_player, where = [p.team_abbr, p.position].filter(function (x) { return typeof x === 'string' && x; }).join(' · ');
+      row.innerHTML = F.face(s && s.nba_id, name, p.team_abbr) + '<div class="p-b">' + F.nameHtml(name, F.pageUrl(s || null, name)) +
+        F.tags([N.statusTag(s), F.tag(SLOT[p.slot] ? t(SLOT[p.slot]) : '')]) + '</div>' + (where ? '<span class="p-e">' + F.tag(where) + '</span>' : '');
+    }
     players.forEach(function (p) {
-      var name = p.matched_player, u = N.slug(name);
-      var where = [p.team_abbr, p.position].filter(function (x) { return typeof x === 'string' && x; }).join(' · ');
-      var st = h('div', {class: 'nai-pl-st quiet'});
-      var slot = slotWords(p.slot, league);
-      list.appendChild(h('li', {class: 'nai-pl'},
-        h('div', {class: 'nai-pl-top'}, u ? h('a', {class: 'nai-pl-name', href: u}, name) : h('span', {class: 'nai-pl-name'}, name),
-          where ? h('span', {class: 'nai-pl-game'}, where) : null),
-        st, slot ? h('div', {class: 'nai-pl-line'}, slot) : null));
-      rows.push({name: name, st: st});
+      var row = h('div', {class: 'p-row'});
+      fill(row, p, null);
+      list.appendChild(h('li', {class: 'plr'}, row));
+      rows.push({row: row, p: p});
     });
     N.statusFor(players.map(function (p) { return p.matched_player; })).then(function (map) {
+      if (!map || !list.isConnected) return;
+      F.useLook(N.look());
       rows.forEach(function (r) {
-        var row = map ? map[N.nameKey(r.name)] : null, s = row && row.status;   // no answer for him: no word
-        r.st.textContent = N.statusWord(row);
-        r.st.className = 'nai-pl-st ' + ({out: 'out', doubtful: 'doubtful', questionable: 'questionable', probable: 'ok', available: 'ok'}[s] || 'quiet');
+        var on = document.activeElement && r.row.contains(document.activeElement);
+        fill(r.row, r.p, map[N.nameKey(r.p.matched_player)] || null);
+        if (on) { var a = r.row.querySelector('a'); if (a) a.focus({preventScroll: true}); }
       });
     });
-    return h('div', {class: 'nai-plist-box'}, noUnmatched ? null : unmatchedBox(lg.roster), list);
+    return list;
   }
 
-  // Right after a link (Sleeper, Fantrax, paste): league and team, "{n} players added", the players, a button to Tonight
-  // opened on this team (its tab is kept on this browser, never put in the address) and one back to My leagues.
-  function resultView(answer) {
-    var linkId = answer && answer.link && answer.link.link_id;
-    var lg = leagues().filter(function (l) { return l.link_id === linkId; })[0] ||
-      Object.assign({}, (answer && answer.link) || {}, {roster: (answer && answer.roster) || {}});
-    N.header('in'); title(N.leagueName(lg));
-    var n = ((lg.roster && lg.roster.players) || []).filter(function (p) { return p && p.matched_player; }).length;
-    var go = h('a', {class: 'nai-btn nai-btn-primary', href: '/tonight.html'}, t('n_to_tonight'));
-    // Tonight opens on this team however the link is opened (tap, middle-click, new tab): the tab is set now
-    if (lg.link_id) N.setTab(lg.link_id);
-    go.addEventListener('click', function () { if (lg.link_id) N.setTab(lg.link_id); });
-    var back = h('button', {type: 'button', class: 'nai-btn'}, t('s12'));
-    back.addEventListener('click', function () { leaguesView(); });
-    var head = h('h1', {id: 'nai-result', tabindex: '-1'}, N.leagueName(lg));
-    show(head,
-      h('section', {class: 'nai-card'},
-        h('p', {class: 'nai-sub'}, metaLine(lg)),
-        h('p', {class: 'nai-added'}, n === 1 ? t('n_added_one') : t('n_added', {n: n})),
-        playerList(lg),
-        h('div', {class: 'nai-row'}, go, back)));
-    try { window.scrollTo(0, 0); } catch (e) {}
-    head.focus();
-  }
-  // after a 200/201 link answer: fetch My leagues again, then the result screen
-  function afterLink(answer) {
-    N.rosterChanged();
-    return reload().then(function (ok) { if (ok !== null) resultView(answer); });   // signed out meanwhile: keep the sign-in screen
-  }
-
-  var openCards = {};   // link_ids whose players are shown (kept across a redraw of the cards)
-  function leagueCard(lg) {
-    var r = lg.roster || {}, paste = lg.source === 'paste', fx = lg.source === 'fantrax';
-    var head = h('h2', {class: 'nai-title'}, N.leagueName(lg), ' ');
-    head.appendChild(h('span', {class: 'nai-meta'}, '· ' + metaLine(lg)));
-    var when = paste ? t('s17', {date: N.etDate(lg.last_synced_at)}) : t('s14', {time: N.etWhen(lg.last_synced_at)});
-    var err = msg(), buttons = h('div', {class: 'nai-row'});
-    if (paste) {
-      var again = h('button', {type: 'button', class: 'nai-btn'}, t('s20'));
-      again.addEventListener('click', function () { replacing = lg; renderForm(); var ta = document.getElementById('pt'); ta.scrollIntoView({block: 'center'}); ta.focus(); });
-      buttons.appendChild(again);
-    } else if (fx) {
-      // no server re-sync for Fantrax: the Secret ID is never kept, so the person enters it again (the box below)
-    } else if (C.SYNC_NOW_LIVE) {
-      var sync = h('button', {type: 'button', class: 'nai-btn'}, t('s15'));
-      sync.addEventListener('click', function () {
-        busy(sync, true); say(err, '');
-        ask('POST', '/me/leagues/' + encodeURIComponent(lg.link_id) + '/sync', {}).then(function (res) {
-          if (expired(res)) return;
-          if (res.status === 200 || res.status === 404) return reload().then(renderCards);
-          busy(sync, false); say(err, N.errorText(res, 'sync'));
-        });
-      });
-      var wait = Date.parse(lg.last_synced_at) + 60000 - Date.now();   // the server allows one sync a minute
-      if (wait > 0 && wait <= 60000) { sync.disabled = true; setTimeout(function () { if (sync.isConnected) sync.disabled = false; }, wait + 200); }
-      buttons.appendChild(sync);
-    }
-    var un = h('button', {type: 'button', class: 'nai-btn'}, t('s16'));
-    un.addEventListener('click', function () {   // no confirm: a Sleeper league is one tap to add back
-      busy(un, true); say(err, '');
-      ask('DELETE', '/me/leagues/' + encodeURIComponent(lg.link_id), {}).then(function (res) {
-        if (expired(res)) return;
-        if (res.status === 200 || res.status === 404) {
-          delete openCards[lg.link_id];
-          if (N.getTab() === lg.link_id) N.setTab('all');
-          N.rosterChanged();   // a Tonight page open in another tab fetches again at once
-          if (feed && feed.leagues) feed.leagues = feed.leagues.filter(function (l) { return l.link_id !== lg.link_id; });
-          renderCards();       // the card goes at once; the fresh feed follows
-          return reload().then(function (ok) { if (ok) { renderCards(); renderForm(); } });
-        }
-        busy(un, false); say(err, N.errorText(res, 'unlink'));
-      });
-    });
-    buttons.appendChild(un);
-    // Show players: the same list as right after the link (the card keeps its unmatched names and "Did you mean" in view, as before)
-    var box = h('div', {id: 'nai-pl-' + cardSeq, hidden: !openCards[lg.link_id]});
-    var showBtn = h('button', {type: 'button', class: 'nai-linkbtn nai-show', 'aria-expanded': String(!!openCards[lg.link_id]),
-      'aria-controls': 'nai-pl-' + cardSeq}, t('n_show_players'));
-    cardSeq++;
-    function fill() { if (!box.firstChild) box.appendChild(playerList(lg, true)); }   // the card shows its unmatched names already
-    if (openCards[lg.link_id]) fill();
-    showBtn.addEventListener('click', function () {
-      var open = box.hidden;
-      if (open) fill();
-      box.hidden = !open; showBtn.setAttribute('aria-expanded', String(open));
-      if (open) openCards[lg.link_id] = true; else delete openCards[lg.link_id];
-    });
-    return h('section', {class: 'nai-card'}, head,
-      h('div', {class: 'nai-sub'}, when + ' · ' + playerCount(r)),
-      fx ? h('p', {class: 'nai-small'}, t('n_fx_resync')) : null,
-      lg.status === 'error' ? h('p', {class: 'nai-msg'}, t('e_link_error')) : null,
-      unmatchedBox(r), h('div', null, showBtn), box, buttons, err);
-  }
-  var cardSeq = 0;
-  function renderCards() {
-    N.clear(cardsBox);
-    leagues().forEach(function (lg) { cardsBox.appendChild(leagueCard(lg)); });
-  }
-
-  function leaguesView() {
-    N.header('in'); title(t('s12'));
-    var out = h('button', {type: 'button', class: 'nai-linkbtn'}, t('s13'));
+  // ---- My leagues (screen 33) and Sync a league (screen 29) ----
+  function chevRow(tag, attrs) { attrs.class = 'nai-r' + (attrs.class ? ' ' + attrs.class : ''); return h.apply(null, [tag, attrs].concat([].slice.call(arguments, 2))); }
+  function accountRows() {
+    var err = msg(), out = chevRow('button', {type: 'button', id: 'nai-out'}, h('span', null, t('s13')));
     out.addEventListener('click', function () {
-      busy(out, true); say(addMsg, '');
+      busy(out, true); say(err, '');
       ask('POST', '/me/signout', {}).then(function (res) {
         // a fresh page: nothing the last person typed or found stays in memory on a shared computer (RS-25)
         // 401: already signed out. Other open tabs look again, and find nobody signed in (LT-03)
         if (res.status === 200 || res.status === 401) { N.rosterChanged(true); signInView(); location.reload(); return; }
-        busy(out, false); say(addMsg, N.errorText(res, 'signout'));
+        busy(out, false); say(err, N.errorText(res, 'signout'));
       });
     });
-    cardsBox = h('div', {class: 'nai-stack'});
-    fieldsBox = h('section', {class: 'nai-card'});
-    addMsg = msg();
-    show(
-      h('div', {class: 'nai-head'}, h('h1', null, t('s12')), out), addMsg,   // sign-out's error (LT-10)
-      h('div', {class: 'nai-stack'}, cardsBox, fieldsBox,
-        h('div', {class: 'nai-actions'}, h('a', {class: 'nai-danger-link', href: '/account-delete.html'}, t('s32')))));
-    renderCards(); renderForm();
+    var card = h('section', {class: 'nai-rows', 'aria-labelledby': 'nai-acct'}, out, err,
+      chevRow('a', {href: '/account-delete.html', class: 'nai-red'}, h('span', null, t('s32'))));
+    if (N.getCode()) {
+      var b = h('button', {type: 'button', class: 'nai-linkbtn'}, t('n_tester_forget'));
+      b.addEventListener('click', function () { N.forgetCode(); start(); });
+      card.appendChild(h('div', {class: 'nai-r nai-plain'}, h('span', {class: 'nai-note'}, t('n_tester_saved')), b));
+    }
+    return [h('h2', {class: 'nai-sec', id: 'nai-acct'}, t('n_account')), card];
+  }
+  function leaguesView() {
+    var rows = h('section', {class: 'nai-rows', 'aria-label': t('s12')});
+    leagues().forEach(function (lg) {
+      var r = chevRow('button', {type: 'button', id: 'nai-l-' + lg.link_id},
+        h('span', {class: 'nai-r-b'}, h('span', {class: 'nai-r-nm'}, N.leagueName(lg)), tagRow([platform(lg), countTag(lg), whenTag(lg)]),
+          lg.status === 'error' ? h('span', {class: 'nai-msg'}, t('e_link_error')) : null));
+      r.addEventListener('click', function () { go('league', {id: lg.link_id}); });
+      rows.appendChild(r);
+    });
+    var sync = button(t('r_sync_a_league')); sync.id = 'nai-sync';
+    sync.addEventListener('click', function () { go('sync'); });
+    show.apply(null, [head(t('s12')), rows, sync].concat(accountRows()));
+  }
+  function syncView(inside) {   // inside: he has leagues and came from My leagues, where Account is
+    var rows = h('section', {class: 'nai-rows', 'aria-label': t('r_sync_a_league')});
+    [['n_sleeper', 'sleeper'], ['n_fantrax', 'fantrax'], ['n_espn', 'paste', 'espn'], ['n_yahoo', 'paste', 'yahoo']].forEach(function (x) {
+      var r = chevRow('button', {type: 'button', id: 'nai-p-' + (x[2] || x[1])}, h('span', {class: 'nai-r-nm'}, t(x[0])));
+      r.addEventListener('click', function () { go(x[1], x[2] ? {p: x[2]} : null); });
+      rows.appendChild(r);
+    });
+    show.apply(null, [head(t('r_sync_a_league'), inside ? t('s12') : ''), rows].concat(inside ? [] : accountRows()));
   }
 
-  var found = null;   // leagues from the last "Find leagues"
+  // ---- one league: its players, Sync now or Paste again, Unlink ----
+  function leagueView(lg) {
+    var err = msg(), first, id = lg.link_id, name = N.leagueName(lg);
+    if (lg.source === 'paste') {
+      first = button(t('s20'));
+      first.addEventListener('click', function () { go('paste', {p: PASTE[lg.platform] ? lg.platform : '', again: id}); });
+    } else if (lg.source === 'fantrax') {   // no re-sync by the server: the Secret ID is never kept, so he enters it again
+      first = button(t('s15'));
+      first.addEventListener('click', function () { go('fantrax', {again: id}); });
+    } else if (C.SYNC_NOW_LIVE) {
+      first = button(t('s15'));
+      first.addEventListener('click', function () {
+        var my = step;
+        busy(first, true); say(err, '');
+        ask('POST', '/me/leagues/' + encodeURIComponent(id) + '/sync', {}).then(function (res) {
+          if (expired(res)) return;
+          if (res.status === 200 || res.status === 404) return reload().then(function (ok) { if (ok && my === step) redraw(); });
+          busy(first, false); say(err, N.errorText(res, 'sync'));
+        });
+      });
+      var wait = Date.parse(lg.last_synced_at) + 60000 - Date.now();   // the server allows one sync a minute
+      if (wait > 0 && wait <= 60000) { first.disabled = true; setTimeout(function () { if (first.isConnected) first.disabled = false; }, wait + 200); }
+    }
+    if (first) first.id = 'nai-again';
+    var un = button(t('s16')); un.id = 'nai-unlink';
+    un.addEventListener('click', function () {   // no confirm: a Sleeper league is one tap to add back
+      var my = step;
+      busy(un, true); say(err, '');
+      ask('DELETE', '/me/leagues/' + encodeURIComponent(id), {}).then(function (res) {
+        if (expired(res)) return;
+        if (res.status !== 200 && res.status !== 404) { busy(un, false); return say(err, N.errorText(res, 'unlink')); }
+        if (N.getTab() === id) N.setTab('all');
+        N.rosterChanged();   // a Tonight page open in another tab fetches again at once
+        if (feed && feed.leagues) feed.leagues = feed.leagues.filter(function (l) { return l.link_id !== id; });
+        if (my === step) home(); else if (at().v === '') redraw();   // the row goes at once; the fresh feed follows
+        reload().then(function (ok) { if (ok && at().v === '') redraw(); });
+      });
+    });
+    show(head(name, t('s12')),
+      tagRow([platform(lg), teamName(lg), countTag(lg), whenTag(lg)]), troubled(lg), unmatchedBox(lg.roster), playerList(lg),
+      h('div', {class: 'nai-pair'}, first, un), err);
+  }
 
-  // Fantrax "use once" (legal D-61 amended): the Secret ID lives in a password field and, between "Find my leagues" and
-  // "Add league", in this one variable. It is cleared from the field the moment the request is sent, and from memory when
-  // the league request is answered (except when Fantrax or the network is down, so the person can press Add league again),
-  // after 3 minutes, when the box is redrawn or the page is hidden. Never put in storage, a URL, the page text or the console.
-  var fxSecret = null, fxLeagues = null, fxTimer = null;
+  // Right after a link: league and team, "{n} players added", a button to Tonight opened on this team (its tab is kept on
+  // this browser, never put in the address), the players. Back is My leagues.
+  function resultView(lg) {
+    var n = matched(lg).length;
+    var a = h('a', {class: 'nai-btn nai-wide nai-btn-primary', href: '/tonight.html'}, t('n_to_tonight'));
+    // Tonight opens on this team however the link is opened (tap, middle-click, new tab): the tab is set now
+    N.setTab(lg.link_id);
+    a.addEventListener('click', function () { N.setTab(lg.link_id); });
+    show(head(N.leagueName(lg), t('s12')),
+      tagRow([platform(lg), teamName(lg), h('span', {class: 'tg up', id: 'nai-result'}, n === 1 ? t('n_added_one') : t('n_added', {n: n}))]),
+      a, unmatchedBox(lg.roster), playerList(lg));
+  }
+  // after a 200/201 link answer: My leagues again, then the result screen, one step in from it. Signed out meanwhile: the
+  // sign-in screen stays. The list didn't come: the answer's own words about the league
+  function afterLink(answer) {
+    var link = (answer && answer.link) || {};
+    N.rosterChanged();
+    return reload().then(function (ok) {
+      if (ok === null) return;
+      if (link.link_id && !league(link.link_id)) {
+        feed = feed || {}; feed.leagues = leagues().concat(Object.assign({}, link, {roster: (answer && answer.roster) || {}}));
+      }
+      home(link.link_id ? function () { go('added', {id: link.link_id}); } : null);
+    });
+  }
+
+  // ---- Sleeper: his username, then his leagues ----
+  var found = null;   // leagues from the last look-up of a username
+  function sleeperView() {
+    var uid = h('input', {class: 'nai-input', id: 'su', type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', maxlength: '40'});
+    var find = button(t('n_fx_find'), 'nai-btn-primary'), err = msg(), my = step;
+    if (sleeperUser) uid.value = sleeperUser;
+    if (flash) { say(err, flash); flash = null; }
+    find.addEventListener('click', function () {
+      var u = uid.value.trim();
+      say(err, '');
+      if (!/^[A-Za-z0-9_]{1,40}$/.test(u)) { say(err, t('e_username_bad')); return uid.focus(); }
+      busy(find, true);
+      ask('POST', '/public/roster/sleeper', {username: u}).then(function (res) {
+        if (my !== step) return;
+        busy(find, false);
+        if (res.status !== 200 || !res.data) return say(err, N.errorText(res, 'find'));
+        sleeperUser = u; found = res.data.leagues || [];
+        if (!found.length) return say(err, t('e_no_leagues'));
+        picked = {};
+        go('choose', {p: 'sleeper'});
+      });
+    });
+    onEnter(uid, find);
+    show(head(t('n_sleeper'), t('r_sync_a_league')), h('section', {class: 'nai-card'}, field(t('s22'), 'su', uid), find, err));
+  }
+
+  // ---- Fantrax: the Secret ID, then his leagues ----
+  // Fantrax "use once" (legal D-61 amended): the Secret ID lives in the field and, from "Find my leagues" to the last league
+  // of "Add leagues", in this one variable. It is cleared from the field the moment the request is sent, and from memory when
+  // the last league is answered, when Fantrax refuses it, after 3 minutes, when he leaves the screen (Back too) and when the
+  // page is hidden. The one time it outlives an answer: Fantrax or the network is down, so he can press Add again, inside the
+  // same 3 minutes. Never put in storage, the history, a URL, the page's text or the console.
+  var fxSecret = null, fxLeagues = null, fxTimer = null, adding = false;
   var FX_ID = /^[A-Za-z0-9_-]{8,64}$/;
   function forgetFx() { fxSecret = null; fxLeagues = null; if (fxTimer) { clearTimeout(fxTimer); fxTimer = null; } }
-  var fxInEl = null, fxPickEl = null;
-  // back-navigation (bfcache) must show neither the field's text nor the league picker
-  window.addEventListener('pagehide', function () {
-    forgetFx();
-    if (fxInEl) fxInEl.value = '';
-    if (fxPickEl) N.clear(fxPickEl);
-  });
+  var fxInEl = null;
+  function fantraxView(again) {   // again: the linked league he syncs again
+    // type text masked by CSS (.nai-secret): a type=password field makes Chrome offer to save the ID as a password.
+    // No <form> here, so no submit event can pair it with another field.
+    var fxIn = h('input', {class: 'nai-input nai-secret', id: 'fx', type: 'text', autocomplete: 'off', autocapitalize: 'off',
+      autocorrect: 'off', spellcheck: 'false', maxlength: '64', 'data-lpignore': 'true', 'data-1p-ignore': 'true'});
+    var find = button(t('n_fx_find'), 'nai-btn-primary'), err = msg(), my = step;
+    fxInEl = fxIn;
+    if (flash) { say(err, flash); flash = null; }
+    find.addEventListener('click', function () {
+      var id = fxIn.value.trim();
+      say(err, ''); forgetFx();
+      if (!FX_ID.test(id)) { id = null; say(err, t('e_fx_bad')); return fxIn.focus(); }
+      fxIn.value = '';                                    // out of the field the moment the request goes
+      busy(find, true);
+      ask('POST', '/me/leagues/fantrax/leagues', {secret_id: id}).then(function (res) {
+        if (my !== step) { id = null; return; }           // he left the screen meanwhile: drop the reply, keep no ID
+        busy(find, false);
+        if (expired(res)) { id = null; return; }
+        if (res.status !== 200 || !res.data || !Array.isArray(res.data.leagues)) { id = null; return say(err, N.errorText(res, 'fx-find')); }
+        if (!res.data.leagues.length) { id = null; return say(err, t('e_fx_none')); }
+        fxSecret = id; id = null; fxLeagues = res.data.leagues; picked = {};
+        fxTimer = setTimeout(function () { forgetFx(); if (!adding && at().v === 'choose' && at().p === 'fantrax') goBack(); }, 180000);
+        var same = again ? fxLeagues.filter(function (l) { return linkOf('fantrax', l) === again; }) : [];
+        if (same.length !== 1) return go('choose', again ? {p: 'fantrax', again: again.link_id} : {p: 'fantrax'});
+        busy(find, true);                                 // the league he came to sync: no list to choose from
+        ask('POST', '/me/leagues/fantrax', {secret_id: fxSecret, league_id: same[0].league_id, team_id: same[0].team_id}).then(function (r) {
+          if (my === step) forgetFx();
+          if (expired(r)) return;
+          if (r.status !== 200 && r.status !== 201) { if (my === step) { busy(find, false); say(err, N.errorText(r, 'fx-add')); } return; }
+          N.rosterChanged();
+          reload().then(function (ok) { if (ok !== null && my === step) goBack(); });   // that league's screen, with its new time
+        });
+      });
+    });
+    onEnter(fxIn, find);
+    var box = withPaste(fxIn, find, function (v) { return Array.from(v.trim()).slice(0, 64).join(''); }, err);
+    show(head(t('n_fantrax'), again ? N.leagueName(again) : t('r_sync_a_league')),
+      h('section', {class: 'nai-card', 'aria-labelledby': 'nai-fxw'}, h('h2', {class: 'nai-lead', id: 'nai-fxw'}, t('n_fx_where')),
+        steps([t('n_fx_step1'), t('n_fx_step2'), t('n_fx_step3')]),
+        h('a', {class: 'nai-btn nai-wide', href: 'https://www.fantrax.com/newui/userProfile.go', target: '_blank', rel: 'noopener noreferrer'}, t('n_fx_open'))),
+      h('section', {class: 'nai-card'}, again ? h('p', {class: 'nai-note'}, t('n_fx_resync')) : null,
+        field(t('n_fx_label'), 'fx', box), find, err, assure(t('n_fx_help'))));
+  }
+
+  // ---- Choose your leagues (screen 31): Sleeper's and Fantrax's ----
+  var picked = {};   // league_ids he ticked, kept across a redraw
+  // the league on his account that this one is. Fantrax's own number isn't in his account's answer: the server's link_id when
+  // it sends one, else the same league and team name
+  function linkOf(p, x) {
+    return leagues().filter(function (l) {
+      if (l.source !== p) return false;
+      if (x.link_id !== undefined) return l.link_id === x.link_id;
+      var r = l.roster || {};
+      return p === 'sleeper' ? !!r.league && String(r.league.id) === String(x.league_id) : N.leagueName(l) === x.name && teamName(l) === (x.team_name || '');
+    })[0] || null;
+  }
+  function chooseView(p) {
+    var fx = p === 'fantrax', list = fx ? fxLeagues : found, again = !!at().again, my = step, err = h('div', {role: 'alert'}), add = button(t('s26'), 'nai-btn-primary');
+    var free = list.filter(function (x) { return again || !linkOf(p, x); });
+    if (free.length === 1 && !again) picked[free[0].league_id] = true;       // the only one to add is ticked
+    function chosen() { return free.filter(function (x) { return picked[x.league_id]; }); }
+    function label() { var n = chosen().length; add.textContent = n > 1 ? t('n_add_many', {n: n}) : t('s26'); }
+    var rows = h('section', {class: 'nai-rows', role: 'group', 'aria-label': t('n_choose')}), boxes = [];
+    list.forEach(function (x, i) {
+      var isFree = free.indexOf(x) >= 0, small = fx ? x.team_name : x.team_count ? t('n_teams', {n: x.team_count}) : '';
+      var body = h('span', {class: 'nai-r-b'}, h('span', {class: 'nai-r-nm nai-r-s'}, x.name || t('n_pasted_team')), tagRow([small, isFree ? '' : t('s25')]));
+      if (!isFree) return rows.appendChild(h('div', {class: 'nai-r nai-plain'}, body));
+      var box = h('input', {type: 'checkbox', class: 'nai-tick', id: 'nai-c-' + i, checked: !!picked[x.league_id]});
+      box.addEventListener('change', function () { picked[x.league_id] = box.checked; N.clear(err); label(); });
+      boxes.push(box);
+      rows.appendChild(h('label', {class: 'nai-r nai-plain nai-pick'}, body, box));
+    });
+    label();
+    function sayAll(lines) { N.clear(err); lines.forEach(function (x) { err.appendChild(h('p', {class: 'nai-msg'}, x)); }); }
+    function lock(on) { busy(add, on); boxes.forEach(function (b) { b.disabled = on; }); }
+    add.addEventListener('click', function () {
+      var picks = chosen(), failed = [], done = null, n = 0;
+      N.clear(err);
+      if (!picks.length) return sayAll([t('e_pick_league')]);
+      if (!again && leagues().length + picks.length > 10) return sayAll([t('e_ten')]);
+      lock(true); adding = true;
+      // one request a league, one after the other. A league that isn't there any more: the others still go. Anything else
+      // that fails would fail for the rest too, so it stops there and they stay ticked
+      function next(i) {
+        if (i >= picks.length || my !== step) return end(true);
+        var x = picks[i], body = {league_id: x.league_id};
+        if (fx) { if (!fxSecret) { failed.push({x: x, res: {status: -1}}); return end(false); } body.secret_id = fxSecret; body.team_id = x.team_id; } else body.username = sleeperUser;
+        ask('POST', '/me/leagues/' + p, body).then(function (res) {
+          body = null;
+          if (res.status === 401) { adding = false; return expired(res); }
+          var here = res.status === 409 && res.data && res.data.link_id;   // linked from another tab: it is there
+          if (res.status === 201 || res.status === 200) { done = res.data; n++; delete picked[x.league_id]; }
+          else if (here) delete picked[x.league_id];
+          else { failed.push({x: x, res: res}); if (res.status !== 404) return end(false); delete picked[x.league_id]; }
+          next(i + 1);
+        });
+      }
+      function end(all) {
+        adding = false;
+        var last = failed[failed.length - 1], s = last && !all ? last.res.status : 0, down = !all && (s === 0 || s === 502 || s === 503 || s === 504);
+        if (fx && !down && my === step) forgetFx();   // the last league is answered, or Fantrax refused it
+        if (n) N.rosterChanged();
+        if (my !== step) return reload().then(function (ok) { if (ok && (at().v === '' || at().v === 'sync')) redraw(); });   // he left: what was added is on My leagues
+        if (n === 1 && !failed.length && picks.length === 1) return afterLink(done);
+        reload().then(function (ok) {
+          if (ok === null || my !== step) return;
+          failed = failed.filter(function (f) { return !(f.res.status === 0 && linkOf(p, f.x)); });   // no answer came, but it was added
+          if (!failed.length && (n || !free.some(function (x) { return !linkOf(p, x); }))) return home();
+          var lines = failed.map(function (f) { return (picks.length > 1 ? (f.x.name || '') + ': ' : '') + N.errorText(f.res, fx ? 'fx-add' : 'add-sleeper'); });
+          if (fx && !fxSecret) {   // the ID is gone: back to its field, with what went wrong
+            if (!lines.length) return home();
+            flash = lines.join(' '); return goBack();
+          }
+          step++; my = step; chooseView(p);
+          app.querySelector('.nai-btn-primary').focus({preventScroll: true});
+          var again2 = app.querySelector('[role="alert"]');
+          lines.forEach(function (x) { again2.appendChild(h('p', {class: 'nai-msg'}, x)); });
+        });
+      }
+      next(0);
+    });
+    show(head(t('n_choose'), t(fx ? 'n_fantrax' : 'n_sleeper')), rows, add, err);
+  }
+
+  // ---- ESPN and Yahoo (screen 32): paste the team ----
+  var PASTE = {espn: {name: 'n_espn', open: 'n_step_espn'}, yahoo: {name: 'n_yahoo', open: 'n_step_yahoo'}};
+  function pasteView(p, old) {   // old: the pasted team this one replaces
+    var ta = h('textarea', {class: 'nai-input', id: 'pt', rows: '4', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off'});
+    var ln = h('input', {class: 'nai-input', id: 'ln', type: 'text', maxlength: '80', autocomplete: 'off'});
+    var addT = button(t('s30'), 'nai-btn-primary'), err = msg(), my = step;
+    if (old) ln.value = N.leagueName(old) === t('n_pasted_team') ? '' : cut40(N.leagueName(old));
+    addT.addEventListener('click', function () {
+      var text = ta.value;
+      say(err, '');
+      if (!text.trim()) { say(err, t('e_paste_empty')); return ta.focus(); }
+      var name = ln.value.trim(), body = {text: text};
+      if (C.LEAGUE_NAME_TO_SERVER && name) body.league_name = cut40(name);
+      if (p) body.source_hint = p;      // which site it is from: the server keeps it for the league's tag once it can
+      busy(addT, true);
+      var atCap = leagues().length >= 10, removedFirst = false;
+      function no(words) { busy(addT, false); say(err, words); }
+      function add() {
+        return ask('POST', '/me/leagues/paste', body).then(function (res) {
+          body = null;
+          if (expired(res)) return;
+          if (res.status !== 201 || !res.data || !res.data.link) {
+            if (!removedFirst) return no(N.errorText(res, 'add-paste'));
+            N.rosterChanged();
+            if (feed && feed.leagues) feed.leagues = feed.leagues.filter(function (l) { return l.link_id !== old.link_id; });   // the old team is gone
+            if (my !== step) return;
+            var typed = {text: text, name: name};
+            put('replaceState', {v: 'paste', p: p, d: at().d || 0}); route(false);   // a new team from here on; his text stays for one more try
+            document.getElementById('pt').value = typed.text; document.getElementById('ln').value = typed.name;
+            say(app.querySelector('.nai-msg'), t('e_replace_lost'));
+            return;
+          }
+          ta.value = ''; text = null;   // the pasted text is not kept on the page either
+          var answer = res.data, after = old && !removedFirst ? ask('DELETE', '/me/leagues/' + encodeURIComponent(old.link_id), {}) : Promise.resolve();
+          after.then(function () {
+            if (my === step) return afterLink(answer);
+            N.rosterChanged(); reload().then(function (ok) { if (ok && (at().v === '' || at().v === 'sync')) redraw(); });   // he left the screen: it is on My leagues
+          });
+        });
+      }
+      // LT-11: the text is read first, and nothing is saved. No player found: say so, and the team he had stays.
+      ask('POST', '/public/roster/parse', {text: text}).then(function (res) {
+        if (my !== step) return;           // he went Back before anything was saved: nothing is
+        var r = res.status === 200 && res.data && res.data.roster;
+        if (!r) return no(N.errorText(res, 'add-paste'));
+        var hit = (r.players || []).some(function (x) { return x && x.matched_player; });
+        // a new team is kept only for its "Did you mean"
+        var near = (r.unmatched || []).some(function (u) { return u && (u.candidates || []).length; });
+        if (!hit && (old || !near)) return no(t('e_paste_bad'));
+        if (!old || !atCap) return add();
+        // at 10 leagues the add would be refused: remove the old team first, and say so if the add then fails
+        ask('DELETE', '/me/leagues/' + encodeURIComponent(old.link_id), {}).then(function (d) {
+          if (expired(d)) return;
+          if (d.status !== 200 && d.status !== 404) return no(N.errorText(d, 'unlink'));
+          removedFirst = true; add();
+        });
+      });
+    });
+    onEnter(ln, addT);
+    show(head(p ? t(PASTE[p].name) : t('s20'), old ? N.leagueName(old) : t('r_sync_a_league')),
+      p ? h('section', {class: 'nai-card'}, steps([t(PASTE[p].open), t('n_step_copy'), t('n_fx_step3')])) : null,
+      h('section', {class: 'nai-card'}, old ? h('p', {class: 'nai-note'}, t('n_replaces', {league: N.leagueName(old)})) : null,
+        field(t('s27'), 'pt', withPaste(ta, addT, function (v) { return v.trim() ? v : ''; }, err)), field(t('s29'), 'ln', ln), addT, err, assure(t('n_paste_keep'))));
+  }
+
+  // ---- leaving the page, coming back, and the other tabs ----
+  window.addEventListener('pagehide', function () { forgetFx(); if (fxInEl) fxInEl.value = ''; });
   // LT-03: the browser may keep this page for the Back button, also after somebody signed out. It keeps an empty one, and
   // asks who is signed in when it comes back.
   window.addEventListener('pagehide', function (e) {
@@ -344,13 +662,13 @@
     forget(); N.clear(app); title(t('s12'));
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) start(); });
-  // Another tab linked or unlinked a league: the cards are drawn again and what is being typed here stays
+  // Another tab linked or unlinked a league: a screen that lists them is drawn again; what is being typed or ticked stays
   function lookAgain() {
     ask('GET', '/me/roster').then(function (res) {
       if (res.status === 401) { if (feed) expired(res); return; }
       if (res.status !== 200 || !res.data || !feed) return;
       feed = res.data;
-      if (page !== 'delete' && cardsBox && cardsBox.isConnected) renderCards();
+      if (page !== 'delete' && !afterHome && (at().v === '' || at().v === 'league')) redraw();
     });
   }
   window.addEventListener('storage', function (e) {
@@ -361,197 +679,6 @@
     if (deleting) { deleting = 'look'; return; }   // the delete's own answer comes first
     if (!document.getElementById('done')) start();
   });
-  function renderForm() {
-    N.clear(fieldsBox);
-    var added = {};
-    leagues().forEach(function (l) { var r = l.roster || {}; if (l.source === 'sleeper' && r.league) added[String(r.league.id)] = true; });
-    forgetFx();
-    var uid = h('input', {class: 'nai-input', id: 'su', type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: '40'});
-    var find = h('button', {type: 'button', class: 'nai-btn nai-btn-primary'}, t('s23'));
-    var sErr = msg(), pickBox = h('div');
-    function drawPicks() {
-      N.clear(pickBox);
-      if (!found || !found.length) return;
-      var set = h('fieldset', {class: 'nai-set'}, h('legend', {class: 'nai-legend'}, t('s24')));
-      var firstFree = true;
-      found.forEach(function (lg) {
-        var isAdded = !!added[lg.league_id];
-        var radio = h('input', {type: 'radio', name: 'lg', value: lg.league_id, disabled: isAdded, checked: !isAdded && firstFree});
-        if (!isAdded) firstFree = false;
-        var label = (lg.name || '') + (lg.team_count ? ' · ' + t('n_teams', {n: lg.team_count}) : '');
-        set.appendChild(h('label', {class: 'nai-opt' + (isAdded ? ' nai-off' : '')}, radio,
-          h('span', {class: 'nai-opt-name'}, label, isAdded ? h('small', null, ' · ' + t('s25')) : null)));
-      });
-      var add = h('button', {type: 'button', class: 'nai-btn nai-btn-primary nai-btn-start'}, t('s26'));
-      add.addEventListener('click', function () {
-        var sel = set.querySelector('input:checked');
-        if (!sel) return say(sErr, t('e_pick_league'));
-        busy(add, true); say(sErr, '');
-        ask('POST', '/me/leagues/sleeper', {league_id: sel.value, username: sleeperUser}).then(function (res) {
-          if (expired(res)) return;
-          if (res.status === 201) { found = null; uid.value = ''; sleeperUser = ''; return afterLink(res.data); }
-          busy(add, false); say(sErr, N.errorText(res, 'add-sleeper'));
-          if (res.status === 409) reload().then(function () { renderCards(); renderForm(); });
-        });
-      });
-      pickBox.appendChild(set); pickBox.appendChild(add);
-    }
-    find.addEventListener('click', function () {
-      var u = uid.value.trim();
-      say(sErr, '');
-      if (!/^[A-Za-z0-9_]{1,40}$/.test(u)) return say(sErr, t('e_username_bad'));
-      busy(find, true);
-      ask('POST', '/public/roster/sleeper', {username: u}).then(function (res) {
-        busy(find, false);
-        if (res.status !== 200 || !res.data) return say(sErr, N.errorText(res, 'find'));
-        sleeperUser = u; found = res.data.leagues || [];
-        if (!found.length) return say(sErr, t('e_no_leagues'));
-        drawPicks();
-      });
-    });
-    // Fantrax
-    // type text masked by CSS (.nai-secret): a type=password field makes Chrome offer to save the ID as a password.
-    // No <form> here, so no submit event can pair it with the Sleeper username field.
-    var fxIn = h('input', {class: 'nai-input nai-secret', id: 'fx', type: 'text', autocomplete: 'off', autocapitalize: 'off',
-      autocorrect: 'off', spellcheck: 'false', maxlength: '64', 'data-lpignore': 'true', 'data-1p-ignore': 'true'});
-    var fxFind = h('button', {type: 'button', class: 'nai-btn nai-btn-primary'}, t('n_fx_find'));
-    var fxErr = msg(), fxPick = h('div');
-    fxInEl = fxIn; fxPickEl = fxPick;
-    function drawFx() {
-      N.clear(fxPick);
-      if (!fxLeagues || !fxLeagues.length) return;
-      var set = h('fieldset', {class: 'nai-set'}, h('legend', {class: 'nai-legend'}, t('s24')));
-      fxLeagues.forEach(function (lg, i) {
-        var label = [lg.name, lg.team_name].filter(Boolean).join(' · ');
-        set.appendChild(h('label', {class: 'nai-opt'}, h('input', {type: 'radio', name: 'fxlg', value: String(i), checked: i === 0}),
-          h('span', {class: 'nai-opt-name'}, label)));
-      });
-      var add = h('button', {type: 'button', class: 'nai-btn nai-btn-primary nai-btn-start'}, t('s26'));
-      add.addEventListener('click', function () {
-        var sel = set.querySelector('input:checked'), pick = sel && fxLeagues && fxLeagues[+sel.value];
-        if (!pick || !fxSecret) return say(fxErr, t('e_pick_league'));
-        busy(add, true); say(fxErr, '');
-        ask('POST', '/me/leagues/fantrax', {secret_id: fxSecret, league_id: pick.league_id, team_id: pick.team_id}).then(function (res) {
-          if (expired(res)) { forgetFx(); return; }
-          if (res.status === 201 || res.status === 200) { forgetFx(); return afterLink(res.data); }
-          var again = res.status === 0 || res.status === 502 || res.status === 503 || res.status === 504;
-          if (!again) { forgetFx(); N.clear(fxPick); } else busy(add, false);   // anything else: the ID is gone, enter it again
-          say(fxErr, N.errorText(res, 'fx-add'));
-          if (res.status === 409) reload().then(function () { renderCards(); });
-        });
-      });
-      fxPick.appendChild(set); fxPick.appendChild(add);
-    }
-    fxFind.addEventListener('click', function () {
-      var id = fxIn.value.trim();
-      say(fxErr, ''); forgetFx(); N.clear(fxPick);
-      if (!FX_ID.test(id)) return say(fxErr, t('e_fx_bad'));
-      fxIn.value = '';                                    // out of the field the moment the request goes
-      busy(fxFind, true);
-      ask('POST', '/me/leagues/fantrax/leagues', {secret_id: id}).then(function (res) {
-        busy(fxFind, false);
-        if (!fxPick.isConnected) { id = null; return; }   // the form was redrawn meanwhile: drop the reply, keep no ID
-        if (expired(res)) { id = null; return; }
-        if (res.status !== 200 || !res.data || !Array.isArray(res.data.leagues)) { id = null; return say(fxErr, N.errorText(res, 'fx-find')); }
-        if (!res.data.leagues.length) { id = null; return say(fxErr, t('e_fx_none')); }
-        fxSecret = id; id = null; fxLeagues = res.data.leagues;
-        fxTimer = setTimeout(function () { forgetFx(); N.clear(fxPick); }, 180000);
-        drawFx();
-      });
-    });
-    // paste
-    var ta = h('textarea', {class: 'nai-input', id: 'pt', rows: '4', spellcheck: 'false', autocomplete: 'off'});
-    var ln = h('input', {class: 'nai-input', id: 'ln', type: 'text', maxlength: '80', autocomplete: 'off'});
-    var addT = h('button', {type: 'button', class: 'nai-btn nai-btn-primary nai-btn-start'}, t('s30')), pErr = msg();
-    if (replacing) ln.value = N.leagueName(replacing) === t('n_pasted_team') ? '' : cut40(N.leagueName(replacing));
-    addT.addEventListener('click', function () {
-      var text = ta.value;
-      say(pErr, '');
-      if (!text.trim()) return say(pErr, t('e_paste_empty'));
-      var name = ln.value.trim(), body = {text: text};
-      if (C.LEAGUE_NAME_TO_SERVER && name) body.league_name = cut40(name);
-      busy(addT, true);
-      var old = replacing, atCap = leagues().length >= 10;
-      function add() {
-        return ask('POST', '/me/leagues/paste', body).then(function (res) {
-          if (expired(res)) return;
-          if (res.status !== 201 || !res.data || !res.data.link) {
-            busy(addT, false);
-            if (removedFirst) { say(pErr, t('e_replace_lost')); reload().then(function () { renderCards(); }); }   // the old team is gone
-            else say(pErr, N.errorText(res, 'add-paste'));
-            return;
-          }
-          ta.value = '';   // the pasted text is not kept on the page either
-          replacing = null;
-          var after = old && !removedFirst ? ask('DELETE', '/me/leagues/' + encodeURIComponent(old.link_id), {}) : Promise.resolve();
-          var answer = res.data;
-          after.then(function () { return afterLink(answer); });
-        });
-      }
-      var removedFirst = false;
-      // LT-11: the text is read first, and nothing is saved. No player found: say so, and the team he had stays.
-      ask('POST', '/public/roster/parse', {text: text}).then(function (res) {
-        var r = res.status === 200 && res.data && res.data.roster;
-        if (!r) { busy(addT, false); return say(pErr, N.errorText(res, 'add-paste')); }
-        var hit = (r.players || []).some(function (p) { return p && p.matched_player; });
-        // a new team is kept only for its "Did you mean"
-        var near = (r.unmatched || []).some(function (u) { return u && (u.candidates || []).length; });
-        if (!hit && (old || !near)) { busy(addT, false); return say(pErr, t('e_paste_bad')); }
-        if (!old || !atCap) return add();
-        // at 10 leagues the add would be refused: remove the old team first, and say so if the add then fails
-        ask('DELETE', '/me/leagues/' + encodeURIComponent(old.link_id), {}).then(function (r) {
-          if (expired(r)) return;
-          if (r.status !== 200 && r.status !== 404) { busy(addT, false); return say(pErr, N.errorText(r, 'unlink')); }
-          removedFirst = true; replacing = null; add();
-        });
-      });
-    });
-    var yahoo = h('div', null, t('n_yahoo') + ': ' + t('r_not_available'));
-    fieldsBox.appendChild(h('h2', null, t('s21')));
-    fieldsBox.appendChild(h('div', {class: 'nai-field'}, h('label', {for: 'su'}, t('s22')), h('div', {class: 'nai-inline'}, uid, find)));
-    fieldsBox.appendChild(sErr); fieldsBox.appendChild(pickBox);
-    fieldsBox.appendChild(h('hr', {class: 'nai-rule'}));
-    fieldsBox.appendChild(h('div', {class: 'nai-field'}, h('label', {for: 'fx'}, t('n_fx_label')), h('div', {class: 'nai-inline'}, fxIn, fxFind)));
-    fieldsBox.appendChild(h('p', {class: 'nai-small'}, t('n_fx_help')));
-    fieldsBox.appendChild(fxHelp(fxIn, fxErr));
-    fieldsBox.appendChild(fxErr); fieldsBox.appendChild(fxPick);
-    fieldsBox.appendChild(h('hr', {class: 'nai-rule'}));
-    fieldsBox.appendChild(h('label', {class: 'nai-legend', for: 'pt'}, t('s27')));
-    fieldsBox.appendChild(h('p', {class: 'nai-small'}, t('s28')));
-    if (replacing) fieldsBox.appendChild(h('p', {class: 'nai-note'}, t('n_replaces', {league: N.leagueName(replacing)})));
-    fieldsBox.appendChild(ta);
-    fieldsBox.appendChild(h('div', {class: 'nai-field'}, h('label', {for: 'ln'}, t('s29')), ln));
-    fieldsBox.appendChild(addT); fieldsBox.appendChild(pErr);
-    fieldsBox.appendChild(h('div', {class: 'nai-small'}, h('div', null, t('n_paste_espn')), yahoo));
-    drawPicks(); drawFx();
-  }
-
-  // Fantrax help (spec 18): "Where to find your Secret ID", Open Fantrax (new tab), three steps, and Paste, which fills
-  // the field from the clipboard. If the browser has no clipboard reading or the person says no, the field gets the
-  // focus for a paste by hand; no message. The clipboard text is put only in the field (never stored, logged or sent
-  // from here: "Find my leagues" checks and sends it, as before).
-  function fxHelp(fxIn, fxErr) {
-    var open = h('a', {class: 'nai-btn', href: 'https://www.fantrax.com/newui/userProfile.go', target: '_blank', rel: 'noopener noreferrer'}, t('n_fx_open'));
-    var paste = h('button', {type: 'button', class: 'nai-btn nai-btn-primary'}, t('n_fx_paste'));
-    paste.addEventListener('click', function () {
-      say(fxErr, '');
-      function byHand() { if (fxIn.isConnected) fxIn.focus(); }
-      var cb = navigator.clipboard, p = null;
-      try { p = cb && typeof cb.readText === 'function' ? cb.readText() : null; } catch (e) { p = null; }
-      if (!p || typeof p.then !== 'function') return byHand();
-      p.then(function (text) {
-        var v = typeof text === 'string' ? text.trim() : '';
-        text = null;
-        if (v && fxIn.isConnected) fxIn.value = Array.from(v).slice(0, 64).join('');
-        v = null;
-        byHand();
-      }, byHand);
-    });
-    return h('div', {class: 'nai-fxhelp', role: 'group', 'aria-labelledby': 'nai-fxw'},
-      h('h3', {class: 'nai-legend', id: 'nai-fxw'}, t('n_fx_where')),
-      h('ol', {class: 'nai-steps'}, h('li', null, t('n_fx_step1')), h('li', null, t('n_fx_step2')), h('li', null, t('n_fx_step3'))),
-      h('div', {class: 'nai-row'}, open, paste));
-  }
 
   // ---- Delete account (screen 5) ----
   function deleteView() {

@@ -2,13 +2,15 @@
    Uses the site's own colours and fonts (site.css variables); loaded only by the account pages and, for testers,
    injected by the Tonight add-on. Every class starts with nai-. */
 
-/* The header's button (spec 32; drawn by N.header in site-sync-core.js): Sign in, or Your players once signed in. From 600px
-   it is the header's one filled button at the right, in Follow on X's place; that link moves into More. */
+/* The header's button (spec 32; drawn by N.header in site-sync-core.js): Sign in, or a person icon once signed in (D-374).
+   From 600px it stands at the right, in Follow on X's place (Sign in is the header's one filled button); that link moves into More. */
 .site-header[data-nai] .nav-follow:not(.nai-hdr) { display: none; }
 .site-header[data-nai] .nav-more-menu .nav-more-x { display: block; }
 .site-header .nai-hdr-d { display: inline-flex; margin-left: auto; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px;
   background: var(--accent, #6C3CE1); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
 .site-header .nai-hdr-d:hover { filter: brightness(1.08); }
+.site-header .nai-hdr-d.nai-hdr-in { justify-content: center; min-width: 44px; padding: 0; background: none; color: var(--text); }
+.site-header .nai-hdr-d.nai-hdr-in:hover { background: var(--surface, #161B22); filter: none; }
 .site-header .nai-hdr-d:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .site-header .nai-hdr-m span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 11px; border-radius: 9px;
   border: 1px solid rgba(139, 148, 158, 0.5); font-size: min(0.9rem, 17px); white-space: nowrap; }
@@ -16,10 +18,52 @@
 @media (max-width: 599px) { .site-header .nai-hdr-d { display: none; } }
 
 /* page */
-.nai-page { max-width: 640px; padding-bottom: 8px; }
-.nai-page h1 { margin: 22px 0 14px; }
-.nai-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 22px 0 14px; }
-.nai-head h1 { margin: 0; }
+.nai-page { max-width: 560px; margin: 0 auto; padding-bottom: 8px; }
+#app > h1 { margin: 22px 0 14px; }
+#app > * + * { margin-top: 12px; }
+#app > h1 + *, #app > .nai-top + * { margin-top: 16px; }
+#app h1:focus { outline: none; }   /* the focus is moved there for a screen reader when a screen opens */
+#app h1 { font-size: min(2.625rem, 19vw); line-height: 1; overflow-wrap: anywhere; }   /* "Choose your leagues" on one line at 390 */
+.nai-top { margin-top: 12px; }
+.nai-top h1 { margin: 2px 0 0; }
+.nai-back { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin-left: -4px; padding: 0 8px 0 0; border: 0; border-radius: 8px;
+  background: none; color: var(--accent-2); font: 600 0.94rem/1.2 var(--text-font, Inter, sans-serif); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.nai-back:hover span { text-decoration: underline; }
+.nai-ico { flex: none; display: inline-flex; }
+
+/* rows with an arrow (platforms, leagues, Account): never a loose link */
+.nai-rows { padding: 0 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.nai-r { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 62px; padding: 8px 0; margin: 0; border: 0; border-radius: 0;
+  background: none; color: var(--text); font: 600 1rem/1.3 var(--text-font, Inter, sans-serif); text-align: left; text-decoration: none; cursor: pointer; }
+.nai-r ~ .nai-r { border-top: 1px solid rgba(139, 148, 158, 0.15); }
+.nai-r:not(.nai-plain)::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid #9AA4AF; border-width: 2px 2px 0 0; border-radius: 1px; transform: rotate(45deg); }
+.nai-r:not(.nai-plain):hover .nai-r-nm, .nai-r:not(.nai-plain):hover > span:not(.nai-r-b) { color: var(--accent-2); }
+.nai-r.nai-red, .nai-r.nai-red:not(.nai-plain):hover > span:not(.nai-r-b) { color: #FF7B72; }
+.nai-r:focus-visible, .nai-back:focus-visible, .nai-paste:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; border-radius: 10px; }
+.nai-r[disabled] { opacity: 0.6; cursor: progress; }
+.nai-r-b { flex: 1 1 auto; min-width: 0; padding: 5px 0; }
+.nai-r-b .tgs { margin-top: 8px; }
+.nai-r-b .nai-msg { display: block; margin-top: 8px; font-weight: 400; }
+.nai-r-nm { display: block; font: 800 1.5rem/1 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
+.nai-r-s { font-size: 1.375rem; }
+.nai-plain { cursor: default; }
+.nai-plain:has(> .nai-linkbtn) { flex-wrap: wrap; gap: 0 14px; }
+.nai-plain > .nai-note { flex: 1 1 9rem; font-weight: 400; }
+.nai-plain > .nai-linkbtn { padding: 0; }
+.nai-pick { cursor: pointer; }
+.nai-pick:has(:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 10px; }
+.nai-rows .nai-msg { padding: 0 0 12px; }
+.nai-r-b .nai-msg { padding: 0; }
+.nai-tick { appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 26px; margin: 0; border: 1.5px solid rgba(139, 148, 158, 0.75); border-radius: 7px; background: none; cursor: pointer; }
+.nai-tick:focus-visible { outline: none; }   /* the whole row shows it */
+.nai-tick:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 9.5 3.4 3.5L14 5.5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.nai-tick:disabled { opacity: 0.6; }
+@media (forced-colors: active) { .nai-tick { appearance: auto; -webkit-appearance: auto; } }
+#app h2.nai-sec { margin: 26px 2px 0; font: 800 1.375rem/1 var(--display); text-transform: uppercase; color: var(--accent-2); }
+#app h2.nai-sec::after { display: none; }
+#app h2.nai-sec + * { margin-top: 10px; }
+.nai-pair { display: flex; flex-wrap: wrap; gap: 10px; }
+.nai-pair > * { flex: 1 1 9rem; }
 .nai-stack { display: flex; flex-direction: column; gap: 16px; }
 
 /* cards */
@@ -30,8 +74,7 @@
 .nai-card h2 { font-size: 1.35rem; margin: 0; }
 .nai-card p { margin: 0; }
 .nai-card h2::after { display: none; }
-.nai-card h2.nai-title { font-size: 1.3rem; text-transform: none; letter-spacing: 0; display: block; }
-.nai-meta { color: var(--text-2); font-size: 0.88rem; font-weight: 400; font-family: Inter, sans-serif; text-transform: none; }
+.nai-card h2.nai-lead { font: 600 1rem/1.3 var(--text-font, Inter, sans-serif); text-transform: none; letter-spacing: 0; }
 .nai-sub { color: var(--text-2); font-size: 0.88rem; }
 .nai-small { color: var(--text-2); font-size: 0.9rem; }
 .nai-card a, .nai-note a, .nai-link { color: var(--accent-2); }
@@ -51,10 +94,10 @@
 .nai-btn-danger { background: #DA3633; border-color: #DA3633; color: #fff; }
 .nai-btn-danger:hover { filter: brightness(1.1); border-color: #DA3633; }
 .nai-btn-start { align-self: flex-start; }
+.nai-wide { width: 100%; min-height: 50px; }
+#app > .nai-btn { margin-top: 12px; }
 .nai-linkbtn { font: inherit; font-size: 0.95rem; background: none; border: 0; color: var(--accent-2); cursor: pointer;
   text-decoration: underline; min-height: 44px; padding: 0 4px; }
-.nai-danger-link { color: #FF7B72; display: inline-flex; align-items: center; min-height: 44px; }
-.nai-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 
 /* form fields: 16px text so iPhone Safari does not zoom */
 .nai-field { display: flex; flex-direction: column; gap: 6px; }
@@ -63,53 +106,51 @@
   border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; min-width: 0; }
 textarea.nai-input { resize: vertical; min-height: 7rem; }
 .nai-input:focus { outline: none; border-color: var(--accent-2); }
-.nai-inline { display: flex; gap: 8px; }
-.nai-inline .nai-input { flex: 1; }
-fieldset.nai-set { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.nai-opt { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 8px; padding: 6px 12px; min-height: 48px; cursor: pointer; }
-.nai-opt input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
-.nai-opt.nai-off { cursor: default; }
-.nai-opt.nai-off span.nai-opt-name { color: var(--text-2); }
-.nai-opt small { color: var(--text-2); font-size: 0.85rem; }
+/* a field with Paste inside it */
+.nai-box { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 0; border: 1px solid rgba(139, 148, 158, 0.45); border-radius: 10px; background: var(--bg); }
+.nai-box:focus-within { border-color: var(--accent-2); }
+.nai-box:has(.nai-input:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.nai-box .nai-input { flex: 1 1 auto; min-height: 48px; border: 0; background: none; outline: none; }
+.nai-box-t { align-items: flex-start; }
+.nai-box-t textarea.nai-input { min-height: 116px; resize: none; }
+.nai-paste { flex: none; min-height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: rgba(124, 77, 255, 0.2); color: #C9B6FF; font: 600 0.94rem/1 var(--text-font, Inter, sans-serif); cursor: pointer; }
+.nai-box-t .nai-paste { margin-top: 11px; }
+.nai-paste:hover { background: rgba(124, 77, 255, 0.32); }
+.nai-assure { display: flex; gap: 10px; color: #C9D1D9; font-size: 0.92rem; line-height: 1.45; }
+.nai-assure .nai-ico { margin: 1px 0 0 2px; }
+.nai-steps { list-style: none; margin: 0; padding: 0; counter-reset: st; }
+.nai-steps li { display: flex; align-items: center; gap: 12px; padding: 7px 0; color: var(--text); font-size: 1rem; line-height: 1.4; counter-increment: st; }
+.nai-steps li::before { content: counter(st); flex: none; width: 28px; height: 28px; border-radius: 50%; background: rgba(124, 77, 255, 0.2); color: #B79CFF; font: 700 1.06rem/28px var(--display); text-align: center; }
+.nai-players.rows40 { background: var(--surface); }
 
 /* messages */
 .nai-msg { color: #FF7B72; font-size: 0.92rem; }
 .nai-msg:empty { display: none; }
-.nai-head + .nai-msg { margin: 0 0 14px; }   /* sign out failed */
 .nai-note { color: var(--text-2); font-size: 0.9rem; overflow-wrap: anywhere; }
-.nai-unmatched { background: var(--card); border-radius: 8px; padding: 10px 12px; font-size: 0.93rem; display: flex; flex-direction: column; gap: 6px; }
 .nai-unmatched ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .nai-gbtn { min-height: 44px; display: flex; align-items: center; color-scheme: light; }  /* light here: a dark page (site.css color-scheme: dark) gives Google's cross-origin iframe an opaque white canvas, the white band behind the button (12/20) */
 .nai-gbtn-na { color: var(--text-2); }
 
-/* Your players, tonight */
-.nai-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin: 4px 0 18px;
-  display: flex; flex-direction: column; gap: 12px; }
-.nai-panel h2 { font-size: 1.5rem; margin: 0; }
+/* Your players, on Home and Tonight: the app's groups in spec 40's rows (D-348) */
+.nai-panel { margin: 4px 0 24px; }
+.nai-panel > * + * { margin-top: 12px; }
+.nai-panel h2 { font-size: 1.75rem; margin: 0; }
 .nai-panel h2::after { display: none; }
-.nai-panel .nai-sub { margin-top: 2px; }
-.nai-grp { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin: 4px 0 -4px; }
-.nai-grp.move { color: #F0A35E; } .nai-grp.play { color: #3FB950; } .nai-grp.none { color: var(--text-2); }
-.nai-pl { background: var(--card); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
-.nai-pl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.nai-pl-name { color: var(--text); font-weight: 700; text-decoration: none; min-height: 24px; overflow-wrap: anywhere; }
-a.nai-pl-name:hover { text-decoration: underline; }
-.nai-pl-game { color: var(--text-2); font-size: 0.82rem; white-space: nowrap; }
-.nai-pl-st { font-weight: 600; font-size: 0.92rem; }
-.nai-pl-st.out { color: #FF7B72; } .nai-pl-st.doubtful { color: #FFA657; } .nai-pl-st.questionable { color: #E3B341; }
-.nai-pl-st.ok { color: #3FB950; } .nai-pl-st.quiet { color: var(--text-2); }
-.nai-pl-line { color: var(--text-2); font-size: 0.85rem; }
-.nai-pl-sits { font-size: 0.92rem; color: var(--text-2); }
-.nai-pl-sits a { color: var(--accent-2); }
-.nai-pl-sits b, .nai-pl-sits .g { color: var(--text); }
-.nai-pl-add { display: inline-flex; align-items: center; min-height: 44px; }
-.nai-more { color: var(--text-2); font-size: 0.9rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.nai-empty { margin: 0; }
+.nai-grp { margin: 0; font: 800 1.25rem/1 var(--display); text-transform: uppercase; color: var(--text-2); }
+.nai-panel > * + .nai-grp, .nai-tabpanel > * + .nai-grp { margin-top: 22px; }
+.nai-grp.hurt { color: #FF7B72; } .nai-grp.play { color: #56D364; }
+.nai-instead { display: flex; align-items: center; justify-content: space-between; min-height: 46px; margin-top: 10px; padding: 0 12px; border-radius: 10px;
+  background: rgba(139, 148, 158, 0.1); color: var(--text); font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+.nai-instead::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 3px; border: solid var(--text-2); border-width: 1.8px 1.8px 0 0; transform: rotate(45deg); }
+.nai-instead:hover { color: var(--accent-2); }
+.nai-names { padding: 0 0 16px; color: var(--text); overflow-wrap: anywhere; }
+@media (min-width: 860px) {   /* two across, each row's line over its own column */
+  .nai-panel .rows40 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; }
+  .nai-panel .rows40 > li:nth-child(2) { border-top: 0; }
+}
+.nai-sync-cta { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
 .nai-sync-cta h2 { font-size: 1.35rem; }
-.nai-panel .nai-sync-btn, .nai-sync-cta .nai-btn { align-self: flex-start; }
 
-@media (max-width: 380px) { .nai-pl-top { flex-direction: column; gap: 2px; } .nai-inline { flex-direction: column; } }
-.nai-stack[hidden], .nai-panel [hidden] { display: none; }
 .nai-linkbtn { white-space: nowrap; }
 /* 390px: the button must not push "Naismith AI" onto two lines; at larger text the name may wrap, never run under the button */
 @media (max-width: 599px) {
@@ -123,17 +164,9 @@ a.nai-pl-name:hover { text-decoration: underline; }
 /* Fantrax Secret ID: a text field shown as dots (type=password would make the browser offer to save it) */
 .nai-secret { -webkit-text-security: disc; text-security: disc; }
 
-/* Spec 18: a team's players (after a link, Show players), Fantrax help, Tonight's team tabs */
-.nai-added { font-weight: 700; font-size: 1.05rem; color: var(--text); }
-.nai-plist-box { display: flex; flex-direction: column; gap: 10px; }
-.nai-plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.nai-show { align-self: flex-start; padding: 0; }
-.nai-card [hidden] { display: none; }
-.nai-fxhelp { background: var(--card); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.nai-card h3.nai-legend, .nai-fxhelp h3 { margin: 0; font-size: 0.95rem; text-transform: none; letter-spacing: 0; }
-.nai-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; color: var(--text); font-size: 0.95rem; }
+/* Spec 18: Tonight's team tabs */
 .nai-tabs { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  margin: 0 -4px; padding: 2px 4px 4px; }
+  margin: 0 -4px; padding: 14px 4px 4px; }
 .nai-tabs::-webkit-scrollbar { display: none; }
 .nai-tab { font: inherit; font-size: 0.92rem; font-weight: 600; color: var(--text-2); background: var(--card); cursor: pointer;
   border: 1px solid var(--border); border-radius: 999px; min-height: 44px; padding: 6px 14px; white-space: nowrap; flex: none; max-width: 80vw;
@@ -141,7 +174,7 @@ a.nai-pl-name:hover { text-decoration: underline; }
 .nai-tab:hover { color: var(--text); }
 .nai-tab[aria-selected="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
 .nai-tab:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.nai-tabpanel { display: flex; flex-direction: column; gap: 12px; }
+.nai-tabpanel > * + * { margin-top: 12px; }
 .nai-tabpanel:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; border-radius: 6px; }
 .nai-card a.nai-btn { color: var(--text); text-decoration: none; }
 .nai-card a.nai-btn-primary { color: #fff; }

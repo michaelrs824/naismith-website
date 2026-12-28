@@ -191,7 +191,7 @@
   // or null when the answer left him out (not found). A call that fails adds no keys, so its players show no word
   // (never a false "No injury reported"); null instead of a map when no call answered at all.
   // Answers are kept 60 s on this page (and a call in flight is shared), so redraws do not ask again.
-  var ST_TTL = 60000, stCache = {}, stPending = {};
+  var ST_TTL = 60000, stCache = {}, stPending = {}, LOOK = null;   // LOOK: where his photo and his team's color come from, for feed.js's useLook
   function statusFor(names) {
     var seen = {}, list = (names || []).filter(function (n) {
       var k = typeof n === 'string' ? nameKey(n) : '';
@@ -208,6 +208,7 @@
         .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
         .then(function (d) {
           if (!d || !Array.isArray(d.players)) return;   // no answer: nothing is known about these players
+          if (d.images === true) LOOK = {look_e: true, image_base: d.image_base, logo_base: d.logo_base, team_colors: Object.assign(LOOK ? LOOK.team_colors : {}, d.team_colors || {})};
           var at = Date.now(), got = {};
           d.players.forEach(function (p) {
             if (!p || typeof p.player !== 'string') return;
@@ -227,15 +228,21 @@
       return any || !list.length ? out : null;
     });
   }
-  // the player pages' answer words for one status row ("No · Out" ... "No injury reported"); '' when the feed did not
-  // answer for him (row null or undefined): no word rather than a guess
-  function statusWord(row) {
-    if (!row || typeof row !== 'object') return '';
-    var s = row.status;
-    return t({out: 'r_ans_out', doubtful: 'r_ans_doubtful', questionable: 'r_ans_questionable', probable: 'r_ans_probable',
-      available: 'r_ans_available'}[s] || 'r_ans_none');
+  // Nobody has ruled on him for his next game yet (Tonight's own rule)
+  function noRuling(s) { return !!s && (s.no_ruling_yet === true || s.next_game_status === 'not yet reported'); }
+  // His status as a badge, the injury and how long it lasts on its tint, as everywhere on the site (spec 40). s: his row of
+  // the status feed or of Tonight's ({status, injury, timeline or duration, ...}). '' when there is nothing to say: no answer
+  // about him, or no injury. Needs feed.js.
+  function statusTag(s) {
+    var F = window.NaismithFeed; if (!F || !s || typeof s !== 'object') return '';
+    var st = String(s.status || '').toLowerCase(), k = st === 'questionable' && s.probable ? 'probable' : st;
+    var w = {out: ['n_out', 'out'], doubtful: ['n_doubtful', 'dbt'], questionable: ['n_questionable', 'gtd'], probable: ['n_probable', 'ok']}[k];
+    var hurt = /^not reported$/i.test(s.injury || '') ? '' : s.injury || '', stale = s.stale ? F.tag(t('r_ans_no_report')) : '';
+    if (w && noRuling(s)) return F.badge(t('n_no_ruling'), 'quiet', hurt);
+    if (!w) return stale;
+    var len = k === 'out' || k === 'doubtful' ? F.timelineWords({duration: s.duration || s.timeline, out_length: s.out_length, reevaluation_was_due: s.reevaluation_was_due}) : '';
+    return F.badge(t(w[0]), w[1], hurt, len) + stale;
   }
-
   // ---- Tonight's tab and "the leagues changed" (spec 18) ----
   // naismith.tonightTab: the last Tonight tab used on this browser, "all" or a link_id (the opaque id /me/roster returns).
   // naismith.rosterAt: a time stamp set when a league is linked or unlinked, so a Tonight page open in another tab
@@ -258,9 +265,9 @@
   function rosterChanged(who) { try { localStorage.setItem(CHANGED_KEY, Date.now() + (who ? '-who' : '')); } catch (e) {} }
   function isWho(e) { return /-who$/.test(e.newValue || ''); }
 
-  // The header's button on every page (spec 32): "Sign in" to the account page; signed in, "Your players" to Tonight's team
-  // tabs. From 600px it is the header's one filled button, in Follow on X's place (that link is then in More); on a phone it
-  // sits before the search icon, as a person icon once signed in: the words ran into the site's name.
+  // The header's button on every page (spec 32): "Sign in" to the account page; signed in, a person icon to the same page,
+  // his leagues and his account, on a phone and on a computer alike (D-374). From 600px it stands at the right, in Follow on
+  // X's place (that link is then in More), "Sign in" as the header's one filled button; on a phone before the search icon.
   // state: 'in', 'out', or '' to take it away again.
   var ICON = '<svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg>';
   function header(state) {
@@ -269,15 +276,15 @@
     if (hdr.getAttribute('data-nai') === state) return;
     Array.prototype.forEach.call(hdr.querySelectorAll('.nai-hdr'), function (a) { a.parentNode.removeChild(a); });
     if (!state) return hdr.removeAttribute('data-nai');
-    var label = t(state === 'in' ? 'n_your_players' : 's1'), href = state === 'in' ? '/tonight.html#mine' : '/account.html';
-    var here = state === 'out' && /^\/account(\.html)?$/.test(location.pathname) ? 'page' : null;
-    var wide = h('a', {class: 'nav-follow nai-hdr nai-hdr-d', href: href, 'aria-current': here}, label);
-    if (follow) follow.parentNode.insertBefore(wide, follow); else hdr.appendChild(wide);
-    if (tools) {
-      var small = h('a', {class: 'hdr-btn nai-hdr nai-hdr-m' + (state === 'in' ? ' nai-hdr-in' : ''), href: href, 'aria-current': here, 'aria-label': state === 'in' ? label : null});
-      if (state === 'in') small.innerHTML = ICON; else small.appendChild(h('span', null, label));   // static markup only
-      tools.insertBefore(small, tools.firstChild);
+    var here = /^\/account(\.html)?$/.test(location.pathname) ? 'page' : null;
+    function link(cls) {
+      var a = h('a', {class: cls + (state === 'in' ? ' nai-hdr-in' : ''), href: '/account.html', 'aria-current': here, 'aria-label': state === 'in' ? t('s12') : null});
+      if (state === 'in') a.innerHTML = ICON; else a.appendChild(h('span', null, t('s1')));   // static markup only
+      return a;
     }
+    var wide = link('nav-follow nai-hdr nai-hdr-d');
+    if (follow) follow.parentNode.insertBefore(wide, follow); else hdr.appendChild(wide);
+    if (tools) tools.insertBefore(link('hdr-btn nai-hdr nai-hdr-m'), tools.firstChild);
     hdr.setAttribute('data-nai', state);
   }
   // site-sync.css, once; done runs when it is there (or has failed), so nothing of ours shows without its look
@@ -305,7 +312,7 @@
     config: C, t: t, h: h, clear: clear, linked: linked, request: request, errorText: errorText,
     getCode: getCode, setCode: setCode, forgetCode: forgetCode, takeUrlCode: takeUrlCode,
     etTime: etTime, etDate: etDate, etDay: etDay, etWhen: etWhen, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
-    leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusWord: statusWord,
+    leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusTag: statusTag, noRuling: noRuling, look: function () { return LOOK; },
     getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, isWho: isWho, header: header, css: css, me: me, CHANGED_KEY: CHANGED_KEY
   };
 })();
