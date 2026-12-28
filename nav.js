@@ -222,3 +222,15 @@ document.addEventListener('click', function (e) {
     navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { say('Copied'); }, function () { say('Press and hold to copy'); });
   } catch (err) { say('Press and hold to copy'); }
 });
+
+/* Sign in and league sync, for testers (spec 32; D-65). The one gate for every page, the server's included: only a browser
+   holding a tester code loads these files; everyone else makes no new request and sees the page as it is. At launch the
+   check comes out here. Account pages load the files themselves. */
+(function () {
+  try { if (!localStorage.getItem('naismith.tester')) return; } catch (e) { return; }
+  if (window.NaiSync || !document.querySelector('.site-header')) return;
+  var tonight = /^\/tonight(\.html)?$/.test(location.pathname);
+  ['site-sync-config.js', 'site-sync-strings.js', 'site-sync-core.js', tonight ? 'site-sync-tonight.js' : 'site-sync-entry.js'].forEach(function (f) {
+    var s = document.createElement('script'); s.src = '/' + f; s.async = false; document.body.appendChild(s);
+  });
+})();

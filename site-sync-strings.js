@@ -122,6 +122,10 @@ window.NAI_STRINGS = {
   r_tonights_games: "Tonight's games",            // menu name (wording guide)
   r_your_players: "Your players, tonight.",       // app batch 4, approved 12/1
   r_sync_a_league: "Sync a league",               // app batch 4
+  // the header once signed in, and the home page's list with synced teams (Michael 12/17, spec 32 section 7)
+  n_your_players: "Your players",
+  e_players_load: "Couldn't load your players. Try again in a minute.",   // the home page's own line
+  n_link_line: "Link your league and get answers for your own team.",   // the home page's card (D-155)
   r_who_to_add: "Who to add instead",             // app batch 4
   r_not_available: "Not available yet",           // app batch 4
   r_needs_a_move: "Needs a move",                 // app home sections

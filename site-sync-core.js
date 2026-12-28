@@ -1,4 +1,4 @@
-/* League sync (desk D-65): what the account pages and the Tonight add-on share.
+/* League sync (desk D-65): what the account pages, the header's button and the Tonight add-on share.
    - the tester code (kept in localStorage, sent as X-Tester-Code, can be forgotten)
    - one request helper for the API: JSON, credentials and the CSRF header for /auth and /me, a 15 s limit
    - plain-sentence error mapping (the server's own messages are dropped, never shown)
@@ -258,14 +258,47 @@
   function rosterChanged(who) { try { localStorage.setItem(CHANGED_KEY, Date.now() + (who ? '-who' : '')); } catch (e) {} }
   function isWho(e) { return /-who$/.test(e.newValue || ''); }
 
-  // The header's account link. On a phone "My leagues" is a person icon (spec 32): the words ran into the site's name.
-  // The words stay in the link for a screen reader; site-sync.css shows one or the other.
-  function headerLink(a, label) {
-    if (a.getAttribute('data-label') === label) return;
-    a.setAttribute('data-label', label);
-    a.classList.toggle('nai-hdr-in', label === t('s12'));
-    a.innerHTML = label === t('s12') ? '<svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><span></span>' : '<span></span>';
-    a.querySelector('span').textContent = label;
+  // The header's button on every page (spec 32): "Sign in" to the account page; signed in, "Your players" to Tonight's team
+  // tabs. From 600px it is the header's one filled button, in Follow on X's place (that link is then in More); on a phone it
+  // sits before the search icon, as a person icon once signed in: the words ran into the site's name.
+  // state: 'in', 'out', or '' to take it away again.
+  var ICON = '<svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg>';
+  function header(state) {
+    var hdr = document.querySelector('.site-header'); if (!hdr) return;
+    var tools = hdr.querySelector('.hdr-tools'), follow = hdr.querySelector('.nav-follow:not(.nai-hdr)');
+    if (hdr.getAttribute('data-nai') === state) return;
+    Array.prototype.forEach.call(hdr.querySelectorAll('.nai-hdr'), function (a) { a.parentNode.removeChild(a); });
+    if (!state) return hdr.removeAttribute('data-nai');
+    var label = t(state === 'in' ? 'n_your_players' : 's1'), href = state === 'in' ? '/tonight.html#mine' : '/account.html';
+    var here = state === 'out' && /^\/account(\.html)?$/.test(location.pathname) ? 'page' : null;
+    var wide = h('a', {class: 'nav-follow nai-hdr nai-hdr-d', href: href, 'aria-current': here}, label);
+    if (follow) follow.parentNode.insertBefore(wide, follow); else hdr.appendChild(wide);
+    if (tools) {
+      var small = h('a', {class: 'hdr-btn nai-hdr nai-hdr-m' + (state === 'in' ? ' nai-hdr-in' : ''), href: href, 'aria-current': here, 'aria-label': state === 'in' ? label : null});
+      if (state === 'in') small.innerHTML = ICON; else small.appendChild(h('span', null, label));   // static markup only
+      tools.insertBefore(small, tools.firstChild);
+    }
+    hdr.setAttribute('data-nai', state);
+  }
+  // site-sync.css, once; done runs when it is there (or has failed), so nothing of ours shows without its look
+  function css(done) {
+    var l = document.getElementById('nai-css');
+    if (!l) {
+      l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site-sync.css'; l.id = 'nai-css';
+      l.addEventListener('load', function () { l.setAttribute('data-ready', ''); }); l.addEventListener('error', function () { l.setAttribute('data-ready', ''); });
+      document.head.appendChild(l);
+    }
+    if (l.hasAttribute('data-ready')) return done();
+    l.addEventListener('load', done); l.addEventListener('error', done);
+  }
+  // Who is signed in: GET /me/roster (200: the leagues, 401: nobody, anything else: no answer), shared while it is on its way.
+  // fresh: somebody signed in or out, or this page came back: an answer to an older question would name the person before
+  var asking = null;
+  function me(fresh) {
+    if (!asking || fresh) {
+      var mine = asking = request('GET', '/me/roster').then(function (r) { if (asking === mine) asking = null; return r; });
+    }
+    return asking;
   }
 
   window.NaiSync = {
@@ -273,6 +306,6 @@
     getCode: getCode, setCode: setCode, forgetCode: forgetCode, takeUrlCode: takeUrlCode,
     etTime: etTime, etDate: etDate, etDay: etDay, etWhen: etWhen, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
     leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusWord: statusWord,
-    getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, isWho: isWho, headerLink: headerLink, CHANGED_KEY: CHANGED_KEY
+    getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, isWho: isWho, header: header, css: css, me: me, CHANGED_KEY: CHANGED_KEY
   };
 })();

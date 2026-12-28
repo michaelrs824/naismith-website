@@ -2,18 +2,18 @@
    Uses the site's own colours and fonts (site.css variables); loaded only by the account pages and, for testers,
    injected by the Tonight add-on. Every class starts with nai-. */
 
-/* header link to the account (added by the pages, never part of nav.js) */
-.nai-hdr-link { color: var(--text); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center;
-  min-height: 44px; padding: 0 10px; border-radius: 10px; }
-.nai-hdr-link:hover { background: var(--surface); }
-.nai-hdr-link:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
-.nai-hdr-link[hidden] { display: none; }
-.site-header .nai-hdr-link-m { display: none; }
-@media (max-width: 599px) {
-  .site-header .nai-hdr-link-m { display: inline-flex; }
-  .site-header .nai-hdr-link-d { display: none; }
-}
-@media (min-width: 600px) { .site-header .topnav .nai-hdr-link-d { padding: 0 12px; font-size: 0.92rem; } }
+/* The header's button (spec 32; drawn by N.header in site-sync-core.js): Sign in, or Your players once signed in. From 600px
+   it is the header's one filled button at the right, in Follow on X's place; that link moves into More. */
+.site-header[data-nai] .nav-follow:not(.nai-hdr) { display: none; }
+.site-header[data-nai] .nav-more-menu .nav-more-x { display: block; }
+.site-header .nai-hdr-d { display: inline-flex; margin-left: auto; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px;
+  background: var(--accent, #6C3CE1); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+.site-header .nai-hdr-d:hover { filter: brightness(1.08); }
+.site-header .nai-hdr-d:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.site-header .nai-hdr-m span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 11px; border-radius: 9px;
+  border: 1px solid rgba(139, 148, 158, 0.5); font-size: min(0.9rem, 17px); white-space: nowrap; }
+.site-header .nai-hdr-m { padding: 0 2px; }
+@media (max-width: 599px) { .site-header .nai-hdr-d { display: none; } }
 
 /* page */
 .nai-page { max-width: 640px; padding-bottom: 8px; }
@@ -110,19 +110,15 @@ a.nai-pl-name:hover { text-decoration: underline; }
 
 @media (max-width: 380px) { .nai-pl-top { flex-direction: column; gap: 2px; } .nai-inline { flex-direction: column; } }
 .nai-stack[hidden], .nai-panel [hidden] { display: none; }
-.nai-linkbtn, .nai-hdr-link { white-space: nowrap; }
-@media (max-width: 599px) { .site-header .nai-hdr-link-m { padding: 0 6px; font-size: 0.95rem; } }
-/* 390px: the account link must not push "Naismith AI" onto two lines */
+.nai-linkbtn { white-space: nowrap; }
+/* 390px: the button must not push "Naismith AI" onto two lines; at larger text the name may wrap, never run under the button */
 @media (max-width: 599px) {
-  .site-header .brand-name { white-space: nowrap; font-size: 1.15rem; }
-  .site-header .brand { gap: 8px; }
-  .site-header .nai-hdr-link-m { padding: 0 4px; font-size: 0.85rem; }
-  .site-header .nai-hdr-link-m.nai-hdr-in { width: 44px; padding: 0; justify-content: center; }
-  .site-header .nai-hdr-link-m.nai-hdr-in span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .site-header[data-nai] .brand-name { font-size: min(1.15rem, 22px); line-height: 1.1; }
+  .site-header[data-nai] .brand { gap: 8px; }
+  .site-header[data-nai] .hdr-btn { font-size: min(1rem, 18px); }
 }
-.nai-hdr-link-d .hdr-ico { display: none; }
-/* the narrowest phones: the Menu button shows its three lines alone (its word stays for a screen reader), so the link clears the name */
-@media (max-width: 360px) { .site-header .nav-menu-btn { font-size: 0; gap: 0; } }
+/* the narrowest phones: the Menu button shows its three lines alone (its word stays for a screen reader), so the button clears the name */
+@media (max-width: 374px) { .site-header[data-nai] .nav-menu-btn { font-size: 0; gap: 0; } }
 
 /* Fantrax Secret ID: a text field shown as dots (type=password would make the browser offer to save it) */
 .nai-secret { -webkit-text-security: disc; text-security: disc; }
@@ -149,3 +145,17 @@ a.nai-pl-name:hover { text-decoration: underline; }
 .nai-tabpanel:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; border-radius: 6px; }
 .nai-card a.nai-btn { color: var(--text); text-decoration: none; }
 .nai-card a.nai-btn-primary { color: #fff; }
+
+/* Spec 32: Your players' heading with My leagues at its right; the home page's list and card */
+.nai-yp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.nai-yp-head .nai-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+.nai-yp-head .nai-link:hover { text-decoration: underline; }
+.nai-home #mine .sec-head, .nai-home-all #mine-list { display: none; }   /* his teams' list takes their place; "All their news" stays, close under the starred players */
+.nai-home #nai-tonight .nai-panel { margin-bottom: 10px; }
+.nai-home #mine { margin: 0 0 24px; padding: 0; }
+.nai-link-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 12px; padding: 14px 16px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+#main > .nai-link-card { margin: 0 0 32px; }   /* nobody starred: it stands where the section would */
+.nai-link-card p { flex: 1 1 18rem; margin: 0; color: var(--text); font-size: 0.98rem; }
+.nai-link-card .nai-btn { flex: 0 0 auto; }
+@media (max-width: 599px) { .nai-link-card .nai-btn { flex: 1 1 100%; } }

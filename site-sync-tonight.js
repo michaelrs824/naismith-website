@@ -1,30 +1,17 @@
-/* League sync (desk D-65): "Your players, tonight" on tonight.html. Loaded only for a browser that holds a tester code
-   (see the loader in tonight.html). Does nothing unless the API serves sign-in (GET /me/roster answers 200 or 401). */
+/* League sync (desk D-65): "Your players, tonight" on tonight.html, and on the home page once a league is linked (spec 32:
+   the same rows in the same order; site-sync-entry.js loads it there). Loaded only for a browser that holds a tester code
+   (the gate is in nav.js). Does nothing unless the API serves sign-in (GET /me/roster answers 200 or 401). */
 (function () {
   'use strict';
   var N = window.NaiSync, F = window.NaismithFeed, W = window.NaismithWatch;
   if (!N || !F || !W) return;
   var h = N.h, t = N.t, C = N.config, TAPI = C.TONIGHT_API;
+  var HOME = /^\/(index\.html)?$/.test(location.pathname);
   var mode = null, acct = null, tonight = null, statusByKey = {}, panel = null, cta = null;
 
   function json(url) {
     return fetch(url, {cache: 'no-store'}).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
   }
-  function ensureCss() {
-    if (document.getElementById('nai-css')) return;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site-sync.css'; l.id = 'nai-css';
-    document.head.appendChild(l);
-  }
-  function headerLinks(label) {
-    var hdr = document.querySelector('.site-header'); if (!hdr) return;
-    [['.hdr-tools', 'nai-hdr-link-m', true], ['.topnav', 'nai-hdr-link-d', false]].forEach(function (x) {
-      var host = hdr.querySelector(x[0]), a = hdr.querySelector('.' + x[1]);
-      if (!host) return;
-      if (!a) { a = h('a', {class: 'nai-hdr-link ' + x[1], href: '/account.html'}); x[2] ? host.insertBefore(a, host.firstChild) : host.appendChild(a); }
-      N.headerLink(a, label);
-    });
-  }
-
   // ---- what tonight's feed says about a player ----
   function key(n) { return W.key(n); }
   function index() {
@@ -343,8 +330,12 @@
       sub.textContent = [t('s33', {leagues: N.listJoin(ls)}), at ? t('s34', {time: at}) : ''].filter(Boolean).join(' · ');
     }
     stamp(lgs);
-    var out = h('div', {class: 'nai-panel'}, h('div', null, h('h2', {id: 'nai-yp'}, t('r_your_players')), ls.length ? sub : null));
+    // My leagues is one tap from here: the header's button leads to this list, not to the account page (spec 32 section 7)
+    var out = h('div', {class: 'nai-panel'}, h('div', null, h('div', {class: 'nai-yp-head'}, h('h2', {id: 'nai-yp'}, t(HOME ? 'n_your_players' : 'r_your_players')),
+      ls.length ? h('a', {class: 'nai-link', href: '/account.html'}, t('s12')) : null), ls.length ? sub : null));
     if (!ls.length) out.appendChild(h('a', {class: 'nai-btn nai-btn-start', href: '/account.html'}, t('s21')));
+    // tonight's games didn't load: no row could say who plays, but My leagues stays one tap away
+    if (!tonight) { if (ls.length) out.appendChild(h('p', {class: 'nai-msg'}, t('e_players_load'))); return out; }
     if (lgs.length >= 2) drawTabs(out, lgs, ix, stamp);
     else drawList(out, accountEntries(), ix, lgs);
     // starred players: their own section under the tabs, the same on every tab
@@ -369,10 +360,23 @@
     return frag;
   }
 
+  // The home page's own Your players: its heading goes while the teams are shown, its list too when they carry the stars
+  function homeList(on) {
+    if (!HOME) return;
+    document.documentElement.classList.toggle('nai-home', on);
+    document.documentElement.classList.toggle('nai-home-all', on && !!tonight);
+  }
+  function wipe() { var box = document.getElementById('nai-tonight'); if (box) N.clear(box); homeList(false); }
+  function wantsMine() { return !HOME && location.hash === '#mine'; }
+  var toMine = wantsMine();
   function render() {
     var host = document.querySelector('#main .hero'); if (!host) return;
     var box = document.getElementById('nai-tonight');
     if (!box) { box = h('div', {id: 'nai-tonight'}); host.parentNode.insertBefore(box, host.nextSibling); }
+    // the home page keeps its own Your players and the Sync a league card (site-sync-entry.js) for everyone without a linked league
+    var mine = !HOME || (mode === 'in' && acct && (acct.leagues || []).length);
+    homeList(!!mine);
+    if (!mine) return N.clear(box);
     var a = document.activeElement, onTab = a && box.contains(a) && a.getAttribute('role') === 'tab',
       onShow = a && box.contains(a) && /^nai-show-/.test(a.id) ? a.id : '';
     N.clear(box);
@@ -380,6 +384,7 @@
     box.appendChild(mode === 'in' ? drawSigned() : drawOut());
     if (onTab) { var sel = box.querySelector('[role="tab"][aria-selected="true"]'); if (sel) sel.focus(); }   // the 2-minute redraw keeps the focus
     if (onShow) { var sh = document.getElementById(onShow); if (sh) sh.focus(); }
+    if (toMine) { toMine = false; box.scrollIntoView(); }   // the header's button: /tonight.html#mine opens at this list
   }
 
   // ---- data ----
@@ -439,16 +444,21 @@
       statusByKey = fresh;
     });
   }
+  // the header's button and, on the home page, the Sync a league card follow what this script learns
+  function tell() {
+    N.header(mode);
+    if (HOME) document.dispatchEvent(new CustomEvent('nairoster', {detail: {state: mode, leagues: ((acct && acct.leagues) || []).length}}));
+  }
   var seq = 0;
   function refresh() {
     var my = ++seq;
     return Promise.all([json(TAPI + '/public/tonight'), mode === 'in' ? N.request('GET', '/me/roster') : null]).then(function (r) {
       if (my !== seq) return null;      // a newer refresh is on its way: this answer may be older than the page
       if (r[0]) tonight = r[0];
-      if (r[1] && r[1].status === 200) acct = r[1].data;
-      if (r[1] && r[1].status === 401) { mode = 'out'; acct = null; headerLinks(t('s1')); }
+      if (r[1] && r[1].status === 200) { acct = r[1].data; tell(); }
+      if (r[1] && r[1].status === 401) { mode = 'out'; acct = null; wipe(); tell(); }   // the session ended: his teams go now, whatever else loads
       return starredStatus().then(function () { return true; });   // after the two above: the bench names depend on them
-    }).then(function (ok) { if (ok && my === seq && tonight) render(); });
+    }).then(function (ok) { if (ok && my === seq && (tonight || mode === 'in')) render(); });
   }
   // A league linked or unlinked on the account page (spec 18): that change shows here without a reload. Another tab
   // sets naismith.rosterAt (its storage event reaches this one); going Back restores this page from the back-forward
@@ -460,18 +470,24 @@
     if (mode !== 'out') return;
     N.request('GET', '/me/roster').then(function (res) {
       if (my !== wakes) return;      // somebody signed in or out since
-      if (res.status === 200 && res.data) { mode = 'in'; acct = res.data; headerLinks(t('s12')); }
+      if (res.status === 200 && res.data) { mode = 'in'; acct = res.data; tell(); }
       refresh();
     });
   }
 
-  N.request('GET', '/me/roster').then(function (res) {
-    if (res.status !== 200 && res.status !== 401) return;   // not served: the page stays exactly as it is
+  // No answer after a moment: Sign in, and the button follows the answer when it comes
+  var slow = HOME ? 0 : setTimeout(function () { if (!mode) N.css(function () { if (!mode) N.header('out'); }); }, 1200);
+  N.me().then(function (res) {
+    clearTimeout(slow);
+    if (res.status !== 200 && res.status !== 401) return;   // not served: the page stays as it is
     mode = res.status === 200 ? 'in' : 'out';
     acct = res.status === 200 ? res.data : null;
-    ensureCss();
-    headerLinks(mode === 'in' ? t('s12') : t('s1'));
+    N.css(function () { N.header(mode); });
     refresh();
+    window.addEventListener('hashchange', function () {
+      var box = document.getElementById('nai-tonight');
+      if (wantsMine() && box && box.firstChild) box.scrollIntoView();
+    });
     setInterval(refresh, 120000);
     window.addEventListener('storage', function (e) {
       if (e.key !== N.CHANGED_KEY) return;
@@ -481,7 +497,7 @@
     // LT-03: the page the browser keeps for Back holds nobody's players; they are read again when it comes back
     function forget() {
       acct = null; statusByKey = {}; openLists = {}; seq++; statusSeq++; wakes++;   // an answer still on its way is dropped too
-      var box = document.getElementById('nai-tonight'); if (box) N.clear(box);
+      wipe();
     }
     window.addEventListener('pagehide', function (e) { if (e.persisted) forget(); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });

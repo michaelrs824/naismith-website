@@ -1,5 +1,5 @@
 /* League sync (desk D-65): the few values that change at launch. Nothing here is user data.
-   Loaded only by the account pages and, for testers, by the Tonight add-on. */
+   Loaded only by the account pages and, for testers, on every page (the gate is in nav.js). */
 window.NAI_SYNC_CONFIG = {
   // Google Identity Services web client ID (public). If it is ever empty, the sign-in screen shows
   // "Not available yet" in place of Google's button and no Google script is loaded.

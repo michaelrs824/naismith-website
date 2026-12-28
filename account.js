@@ -20,14 +20,6 @@
     feed = null; found = null; sleeperUser = ''; replacing = null; openCards = {}; gsiBusy = false; forgetFx();
   }
 
-  function setHeader(label) {
-    ['hdr-acct-m', 'hdr-acct-d'].forEach(function (id) {
-      var a = document.getElementById(id);
-      if (!a) return;
-      N.headerLink(a, label || '');
-      a.hidden = !label;
-    });
-  }
   function title(text) { document.title = text + ' · Naismith AI'; }
   function cut40(s) { return Array.from(String(s)).slice(0, 40).join('').trim(); }   // by code points: never splits an emoji
   // a 401 on any account call: the session ended, so back to the sign-in screen
@@ -65,7 +57,7 @@
         if (page === 'delete') { location.replace('/account.html'); return; }
         return signInView();
       }
-      setHeader('');
+      N.header('');
       // Flag off and no valid tester code: the API answers 401 without CORS headers, which a credentialed fetch reports
       // as status 0 (as does being offline). Without a saved code that is "not available"; with one, also, plus Retry.
       var na = res.status === 404 || (res.status === 0 && !N.getCode());
@@ -84,7 +76,7 @@
   // ---- sign in (screen 2) ----
   function signInView() {
     forget();   // signed out or expired
-    setHeader(t('s1')); title(t('s1'));
+    N.header('out'); title(t('s1'));
     var box = h('div', {class: 'nai-gbtn'}), err = msg();
     show(
       h('h1', null, t('s1')),
@@ -214,7 +206,7 @@
     var linkId = answer && answer.link && answer.link.link_id;
     var lg = leagues().filter(function (l) { return l.link_id === linkId; })[0] ||
       Object.assign({}, (answer && answer.link) || {}, {roster: (answer && answer.roster) || {}});
-    setHeader(t('s12')); title(N.leagueName(lg));
+    N.header('in'); title(N.leagueName(lg));
     var n = ((lg.roster && lg.roster.players) || []).filter(function (p) { return p && p.matched_player; }).length;
     var go = h('a', {class: 'nai-btn nai-btn-primary', href: '/tonight.html'}, t('n_to_tonight'));
     // Tonight opens on this team however the link is opened (tap, middle-click, new tab): the tab is set now
@@ -308,7 +300,7 @@
   }
 
   function leaguesView() {
-    setHeader(t('s12')); title(t('s12'));
+    N.header('in'); title(t('s12'));
     var out = h('button', {type: 'button', class: 'nai-linkbtn'}, t('s13'));
     out.addEventListener('click', function () {
       busy(out, true); say(addMsg, '');
@@ -563,7 +555,7 @@
 
   // ---- Delete account (screen 5) ----
   function deleteView() {
-    setHeader(t('s12')); title(t('s32'));
+    N.header('in'); title(t('s32'));
     var err = msg(), del = h('button', {type: 'button', class: 'nai-btn nai-btn-danger'}, t('s46'));
     del.addEventListener('click', function () {
       busy(del, true); say(err, ''); deleting = true;
@@ -574,7 +566,7 @@
         if (res.status !== 200 && look) return start();
         if (res.status !== 200) { busy(del, false); return say(err, N.errorText(res, 'delete')); }
         forget(); N.rosterChanged(true);   // other open tabs look again (LT-03)
-        setHeader(t('s1'));
+        N.header('out');
         show(h('h1', null, t('s32')), h('section', {class: 'nai-card'}, h('p', {tabindex: '-1', id: 'done'}, t('s47')),
           h('a', {href: '/tonight.html'}, t('r_tonights_games'))));
         document.getElementById('done').focus();
