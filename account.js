@@ -138,9 +138,14 @@
   function put(how, s) { try { history[how]({nai: s}, ''); } catch (e) {} }
   function go(v, more) { put('pushState', Object.assign({v: v, d: (at().d || 0) + 1}, more || {})); route(true); }
   function instead(v, more) { put('replaceState', Object.assign({v: v, d: at().d || 0}, more || {})); route(true); }
-  function goBack() { if (at().d > 0) history.back(); else instead(''); }
+  var going = 0;           // when a step back was asked for: a second tap before the browser has moved would leave the page
+  function goBack() {
+    if (afterHome || Date.now() - going < 800) return;
+    if (at().d > 0) { going = Date.now(); history.back(); } else instead('');
+  }
   // back to the first screen, however many steps in he is; then: what to open from there
   function home(then) {
+    if (afterHome) { if (then) afterHome = then; return; }   // on its way already
     var d = at().d || 0, done = then || function () { route(true); };
     if (!d) { put('replaceState', {v: '', d: 0}); return done(); }
     afterHome = done;
@@ -148,7 +153,7 @@
     history.go(-d);
   }
   function arrive() {
-    var f = afterHome; afterHome = null;
+    var f = afterHome; afterHome = null; going = 0;
     if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
     if (!feed) return start();
     if (f) return f();
