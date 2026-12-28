@@ -17,7 +17,7 @@
   }
   function forget() {
     era++;
-    feed = null; found = null; sleeperUser = ''; picked = {}; flash = null; adding = false; step++; gsiBusy = false; forgetFx();
+    feed = null; found = null; sleeperUser = ''; picked = {}; flash = null; notice = null; adding = false; step++; gsiBusy = false; forgetFx();
     afterHome = null; if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
   }
 
@@ -131,6 +131,7 @@
   // pasted text. Every screen is drawn again when it is opened, so its fields come up empty, going Back or Forward too.
   var step = 0;            // counts the screens drawn: an answer for a screen that is gone draws nothing
   var flash = null;        // an error to show on the form he is sent back to
+  var notice = null;       // one to show on the first screen: it happened after he left the screen it belongs to
   var afterHome = null, homeTimer = null;
 
   function at() { var s = null; try { s = history.state; } catch (e) {} s = s && s.nai; return s && typeof s.v === 'string' ? s : {v: '', d: 0}; }
@@ -157,6 +158,11 @@
     window.addEventListener('popstate', arrive);
     // the skip link would add a step of its own to the history: it only moves the focus here
     var skip = document.querySelector('.skip-link'), main = document.getElementById('main');
+    // the person icon, on the page it opens: to the first screen (a link to this same address would only load this screen again)
+    document.addEventListener('click', function (e) {
+      if (!feed || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest || !e.target.closest('.nai-hdr-in')) return;
+      e.preventDefault(); home();
+    });
     if (skip && main) skip.addEventListener('click', function (e) { e.preventDefault(); main.setAttribute('tabindex', '-1'); main.focus(); });
   }
 
@@ -192,6 +198,12 @@
     if (el) el.focus({preventScroll: true});
   }
 
+  // An answer that came after he left its screen: what changed shows where the leagues are listed, and what is typed elsewhere stays
+  function settle() {
+    N.rosterChanged();
+    return reload().then(function (ok) { if (ok && !afterHome && ['', 'sync', 'league'].indexOf(at().v) >= 0) redraw(); });
+  }
+  function noticed() { var m = notice ? h('p', {class: 'nai-msg', role: 'alert'}, notice) : null; notice = null; return m; }
   function leagues() { return (feed && feed.leagues) || []; }
   function league(id) { return leagues().filter(function (l) { return l.link_id === id; })[0] || null; }
   function reload() {
@@ -230,6 +242,7 @@
   function withPaste(input, next, take, err) {
     var b = h('button', {type: 'button', class: 'nai-paste'}, t('n_fx_paste'));
     b.addEventListener('click', function () {
+      if (next.disabled) return;       // a request with what was there is on its way
       say(err, '');
       function byHand() { if (input.isConnected) input.focus(); }
       var cb = navigator.clipboard, p = null;
@@ -238,7 +251,7 @@
       p.then(function (text) {
         var v = typeof text === 'string' ? take(text) : '';
         text = null;
-        if (!v || !input.isConnected) { v = null; return byHand(); }
+        if (!v || !input.isConnected || next.disabled) { v = null; return byHand(); }
         input.value = v; v = null;
         next.focus();                  // filled: no keyboard over the button that comes next
       }, byHand);
@@ -347,7 +360,7 @@
     });
     var sync = button(t('r_sync_a_league')); sync.id = 'nai-sync';
     sync.addEventListener('click', function () { go('sync'); });
-    show.apply(null, [head(t('s12')), rows, sync].concat(accountRows()));
+    show.apply(null, [head(t('s12')), noticed(), rows, sync].concat(accountRows()));
   }
   function syncView(inside) {   // inside: he has leagues and came from My leagues, where Account is
     var rows = h('section', {class: 'nai-rows', 'aria-label': t('r_sync_a_league')});
@@ -356,7 +369,7 @@
       r.addEventListener('click', function () { go(x[1], x[2] ? {p: x[2]} : null); });
       rows.appendChild(r);
     });
-    show.apply(null, [head(t('r_sync_a_league'), inside ? t('s12') : ''), rows].concat(inside ? [] : accountRows()));
+    show.apply(null, [head(t('r_sync_a_league'), inside ? t('s12') : ''), inside ? null : noticed(), rows].concat(inside ? [] : accountRows()));
   }
 
   // ---- one league: its players, Sync now or Paste again, Unlink ----
@@ -565,8 +578,8 @@
         adding = false;
         var last = failed[failed.length - 1], s = last && !all ? last.res.status : 0, down = !all && (s === 0 || s === 502 || s === 503 || s === 504);
         if (fx && !down && my === step) forgetFx();   // the last league is answered, or Fantrax refused it
+        if (my !== step) return settle();   // he left: what was added is on My leagues
         if (n) N.rosterChanged();
-        if (my !== step) return reload().then(function (ok) { if (ok && (at().v === '' || at().v === 'sync')) redraw(); });   // he left: what was added is on My leagues
         if (n === 1 && !failed.length && picks.length === 1) return afterLink(done);
         reload().then(function (ok) {
           if (ok === null || my !== step) return;
@@ -613,7 +626,7 @@
             if (!removedFirst) return no(N.errorText(res, 'add-paste'));
             N.rosterChanged();
             if (feed && feed.leagues) feed.leagues = feed.leagues.filter(function (l) { return l.link_id !== old.link_id; });   // the old team is gone
-            if (my !== step) return;
+            if (my !== step) { notice = t('e_replace_lost'); return home(); }   // he left the screen, and his team is gone: told on the first one
             var typed = {text: text, name: name};
             put('replaceState', {v: 'paste', p: p, d: at().d || 0}); route(false);   // a new team from here on; his text stays for one more try
             document.getElementById('pt').value = typed.text; document.getElementById('ln').value = typed.name;
@@ -624,7 +637,7 @@
           var answer = res.data, after = old && !removedFirst ? ask('DELETE', '/me/leagues/' + encodeURIComponent(old.link_id), {}) : Promise.resolve();
           after.then(function () {
             if (my === step) return afterLink(answer);
-            N.rosterChanged(); reload().then(function (ok) { if (ok && (at().v === '' || at().v === 'sync')) redraw(); });   // he left the screen: it is on My leagues
+            settle();   // he left the screen: it is on My leagues
           });
         });
       }

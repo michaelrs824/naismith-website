@@ -113,8 +113,9 @@ textarea.nai-input { resize: vertical; min-height: 7rem; }
 .nai-box .nai-input { flex: 1 1 auto; min-height: 48px; border: 0; background: none; outline: none; }
 .nai-box-t { align-items: flex-start; }
 .nai-box-t textarea.nai-input { min-height: 116px; resize: none; }
-.nai-paste { flex: none; min-height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: rgba(124, 77, 255, 0.2); color: #C9B6FF; font: 600 0.94rem/1 var(--text-font, Inter, sans-serif); cursor: pointer; }
+.nai-paste { position: relative; flex: none; min-height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: rgba(124, 77, 255, 0.2); color: #C9B6FF; font: 600 0.94rem/1 var(--text-font, Inter, sans-serif); cursor: pointer; }
 .nai-box-t .nai-paste { margin-top: 11px; }
+.nai-paste::before { content: ""; position: absolute; inset: -4px; }   /* a 44px target */
 .nai-paste:hover { background: rgba(124, 77, 255, 0.32); }
 .nai-assure { display: flex; gap: 10px; color: #C9D1D9; font-size: 0.92rem; line-height: 1.45; }
 .nai-assure .nai-ico { margin: 1px 0 0 2px; }

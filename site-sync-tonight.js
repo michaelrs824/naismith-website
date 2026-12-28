@@ -157,7 +157,7 @@
     entries.forEach(function (e, i) {
       var news = newsOf(e.name, ix), s = statusByKey[key(e.name)];
       if (injured(news.kind)) g.hurt.push({e: e, i: i, day: news.p && news.p.since ? N.etDay(news.p.since) : '', old: !!s && s.is_new === false});
-      else (ix.byTeam[e.team || (s && s.team)] ? g.play : g.none).push(e);
+      else (ix.byTeam[e.team || (s && s.team) || (news.p && news.p.team)] ? g.play : g.none).push(e);
     });
     // newest injury first, by the day the absence began; a day that isn't known comes last, one the server calls new before the rest
     g.hurt = g.hurt.sort(function (a, b) { return (b.day > a.day) - (b.day < a.day) || a.old - b.old || a.i - b.i; }).map(function (x) { return x.e; });
@@ -235,9 +235,9 @@
       if (lg.status === 'error' && lg.source === 'sleeper') into.appendChild(h('p', {class: 'nai-msg'}, (lgs.length > 1 ? N.leagueName(lg) + ': ' : '') + t('e_link_error')));
     });
     // "Nothing to do tonight" needs an answer about every player with a game (RS-02), bench players too, and nobody injured,
-    // tonight's game or not (D-338)
+    // tonight's game or not (D-338), of the players he starred here either
     var un = unmatchedNames(lgs), unsure = entries.some(function (e) { return ix.byTeam[e.team] && ['none', 'probable'].indexOf(newsOf(e.name, ix).kind) < 0; });
-    drawGroups(into, entries, ix, {one: lgs.length === 1}, un.length || unsure ? '' : t('s43'));
+    drawGroups(into, entries, ix, {one: lgs.length === 1}, un.length || unsure || W.names().some(function (n) { return injured(newsOf(n, ix).kind); }) ? '' : t('s43'));
     if (un.length) {
       var label = t(un.length === 1 ? 's18' : 'n_18_plural', {n: un.length});
       if (un.length <= 5) into.appendChild(h('p', {class: 'msgc'}, label + ' ' + un.join(', ')));
