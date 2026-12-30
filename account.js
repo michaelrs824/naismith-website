@@ -530,10 +530,11 @@
   var picked = {};   // league_ids he ticked, kept across a redraw
   // the league on his account that this one is. Fantrax's own number isn't in his account's answer: the server's link_id when
   // it sends one (null: he doesn't have it), else the same league and team name
-  function linkOf(p, x, byName) {
+  // since: only a league that wasn't there before (these link_ids), and by its names
+  function linkOf(p, x, since) {
     return leagues().filter(function (l) {
-      if (l.source !== p) return false;
-      if (x.link_id !== undefined && !byName) return l.link_id === x.link_id;
+      if (l.source !== p || (since && since.indexOf(l.link_id) >= 0)) return false;
+      if (x.link_id !== undefined && !since) return l.link_id === x.link_id;
       var r = l.roster || {};
       return p === 'sleeper' ? !!r.league && String(r.league.id) === String(x.league_id) : N.leagueName(l) === x.name && teamName(l) === (x.team_name || '');
     })[0] || null;
@@ -591,13 +592,14 @@
         reload().then(function (ok) {
           if (ok === null || my !== step) return;
           failed = failed.filter(function (f) {                            // no answer came: it was added if it is there now
-            var l = f.res.status === 0 ? linkOf(p, f.x) || linkOf(p, f.x, true) : null;
-            if (!l || had.indexOf(l.link_id) >= 0) return true;
+            var l = f.res.status === 0 ? linkOf(p, f.x, had) : null;
+            if (!l) return true;
             if (f.x.link_id !== undefined) f.x.link_id = l.link_id;
             delete picked[f.x.league_id];
             return false;
           });
-          if (!failed.length && (n || !free.some(function (x) { return !linkOf(p, x); }))) return home();
+          var left = picks.some(function (x) { return picked[x.league_id]; });   // not tried yet: they stay ticked here
+          if (!failed.length && !left && (n || !free.some(function (x) { return !linkOf(p, x); }))) return home();
           var lines = failed.map(function (f) { return (picks.length > 1 ? (f.x.name || '') + ': ' : '') + N.errorText(f.res, fx ? 'fx-add' : 'add-sleeper'); });
           if (fx && !fxSecret) {   // the ID is gone: back to its field, with what went wrong
             if (!lines.length) return home();
