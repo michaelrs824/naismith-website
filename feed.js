@@ -173,10 +173,11 @@
   // "🚨 OUT tonight vs ATL: Cade Cunningham (DET, PG) · knee, at least 2 weeks"
   var HEAD2 = /^(\S+)\s+([^:]+):\s+(.+?)\s+\(([A-Z]{2,4})(?:,\s*([A-Z]{1,2}(?:\/[A-Z]{1,2})*))?\)(?:\s+·\s+(.+))?$/;
   // "🎯 Add: Baylor Scheierman (SF), +6.3 FPTS/g (12+ team leagues) · 61% rostered"
-  var PICK2 = /^(🎯|👀)\s+(Add|Watch):\s+(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+(?:\+([\d.]+) FPTS\/g|(more minutes))(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+(\d+)% rostered)?$/;
+  // a pickup hurt himself is marked before the share: "... (deep leagues) · Questionable Sun · 61% rostered" (x_pick_own_status)
+  var PICK2 = /^(🎯|👀)\s+(Add|Watch):\s+(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+(?:\+([\d.]+) FPTS\/g|(more minutes))(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+(?:(?:Questionable|Probable|Doubtful)(?: (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))?|No ruling yet))?(?:\s+·\s+(\d+)% rostered)?$/;
   // spec 29 G role pick on X (12/18+): "👀 Kris Murray (PF), 20.4 FPTS/g since Nov 21", with or without "Add:"/"Watch:"
-  // and a tag/rostered tail. Unread, these lines fell into the card's news paragraph and the picks showed twice (12/20).
-  var PICK3 = /^(🔥|🎯|👀)\s+(?:(Add|Watch):\s+)?(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+([\d.]+) FPTS\/g since ([A-Z][a-z]{2} \d{1,2})(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+(\d+)% rostered)?$/;
+  // and a tag/rostered tail. No date (D-346, then always with its Add or Watch): his current form, "👀 Watch: Clint Capela (C), 16.8 FPTS/g". Unread, these lines fell into the card's news paragraph and the picks showed twice (12/20).
+  var PICK3 = /^(🔥|🎯|👀)\s+(?:(Add|Watch):\s+)?(.+?)(?:\s+\(([A-Z]{1,2}(?:\/[A-Z]{1,2})*)\))?,\s+([\d.]+) FPTS\/g(?: since ([A-Z][a-z]{2} \d{1,2}))?(?:\s+\((all leagues|12\+ team leagues|deep leagues)\))?(?:\s+·\s+(?:(?:Questionable|Probable|Doubtful)(?: (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))?|No ruling yet))?(?:\s+·\s+(\d+)% rostered)?$/;
   var VERB = {Add: 'Add', Watch: 'Watch'};  // the server's verb for a pick (as X prints it); anything else: no verb
   var TAG2 = {'all leagues': 'All leagues', '12+ team leagues': '12+ team', 'deep leagues': 'Deep league'};
   var SOURCE2 = /^Source:\s+(.+?)(?:\s+·\s+#\w+)?$/;
@@ -208,8 +209,8 @@
       if (!l) return;
       if ((p = l.match(PICK))) a.picks.push({name: p[2], delta: p[3] || null, more: !!p[4], tag: p[5]});
       else if ((p = l.match(PICK2))) a.picks.push({name: p[3], delta: p[5] || null, more: !!p[6], tag: TAG2[p[7]] || '', verb: p[2], owned: p[8]});
-      else if ((p = l.match(PICK3))) a.picks.push({name: p[3], delta: null, more: false, tag: TAG2[p[7]] || '',
-                                                   role: {num: p[5], since: p[6], text: p[5] + ' FPTS/g since ' + p[6]}, verb: p[2] || '', owned: p[8]});
+      else if ((p = l.match(PICK3)) && (p[6] || p[2])) a.picks.push({name: p[3], delta: null, more: false, tag: TAG2[p[7]] || '',
+                                                   role: {num: p[5], since: p[6] || '', text: p[5] + ' FPTS/g' + (p[6] ? ' since ' + p[6] : '')}, verb: p[2] || '', owned: p[8]});
       else if (/^📰/.test(l)) a.source = cleanSource(l.replace(/^📰\s*/, ''));
       else if ((p = l.match(SOURCE2))) a.source = cleanSource(p[1].replace(/\s*·\s*$/, ''));  // the hashtag strip leaves " ·"
       else if (SKIP2.test(l)) return;
@@ -254,6 +255,9 @@
   }
   function roleValue(p) {
     if (!p || (p.fpts_delta != null && p.fpts_delta !== '')) return null;
+    // a same-position backup's current form, until the absence has three games (D-346): one number and no date
+    var form = Number(p.current_fpts_per_game);
+    if (p.basis === 'projected' && p.fppg_since_absence == null && form > 0 && isFinite(form)) return {num: form.toFixed(1), since: '', form: true, text: form.toFixed(1) + ' FPTS/g'};
     var v = Number(p.fppg_since_absence), day = shortDay(p.role_since || p.absence_start);
     if (!isFinite(v) || !day || (p.basis !== 'role' && p.basis !== 'projected')) return null;
     return {num: v.toFixed(1), since: day, text: v.toFixed(1) + ' FPTS/g since ' + day};
@@ -265,7 +269,7 @@
     var a = p && p.average_since, v = a ? Number(a.fppg) : NaN, day = a ? a.day || shortDay(a.since) : '';
     if (isFinite(v) && day) return {num: v.toFixed(1), since: day};
     var rv = roleValue(p);
-    if (rv) return {num: rv.num, since: rv.since};
+    if (rv) return {num: rv.num, since: rv.since, form: rv.form};
     if (p && p.more_minutes === true) return {words: 'more minutes'};
     if (!p || p.fpts_delta == null || p.fpts_delta === '' || !isFinite(Number(p.fpts_delta)) || Number(p.fpts_delta) < 0.05) return null;   // nothing gained: no number
     return {num: '+' + Number(p.fpts_delta).toFixed(1), up: true};
@@ -275,7 +279,7 @@
     if (!x) return '';
     if (x.words) return '<span class="v words">' + esc(x.words) + '</span>';
     // an average says so (D-354): white and green stood in one list with nothing in sight to tell them apart
-    return '<span class="v' + (x.up ? ' up' : '') + '">' + esc(x.num) + '<span class="vh"> FPTS/g' + (x.up ? '' : ', average' + (x.since ? ' since ' + esc(x.since) : '')) + '</span>' + (x.up ? '' : '<span class="avg" aria-hidden="true">Avg</span>') + '</span>';
+    return '<span class="v' + (x.up ? ' up' : '') + '"' + (x.form ? ' data-form' : '') + '>' + esc(x.num) + '<span class="vh"> FPTS/g' + (x.up ? '' : ', average' + (x.since ? ' since ' + esc(x.since) : '')) + '</span>' + (x.up ? '' : '<span class="avg" aria-hidden="true">Avg</span>') + '</span>';
   }
   function initials(name) {
     var w = String(name || '').replace(/\b(Jr|Sr|II|III|IV)\.?$/i, '').trim().split(/\s+/);
@@ -517,6 +521,17 @@
     Array.prototype.forEach.call(el, function (n) { seen.observe(n, {childList: true}); });
   })();
 
+  // The i's sentence on white numbers, as it opens: with a current-form number on the page (data-form) it says so too (D-346)
+  var WHITE = 'Green with a plus is a gain. White is the player\'s average since the absence began', FORM = ', or current form in its first two games';
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('details.info > summary');
+    if (!s) return;
+    var says = WHITE + (document.querySelector('[data-form]') ? FORM : '') + '.';
+    Array.prototype.forEach.call(s.parentNode.querySelectorAll('li'), function (li) {
+      if ((li.textContent === WHITE + '.' || li.textContent === WHITE + FORM + '.') && li.textContent !== says) li.textContent = says;
+    });
+  }, true);
+
   window.NaismithFeed = {
     tag: tag, tags: tags, badge: badge, nameHtml: nameHtml, pickPanel: pickPanel, strip: strip, dayPill: dayPill,
     CAT_NOTE: CAT_NOTE,
@@ -566,7 +581,8 @@
           if (p.row) return;
           var now = (a.recommendations || []).filter(function (x) { return x && nkey(x.player) === nkey(p.name); })[0] || {};
           p.row = {fpts_delta: p.delta, more_minutes: p.more, status_detail: now.status_detail, own_injury_status: now.own_injury_status, owned: now.owned == null ? p.owned : now.owned, average_since: now.average_since};
-          if (p.role && !p.row.average_since) p.row.average_since = {fppg: p.role.num, day: p.role.since};
+          if (p.role && !p.role.since) { p.row.average_since = null; p.row.basis = 'projected'; p.row.current_fpts_per_game = p.role.num; }
+          else if (p.role && !p.row.average_since) p.row.average_since = {fppg: p.role.num, day: p.role.since};
         });
       }
       addLook(parts, a);

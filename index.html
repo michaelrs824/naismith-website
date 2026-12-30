@@ -375,7 +375,7 @@ Source: NBA injury report · #FantasyNBA</div>
           var rv = pick && F.shownValue(pick);   // one number per pickup: his average since the absence began, or the gain
           var extra = rv && rv.num ? 'Pickup: ' + (rv.up ? '' : 'avg ') + rv.num + ' FPTS/g' + (rv.since ? ' since ' + rv.since : '') : '';
           // his page when the status feed gives one (no page, or an older feed: the name stays plain text)
-          return '<li class="p-row">' + W.star(n) + '<div class="p-b">' + F.nameHtml(n, st && st.url ? F.pageUrl(st, n) : '') + '<span class="tgs">' + F.badge(what, cls, '', len) + F.tag(extra, rv && rv.up ? 'up' : '') + '</span></div>' +
+          return '<li class="p-row"' + (rv && rv.form ? ' data-form' : '') + '>' + W.star(n) + '<div class="p-b">' + F.nameHtml(n, st && st.url ? F.pageUrl(st, n) : '') + '<span class="tgs">' + F.badge(what, cls, '', len) + F.tag(extra, rv && rv.up ? 'up' : '') + '</span></div>' +
             (when ? '<span class="p-e">' + F.tag(when) + '</span>' : '') + '</li>';
         }).join('');
       }).catch(function () { list.innerHTML = '<li class="what">Couldn\'t load your players. Try again in a minute.</li>'; });

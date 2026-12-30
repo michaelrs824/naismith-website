@@ -451,7 +451,7 @@
     // spec 29 role pick (no gain): "30.0 FPTS/g since Oct 26" in the gain's place; else "+N FPTS/g"
     function gainHtml(p) {
       var rv = window.NaismithFeed.roleValue(p);
-      return rv ? '<span class="pick-gain">' + esc(rv.num) + '<small> FPTS/g since ' + esc(rv.since) + '</small></span>'
+      return rv ? '<span class="pick-gain">' + esc(rv.num) + '<small> FPTS/g' + (rv.since ? ' since ' + esc(rv.since) : '') + '</small></span>'
         : '<span class="pick-gain">+' + p.fpts_delta.toFixed(1) + '<small> FPTS/g</small></span>';
     }
     // Category line (server category_line, per injury only): a non-empty string, else nothing

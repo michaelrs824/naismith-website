@@ -1985,7 +1985,7 @@
         const gains = rows.length ? rows.map(li => {
           const v = li.querySelector('.v'), img = li.querySelector('.av img'), num = v && v.firstChild ? v.firstChild.textContent.trim() : '';
           const sub = li.querySelector('.rw-l'), id = img && /\/(\d+)\.png/.exec(img.getAttribute('src') || '');
-          return {name: li.dataset.name, gain: num || li.dataset.gain, up: num ? v.classList.contains('up') : /^\+/.test(li.dataset.gain), id: id && id[1],
+          return {name: li.dataset.name, gain: num || li.dataset.gain, up: num ? v.classList.contains('up') : /^\+/.test(li.dataset.gain), form: !!v && v.hasAttribute('data-form'), id: id && id[1],
             tags: gainTags(sub ? sub.textContent.split(/,\s+/) : [...li.querySelectorAll('.tgs .tg:not(.gtd)')].map(t => t.textContent.trim()), li.dataset.why, li.dataset.tag)};
         })
           : sec ? [...sec.querySelectorAll('ul.gains li')].filter(li => li.querySelector('.g') && li.querySelector('a.pl')).map(li => ({
@@ -2036,7 +2036,7 @@
           <h4 class="sec40 sim-list-h">Teammates who gain</h4>
           <ul class="rows40">
             ${g.gains.map(x => `<li><div class="p-row">${F1.face(x.id, x.name, st.team)}<div class="p-b">${F1.nameHtml(x.name, pageUrl(x.name))}${F1.tags(x.tags.map(t => F1.tag(t)))}</div>
-              <span class="v${x.up ? ' up' : ''}">${escH(x.gain)}<span class="vh"> FPTS/g${x.up ? '' : ', average'}</span>${x.up || !x.gain ? '' : '<span class="avg" aria-hidden="true">Avg</span>'}</span></div></li>`).join('')}
+              <span class="v${x.up ? ' up' : ''}"${x.form ? ' data-form' : ''}>${escH(x.gain)}<span class="vh"> FPTS/g${x.up ? '' : ', average'}</span>${x.up || !x.gain ? '' : '<span class="avg" aria-hidden="true">Avg</span>'}</span></div></li>`).join('')}
           </ul>
           <p class="msgc sim-per">${already ? 'These are per game. The total depends on how many games are missed.' : dur.line}</p>
           `
