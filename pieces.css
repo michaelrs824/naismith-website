@@ -78,16 +78,64 @@ a.p-nm.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
 .site-footer.pg-end .foot-note { max-width: 44ch; margin: 20px auto 0; color: #9AA4AF; font-size: 0.82rem; line-height: 1.6; text-wrap: balance; }
 .site-footer.pg-end .foot-note + .foot-note { margin-top: 9px; }
 
-/* Tonight in the new look: every injury in one list, newest first */
+/* Tonight: each game by team, the injured on the left, the pickups on the right (spec 46 A) */
 .game.n40 { padding: 0 16px 2px; }
 .game.n40 .game-head, details.game.n40 > summary.game-head { min-height: 48px; padding: 12px 0; }
 .game.n40 .game-teams { text-transform: uppercase; font-size: 1.5rem; line-height: 1; }
 .game.n40 .game-time { margin-left: auto; font-size: 0.875rem; }
 .game.n40 .game-state { font: 700 0.875rem/1 var(--display); letter-spacing: 0.03em; min-height: 22px; display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; }
-.game.n40 .plr { padding: 13px 0; }
-.game.n40 .plr + .plr { border-top: 1px solid var(--border); }
-.game.n40 .plr.mine-row { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .game.n40 .game-quiet { margin: 0; padding: 4px 0 14px; color: var(--text-2); font-size: 0.92rem; }
+/* the team in its color, the link to its page */
+.tm-h { --team: #8B949E; --tm: var(--team); margin: 0 -16px; font: 800 1.25rem/1 var(--display); text-transform: uppercase; color: var(--text); border-left: 4px solid var(--tm);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tm) 33%, transparent), rgba(139, 148, 158, 0.06) 70%); }
+@supports (color: oklch(from red l c h)) { .tm-h { --tm: oklch(from var(--team) max(l, 0.47) c h); } }   /* navy (Pelicans, Wizards, Suns) shows on the dark card */
+.tm-h a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; color: inherit; text-decoration: none; }
+.tm-h a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tm { container-type: inline-size; padding-bottom: 6px; }
+.tm > ul { list-style: none; margin: 0; padding: 0; }
+.tm-c { display: none; padding: 10px 0 6px; font: 700 0.875rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; color: #9AA4AF; }
+.tm-c > :last-child { color: #3FB950; }
+.duo { display: grid; gap: 0 10px; padding: 5px 0; }
+.duo + .duo { border-top: 1px solid rgba(139, 148, 158, 0.15); }
+.duo.mine-row { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.hu { position: relative; min-height: 44px; padding: 10px 0; }
+.hu-t, .pb-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 36px; }
+.duo .av { width: 34px; height: 34px; font-size: min(0.75rem, 13px); }
+.duo.many .hu { padding: 7px 0; } .duo.many .hu-t { min-height: 0; } .duo.many .hu .av { width: 28px; height: 28px; font-size: min(0.63rem, 11px); }
+.duo .star { z-index: 1; font-size: min(0.8rem, 14px); }
+.duo .p-nm, .duo .p-nm.long { margin-top: 7px; font-size: 1.19rem; }
+.duo.many .hu .p-nm { margin-top: 5px; font-size: 1.06rem; }
+.pbox { align-self: stretch; min-width: 0; margin-bottom: 6px; border-radius: 11px; background: rgba(139, 148, 158, 0.12); overflow: hidden; }
+.pbox.add { background: rgba(46, 160, 67, 0.16); }
+.pb-1 { position: relative; padding: 10px 11px; }
+.pw { font-weight: 600; font-size: 0.875rem; color: #9AA4AF; } .pbox.add .pw { color: #3FB950; }
+.pn { flex: none; margin-left: auto; text-align: right; color: var(--text); }
+.pn b { display: block; font: 700 1.69rem/1 var(--display); font-variant-numeric: tabular-nums; } .pn.up b { color: #3FB950; }
+.pn .pl { display: block; margin-top: 3px; font-size: 0.75rem; line-height: 1; color: #9AA4AF; }
+.pn.w { font-size: 0.875rem; }
+.pb-a { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px; margin: 0 11px; padding: 9px 0; border-top: 1px solid rgba(139, 148, 158, 0.28); }
+.pb-a .tgs { flex: 1 1 min-content; min-width: 0; margin-top: 0; flex-direction: column; align-items: flex-start; } .pb-a .tg { max-width: 100%; overflow-wrap: anywhere; min-width: 0; } .pb-a b { flex: none; margin-left: auto; font: 800 1.3rem/1 var(--display); color: var(--text); } .pb-a b.up { color: #3FB950; }
+.pb-m { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 22px); min-height: 44px; margin: 0 11px; padding: 0; border: 0; border-top: 1px solid rgba(139, 148, 158, 0.28);
+  background: none; color: #C9D1D9; font: 600 0.875rem/1.3 var(--text-font); text-align: left; cursor: pointer; }
+.pb-m::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid #9AA4AF; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pb-m[aria-expanded="true"]::after { margin-top: 5px; transform: rotate(225deg); }
+.pb-m:hover { color: var(--text); }
+.pb-m:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; border-radius: 8px; }
+.pb-l { list-style: none; margin: 0 11px; padding: 0; }
+.pb-l li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; padding: 8px 0; border-top: 1px solid rgba(139, 148, 158, 0.28); }
+.pb-l li > div { flex: 1 1 min-content; min-width: 0; }
+.pb-l .p-nm, .pb-l .p-nm.long { margin: 0; font-size: 1.06rem; }
+.pb-l .pn b { font-size: 1.19rem; }
+.pb-0 { margin: 0; padding: 0 0 12px; color: #9AA4AF; font-size: 0.9rem; }
+.duo .gp-avail { margin: 2px 0 8px; }
+/* Side by side where both fit: 278px at normal text, more with larger text. Below that the pickup stands under him, with no heads */
+@container (min-width: 17.375rem) {
+  .tm-c, .duo { grid-template-columns: minmax(0, 142fr) minmax(0, 179fr); gap: 0 10px; }
+  .tm-c { display: grid; }
+  .pbox { margin-bottom: 0; }
+  .pb-0 { align-self: center; padding: 10px 11px; }
+  .duo .gp-avail { grid-column: 1 / -1; margin-top: 8px; }
+}
 /* Recap in the new look */
 .rows40 { list-style: none; margin: 0; padding: 0 16px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
 .rows40 > li { container-type: inline-size; padding: 13px 0; border-top: 1px solid var(--border); }

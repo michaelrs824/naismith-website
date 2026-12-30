@@ -241,6 +241,8 @@
   // D-274: a team's page, /teams/<full name> (the same slug rule as player pages; /teams/raptors is a 404).
   // An abbreviation we don't know (a TBD opponent) stays plain text, never a dead link.
   function teamUrl(t) { return TEAM_NAMES[t] ? '/teams/' + slug(TEAM_NAMES[t]) : ''; }
+  // "Pistons", "Trail Blazers": the team without its city
+  function teamNick(t) { return (/(?:Trail )?\S+$/.exec(TEAM_NAMES[t] || '') || [''])[0]; }
   function teamLink(t) {
     var u = teamUrl(t);
     return u ? '<a class="tlink" href="' + u + '" aria-label="' + esc(t + ', ' + TEAM_NAMES[t]) + '">' + esc(t) + '</a>' : esc(t);
@@ -342,11 +344,16 @@
   }
   // A pickup in its own panel: green for Add and If out, grey for Watch
   // url: his page when the caller knows it (null: no page), else the feed's or the slug rule
-  function pickPanel(k, word, green, url) {
-    var d = String(k.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, '$1 $2'), o = Number(k.owned);
+  // His own status for his next game, and rostered over half of ESPN's leagues, as tags. bare: "Questionable", where the game is above him
+  function ownParts(k, bare) {
+    var d = String(k.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, bare ? '$1' : '$1 $2'), o = Number(k.owned);
     if (!d && /^(questionable|probable|doubtful)$/i.test(k.own_injury_status || '')) d = cap(String(k.own_injury_status).toLowerCase());
+    return [tag(d, 'gtd'), o > 50 ? tag(Math.round(o) + '% rostered') : ''];
+  }
+  function ownTags(k) { return tags(ownParts(k, true)); }
+  function pickPanel(k, word, green, url) {
     return '<div class="pkp' + (green ? ' add' : '') + '">' + face(k.nba_id, k.player, k.team) + '<div class="p-b"><span class="vbs">' + (word ? '<span class="vb' + (green ? ' add' : '') + '">' + esc(word) + '</span>' : '') +
-      tag(d, 'gtd') + (o > 50 ? tag(Math.round(o) + '% rostered') : '') + '</span>' + nameHtml(k.player, url === undefined ? pageUrl(k, k.player) : url) + '</div>' + valueHtml(k) + '</div>';
+      ownParts(k).join('') + '</span>' + nameHtml(k.player, url === undefined ? pageUrl(k, k.player) : url) + '</div>' + valueHtml(k) + '</div>';
   }
   // cells: [label, value]; a zero is dimmer. all: the full box score's column widths
   function strip(cells, all) {
@@ -541,7 +548,7 @@
     // Look E: pass each /public/alerts response before drawing its cards; off unless look_e is true (spec 22 C2)
     useLook: useLook,
     // spec 29 role picks: {num, since, text} for a no-gain pick, else null
-    roleValue: roleValue,
+    roleValue: roleValue, teamUrl: teamUrl, teamNick: teamNick, ownTags: ownTags, injuryWords: injuryWords, slug: slug,
     // spec 38: one number, a face, the injury and the timeline in the site's words
     shownValue: shownValue, valueHtml: valueHtml, face: face, faceStar: faceStar, injuryWords: injuryWords, timelineWords: timelineWords, forAbsence: forAbsence, pickNotes: pickNotes, cap: cap,
     // Look E pieces for pages that draw their own rows (Tonight): '' while the switch is off
