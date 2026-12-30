@@ -529,11 +529,11 @@
   // ---- Choose your leagues (screen 31): Sleeper's and Fantrax's ----
   var picked = {};   // league_ids he ticked, kept across a redraw
   // the league on his account that this one is. Fantrax's own number isn't in his account's answer: the server's link_id when
-  // it sends one, else the same league and team name
-  function linkOf(p, x) {
+  // it sends one (null: he doesn't have it), else the same league and team name
+  function linkOf(p, x, byName) {
     return leagues().filter(function (l) {
       if (l.source !== p) return false;
-      if (x.link_id !== undefined) return l.link_id === x.link_id;
+      if (x.link_id !== undefined && !byName) return l.link_id === x.link_id;
       var r = l.roster || {};
       return p === 'sleeper' ? !!r.league && String(r.league.id) === String(x.league_id) : N.leagueName(l) === x.name && teamName(l) === (x.team_name || '');
     })[0] || null;
@@ -558,7 +558,7 @@
     function sayAll(lines) { N.clear(err); lines.forEach(function (x) { err.appendChild(h('p', {class: 'nai-msg'}, x)); }); }
     function lock(on) { busy(add, on); boxes.forEach(function (b) { b.disabled = on; }); }
     add.addEventListener('click', function () {
-      var picks = chosen(), failed = [], done = null, n = 0;
+      var picks = chosen(), failed = [], done = null, n = 0, had = leagues().map(function (l) { return l.link_id; });
       N.clear(err);
       if (!picks.length) return sayAll([t('e_pick_league')]);
       if (!again && leagues().length + picks.length > 10) return sayAll([t('e_ten')]);
@@ -573,6 +573,8 @@
           body = null;
           if (res.status === 401) { adding = false; return expired(res); }
           var here = res.status === 409 && res.data && res.data.link_id;   // linked from another tab: it is there
+          var got = here || ((res.status === 201 || res.status === 200) && res.data && res.data.link && res.data.link.link_id);
+          if (got && x.link_id !== undefined) x.link_id = got;             // the list was read before this one was added
           if (res.status === 201 || res.status === 200) { done = res.data; n++; delete picked[x.league_id]; }
           else if (here) delete picked[x.league_id];
           else { failed.push({x: x, res: res}); if (res.status !== 404) return end(false); delete picked[x.league_id]; }
@@ -588,7 +590,13 @@
         if (n === 1 && !failed.length && picks.length === 1) return afterLink(done);
         reload().then(function (ok) {
           if (ok === null || my !== step) return;
-          failed = failed.filter(function (f) { return !(f.res.status === 0 && linkOf(p, f.x)); });   // no answer came, but it was added
+          failed = failed.filter(function (f) {                            // no answer came: it was added if it is there now
+            var l = f.res.status === 0 ? linkOf(p, f.x) || linkOf(p, f.x, true) : null;
+            if (!l || had.indexOf(l.link_id) >= 0) return true;
+            if (f.x.link_id !== undefined) f.x.link_id = l.link_id;
+            delete picked[f.x.league_id];
+            return false;
+          });
           if (!failed.length && (n || !free.some(function (x) { return !linkOf(p, x); }))) return home();
           var lines = failed.map(function (f) { return (picks.length > 1 ? (f.x.name || '') + ': ' : '') + N.errorText(f.res, fx ? 'fx-add' : 'add-sleeper'); });
           if (fx && !fxSecret) {   // the ID is gone: back to its field, with what went wrong
@@ -667,7 +675,7 @@
     onEnter(ln, addT);
     show(head(p ? t(PASTE[p].name) : t('s20'), old ? N.leagueName(old) : t('r_sync_a_league')),
       p ? h('section', {class: 'nai-card'}, steps([t(PASTE[p].open), t('n_step_copy'), t('n_fx_step3')])) : null,
-      h('section', {class: 'nai-card'}, old ? h('p', {class: 'nai-note'}, t('n_replaces', {league: N.leagueName(old)})) : null,
+      h('section', {class: 'nai-card'}, old && N.leagueName(old) !== t('n_pasted_team') ? h('p', {class: 'nai-note'}, t('n_replaces', {league: N.leagueName(old)})) : null,   // no name: no sentence, as in the app
         field(t('s27'), 'pt', withPaste(ta, addT, function (v) { return v.trim() ? v : ''; }, err)), field(t('s29'), 'ln', ln), addT, err, assure(t('n_paste_keep'))));
   }
 

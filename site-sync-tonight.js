@@ -182,9 +182,15 @@
   function starredEntries() {
     return W.names().map(function (n) { var s = statusByKey[key(n)]; return {name: n, team: (s && s.team) || null, leagues: null}; });
   }
+  // What a player's tags call a team: its tab's own name, so "Starter in Paint Patrol" is the tab Paint Patrol (product,
+  // 12/29). One team, no tabs: its league's name, the one shown above the list
+  function ownName(lg) {
+    var ls = (acct && acct.leagues) || [], i = ls.indexOf(lg);
+    return ls.length > 1 && i >= 0 ? tabLabels(ls)[i] : N.leagueName(lg);
+  }
   function accountEntries() {
     var names = {};
-    ((acct && acct.leagues) || []).forEach(function (lg) { names[lg.link_id] = {name: N.leagueName(lg), lg: lg}; });
+    ((acct && acct.leagues) || []).forEach(function (lg) { names[lg.link_id] = {name: ownName(lg), lg: lg}; });
     return ((acct && acct.players) || []).filter(function (p) { return p.matched_player; }).map(function (p) {
       return {name: p.matched_player, team: p.team_abbr, leagues: p.links.filter(function (id) { return names[id]; }).map(function (id) {
         return {name: names[id].name, slot: p.slots[id], lg: names[id].lg};
@@ -193,7 +199,7 @@
   }
   // One team's players (spec 18, a team tab): each with his slot on that team only, so "If he sits" reads that team's bench
   function teamEntries(lg) {
-    var name = N.leagueName(lg), seen = {}, out = [];
+    var name = ownName(lg), seen = {}, out = [];
     ((lg.roster && lg.roster.players) || []).forEach(function (p) {
       if (!p || typeof p.matched_player !== 'string' || !p.matched_player || seen[p.matched_player]) return;
       seen[p.matched_player] = true;
