@@ -196,8 +196,7 @@ textarea.nai-input { resize: vertical; min-height: 7rem; }
 
 /* The tools inside a league (league-tools.js): Who to add and its Preview */
 .nai-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-.nai-tools .nai-tab { color: var(--text); padding: 6px 18px; font-size: 1rem; }
-.nai-tools .nai-tab:hover { border-color: var(--accent-2); }
+.nai-tools .nai-btn { min-height: 46px; }
 .nai-asking { visibility: hidden; }
 .nai-tool > * + * { margin-top: 12px; }
 #app .nai-tool > .nai-sec { margin-top: 20px; }
@@ -211,7 +210,8 @@ textarea.nai-input { resize: vertical; min-height: 7rem; }
 .nai-tool .p-row { flex: 1 1 auto; min-width: 0; }
 .nai-tool .p-b { display: block; }
 .nai-tool .p-b .tgs { margin-top: 7px; }
-.nai-tool .tg { overflow-wrap: anywhere; }
+.nai-tool .bdg { flex-wrap: wrap; } .nai-tool .bdg > span { flex-grow: 1; }   /* the injury goes under the status when they don't fit side by side */
+.nai-tool .tg { overflow-wrap: anywhere; line-height: 1.15; }
 .nai-best .p-nm { font-size: min(1.5rem, 13vw); }
 .nai-best .p-nm.long { font-size: 1.375rem; }
 .nai-tool .p-row > .v, .nai-tool .p-row > .nai-cat { flex: none; margin-left: auto; }
@@ -255,3 +255,23 @@ textarea.nai-input { resize: vertical; min-height: 7rem; }
 .nai-moves dt { flex: none; font-weight: 600; }
 .nai-moves dd { margin: 0 0 0 auto; text-align: right; font: 800 1.19rem/1.1 var(--display); text-transform: uppercase; }
 .nai-moves dd .nai-chg { text-transform: none; }
+/* Matchup: you at the left, them at the right */
+.nai-score { gap: 6px; }
+.nai-score p { text-align: center; color: #9AA4AF; font-size: 0.95rem; }
+.nai-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 12px; color: #9AA4AF; font-size: 0.95rem; }
+.nai-vs > :first-child { color: var(--text); font-weight: 700; }
+.nai-vs > :last-child { text-align: right; }
+.nai-card p.nai-pts { display: flex; justify-content: center; align-items: baseline; gap: 0.2em; white-space: nowrap; font: 800 min(3.75rem, 13vw)/1 var(--display); font-variant-numeric: tabular-nums; }
+.nai-pts b { font-weight: 800; color: var(--text); }
+.nai-pts .dash { color: #6E7885; }
+.nai-vsr { display: grid; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid rgba(139, 148, 158, 0.15); font-variant-numeric: tabular-nums; }
+.nai-sec-r { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+#app .nai-tool > .nai-sec-r { margin-top: 24px; }
+#app .nai-tool > .nai-sec-r + * { margin-top: 10px; }
+#app .nai-sec-r .nai-sec { margin: 0 2px; }
+.nai-sec-r .v { font-size: 1.375rem; }
+.nai-sec-r .v small { display: inline; margin: 0 0 0 5px; }
+.nai-swaps ul { list-style: none; margin: 0; padding: 0; }
+.nai-swaps li { padding: 11px 0; }
+.nai-swaps li:first-child { padding-top: 0; }
+.nai-swaps li + li { border-top: 1px solid rgba(139, 148, 158, 0.15); }

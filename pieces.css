@@ -13,7 +13,7 @@ a.p-nm.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
 .tgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .tg, .bdg { font: 700 0.875rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.03em; }
 .tg { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border-radius: 6px; background: rgba(139, 148, 158, 0.16); color: #C9D1D9; }
-.tg.up { background: rgba(63, 185, 80, 0.15); color: #56D364; }
+.tg.up, .tg.ok { background: rgba(63, 185, 80, 0.15); color: #56D364; }
 .tg.down { background: rgba(248, 81, 73, 0.15); color: #FF7B72; }
 .tg.gtd { background: rgba(227, 179, 65, 0.16); color: #E3B341; }
 /* The status on its color, the injury and length on a tint of it. A long length wraps inside its half. */

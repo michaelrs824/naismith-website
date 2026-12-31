@@ -317,13 +317,15 @@
     return x && x.up ? gain : k;
   }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+  // Gold means a doubt; Probable is green, as on his own badge (product, 12/30)
+  function doubt(words) { return /^probable\b/i.test(words) ? 'ok' : 'gtd'; }
   // His own status for his next game, "Questionable for Sat vs MEM" -> "Questionable Sat"; rostered in more than half of
   // ESPN's leagues: said, because the first name can be one nobody can add
   function pickNotes(p) {
     var d = String(p.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, '$1 $2');
     if (!d && /^(questionable|probable|doubtful)$/i.test(p.own_injury_status || '')) d = cap(String(p.own_injury_status).toLowerCase());
     var o = Number(p.owned);
-    return (d ? '<span class="own gtd">' + esc(d) + '</span>' : '') + (o > 50 ? '<span class="own">' + Math.round(o) + '% rostered</span>' : '');
+    return (d ? '<span class="own ' + doubt(d) + '">' + esc(d) + '</span>' : '') + (o > 50 ? '<span class="own">' + Math.round(o) + '% rostered</span>' : '');
   }
   // ── No text that looks typed underneath (spec 40): the pieces, styled in site.css ──
   function tag(text, cls) { return text ? '<span class="tg' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</span>' : ''; }
@@ -348,7 +350,7 @@
   function ownParts(k, bare) {
     var d = String(k.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, bare ? '$1' : '$1 $2'), o = Number(k.owned);
     if (!d && /^(questionable|probable|doubtful)$/i.test(k.own_injury_status || '')) d = cap(String(k.own_injury_status).toLowerCase());
-    return [tag(d, 'gtd'), o > 50 ? tag(Math.round(o) + '% rostered') : ''];
+    return [tag(d, doubt(d)), o > 50 ? tag(Math.round(o) + '% rostered') : ''];
   }
   function ownTags(k) { return tags(ownParts(k, true)); }
   function pickPanel(k, word, green, url) {
@@ -548,7 +550,7 @@
     // Look E: pass each /public/alerts response before drawing its cards; off unless look_e is true (spec 22 C2)
     useLook: useLook,
     // spec 29 role picks: {num, since, text} for a no-gain pick, else null
-    roleValue: roleValue, teamUrl: teamUrl, teamNick: teamNick, ownTags: ownTags, injuryWords: injuryWords, slug: slug,
+    roleValue: roleValue, teamUrl: teamUrl, teamNick: teamNick, ownTags: ownTags, doubt: doubt, injuryWords: injuryWords, slug: slug,
     // spec 38: one number, a face, the injury and the timeline in the site's words
     shownValue: shownValue, valueHtml: valueHtml, face: face, faceStar: faceStar, injuryWords: injuryWords, timelineWords: timelineWords, forAbsence: forAbsence, pickNotes: pickNotes, cap: cap,
     // Look E pieces for pages that draw their own rows (Tonight): '' while the switch is off

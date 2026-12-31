@@ -193,7 +193,7 @@ window.NAI_STRINGS = {
   n_injured: "Injured",
   n_add: "Add", n_watch: "Watch", n_if_out: "If out",
 
-  /* ===== 7. Who to add and its Preview, inside a league: approved words (desk D-216, D-264 to D-266, D-299, D-305, D-306, D-321, D-323) ===== */
+  /* ===== 7. The tools inside a league: approved words (desk D-216, D-264 to D-266, D-293, D-299, D-305, D-306, D-321, D-323; D-400 of 12/30) ===== */
   n_who_to_add: "Who to add",
   n_best_move: "Best move",
   n_preview: "Preview",
@@ -214,6 +214,19 @@ window.NAI_STRINGS = {
   n_to: "to",                                              // read aloud for the arrow between two numbers
   n_how: "How this works",
   n_i_fpts: "Your best lineup each week, on current form",
+  n_i_weak: "The bottom third of your league",
+  n_sync_again: "Sync this league again to see who's free.",   // Fantrax: a read lasts a day
+  // Preview, gold tags on the player who goes out: what the move costs
+  n_starting: "Starting this week, {n}\u00a0games\u00a0left", n_starting_one: "Starting this week, 1\u00a0game\u00a0left",
+  n_top_150: "Top 150 in Rankings",
+  // Matchup (D-264; You and Them: D-293; No changes needed: D-266)
+  n_matchup: "Matchup",
+  n_on_pace: "On pace", n_i_pace: "The week so far, plus current form",
+  n_now: "Now", n_games_left: "Games left", n_too_early: "Too early to call", n_rest_week: "Rest of this week",
+  n_you: "You", n_them: "Them",
+  n_next_lineup: "Next week's lineup",
+  n_for: "for {player}",
+  n_no_changes: "No changes needed",
   // we can't say: never "nobody helps"
   e_lineup: "Couldn't read your lineup",
   e_league_read: "Couldn't read your league",

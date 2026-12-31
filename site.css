@@ -710,7 +710,7 @@ a.rw-n.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
 .stt-w { color: var(--text-2); font-size: 0.84rem; }
 .vb { font-weight: 700; color: var(--text-2); } .vb.add { color: #3FB950; }
 .own { display: block; margin-top: 2px; color: var(--text-2); font-size: 0.82rem; }
-.own.gtd { color: #E3B341; font-weight: 600; }
+.own.gtd { color: #E3B341; font-weight: 600; } .own.ok { color: #3FB950; font-weight: 600; }
 /* Plain links instead of cards with sentences */
 .pl-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0 24px; margin: 14px 0 0; padding: 0; }
 .pl-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-2); font-weight: 600; text-decoration: none; }

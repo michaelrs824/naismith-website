@@ -506,7 +506,7 @@
     // His own status, and rostered over half of ESPN's leagues, as on every list
     function own(p) {
       var d = String(p.status_detail || '').replace(/^(\w+) for (\w+)\b.*$/, '$1 $2') || (/^(questionable|probable|doubtful)$/i.test(p.own_injury_status || '') ? F.cap(p.own_injury_status.toLowerCase()) : '');
-      return [F.tag(d, 'gtd'), Number(p.owned) > 50 ? F.tag(Math.round(p.owned) + '% rostered') : ''];
+      return [F.tag(d, F.doubt(d)), Number(p.owned) > 50 ? F.tag(Math.round(p.owned) + '% rostered') : ''];
     }
     function pickRow(p, tags, value) {
       return '<li><div class="p-row">' + F.face(p.nba_id, p.player, p.team) + '<div class="p-b">' + F.nameHtml(p.player, F.pageUrl(p, p.player)) + tags + '</div>' + value + '</div></li>';

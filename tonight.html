@@ -246,6 +246,7 @@
               <li><b>FPTS/g:</b> fantasy points per game. Points 1, rebounds 1.2, assists 1.5, steals 3, blocks 3, threes 0.5, turnovers −1.</li>
               <li><b class="up">+5.3</b> (example): extra FPTS/g while the injured player is out</li>
               <li>Green with a plus is a gain. White is the player's average since the absence began.</li>
+              <li id="i-also" hidden><b>With Curry also out</b> (example): FPTS/g above or below usual, in games both missed.</li>
               <li><b>88% rostered</b> (example): share of ESPN leagues that roster the player</li>
               <li>Category league? Read the numbers as a guide to who's getting more minutes.</li>
               <li>☆ <b>Star a player</b> to save it on this device. Starred players show under Your players on the <a href="/">home page</a> and on <a href="/tonight.html">Tonight</a>.</li>
@@ -369,6 +370,7 @@
     function render() {
       var had = document.activeElement && document.activeElement.className === 'pb-m' ? document.activeElement.id : '';
       draw();
+      document.getElementById('i-also').hidden = !document.querySelector('#games .pb-a');   // said while such a row is on the page
       var b = had && document.getElementById(had);
       if (b) b.focus({preventScroll: true});   // the 2-minute redraw leaves him on the button he was on
     }

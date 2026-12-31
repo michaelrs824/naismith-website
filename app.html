@@ -1986,7 +1986,7 @@
           const v = li.querySelector('.v'), img = li.querySelector('.av img'), num = v && v.firstChild ? v.firstChild.textContent.trim() : '';
           const sub = li.querySelector('.rw-l'), id = img && /\/(\d+)\.png/.exec(img.getAttribute('src') || '');
           return {name: li.dataset.name, gain: num || li.dataset.gain, up: num ? v.classList.contains('up') : /^\+/.test(li.dataset.gain), form: !!v && v.hasAttribute('data-form'), id: id && id[1],
-            tags: gainTags(sub ? sub.textContent.split(/,\s+/) : [...li.querySelectorAll('.tgs .tg:not(.gtd)')].map(t => t.textContent.trim()), li.dataset.why, li.dataset.tag)};
+            tags: gainTags(sub ? sub.textContent.split(/,\s+/) : [...li.querySelectorAll('.tgs .tg:not(.gtd):not(.ok)')].map(t => t.textContent.trim()), li.dataset.why, li.dataset.tag)};
         })
           : sec ? [...sec.querySelectorAll('ul.gains li')].filter(li => li.querySelector('.g') && li.querySelector('a.pl')).map(li => ({
           name: li.querySelector('a.pl').textContent.trim(),
