@@ -229,6 +229,21 @@ window.NAI_STRINGS = {
   n_next_lineup: "Next week's lineup",
   n_bench_him: "Bench {player}",
   n_no_changes: "No changes needed",
+  // Trade finder (D-293, D-299, D-305, D-306, D-321). Never "fair", never a team number
+  n_trade_finder: "Trade finder", n_best_trade: "Best trade", n_compare_any: "Compare any trade",
+  n_get: "Get", n_give: "Give", n_give_one: "Give {player}", n_give_two: "Give {a} and {b}",
+  n_lineup: "Lineup", n_your_lineup: "Your lineup", n_their_lineup: "Their lineup", n_fpts_week: "FPTS a week",
+  n_your_team: "Your team", n_their_team: "Their team", n_your_cats: "Your categories",
+  n_open_spot: "Open spot", n_today: "Today", n_healthy: "Healthy", n_fpts_g: "{n} FPTS/g",
+  n_add_player: "Add a player", n_remove: "Remove {player}",   // the second is only read aloud
+  n_no_trade: "No trade helps both teams right now.",
+  n_i_overall: "Your place in the league, all categories together", n_i_them: "The team that has the player", n_i_open_spot: "The best player free in your league",
+  n_cant: "Can't compare yet",
+  n_c_no_date: "No return date: {player}", n_c_few: "Not enough games this season: {player}", n_c_role: "Role ends {day}: {player}",
+  n_c_role_open: "Filling in, no end date: {player}", n_c_no_team: "No team right now: {player}", n_c_no_pos: "No position listed: {player}",
+  n_c_not_theirs: "{player} isn't on another team", n_c_two_teams: "Pick players from one team", n_c_taxi: "{player} is on a taxi squad",
+  n_c_no_drop: "No one to drop", n_c_season: "No games left this season",
+  e_trades_busy: "Trade finder is busy right now. Try again in a minute.",
   // we can't say: never "nobody helps"
   e_lineup: "Couldn't read your lineup",
   e_league_read: "Couldn't read your league",

@@ -3,6 +3,7 @@
    and the leagues.
    - Sleeper, a points league whose lineups are set once a week: GET /me/leagues/{id}/adds, about next week.
      GET /me/leagues/{id}/matchup: this week's score, and next week's lineup.
+   - Trade finder is in league-trades.js, drawn with this file's pieces. Its place in the row is here.
    - Fantrax, nine categories: GET /me/leagues/{id}/team-analysis, "Long term" only (nobody can read its matchup here).
    - A pasted team has none: we can't see who is free.
    Nothing is changed in his league. Names travel in request bodies only (the search box is the site's own public search),
@@ -32,9 +33,10 @@
   window.NaiTools = function (x) {
     var F = function () { return window.NaismithFeed; };
     var kept = {};      // tool and link_id -> {synced, at, res, flight, on}: on is false when this league has no such screen
+    var trades = null;  // league-trades.js, once this file's pieces are made
     var move = null;    // the move Preview shows: {id, add, addTeam, drop, dropTeam}. In memory only
 
-    function served(lg, tool) { return lg.source === 'sleeper' || (lg.source === 'fantrax' && tool === 'adds'); }
+    function served(lg, tool) { return (tool !== 'trades' || !!trades) && (lg.source === 'sleeper' || (lg.source === 'fantrax' && tool !== 'matchup')); }
     function url(lg, rest) { return '/me/leagues/' + encodeURIComponent(lg.link_id) + rest; }
     function slot(lg, tool) {
       var id = tool + ' ' + lg.link_id, k = kept[id];
@@ -43,6 +45,7 @@
     }
     // 404: switched off. Only points leagues with lineups set once a week have a Sleeper screen
     function fits(lg, tool, d) {
+      if (tool === 'trades') return !!d && d.reason !== 'not_built' && d.reason !== 'points_league';
       if (lg.source !== 'sleeper') return true;
       return !!d && (tool === 'adds' ? !!d.gate && d.gate.path === 'weekly' : d.lineup === 'weekly' && d.format === 'points');
     }
@@ -53,7 +56,8 @@
     function load(lg, tool) {
       var k = slot(lg, tool);
       if (k.res && Date.now() - k.at < (tool === 'matchup' ? LIVE : KEEP)) return Promise.resolve(k.res);
-      if (!k.flight) k.flight = x.ask('GET', url(lg, tool === 'matchup' ? '/matchup' : lg.source === 'fantrax' ? '/team-analysis?format=9cat&adds=today' : '/adds')).then(function (res) {
+      var fx = lg.source === 'fantrax';
+      if (!k.flight) k.flight = x.ask('GET', url(lg, tool === 'matchup' ? '/matchup' : tool === 'trades' ? '/trades' + (fx ? '?format=9cat' : '') : fx ? '/team-analysis?format=9cat&adds=today' : '/adds')).then(function (res) {
         k.flight = null; judge(k, lg, tool, res);
         if (res.status === 200 && res.data) { k.res = res; k.at = Date.now(); }
         return res;
@@ -61,12 +65,22 @@
       return k.flight;
     }
 
+    // Whether this league has the trade finder, without the search itself. In Sleeper it has the leagues Matchup has, on the same
+    // switch. In Fantrax: a question with a setting the server doesn't take is turned down (400) before any league is read, or unknown (404)
+    function tradesOn(lg, k) {
+      var sl = lg.source === 'sleeper';
+      return (sl ? load(lg, 'matchup') : x.ask('GET', url(lg, '/trades?ask=1'))).then(function (res) {
+        if (sl) k.on = slot(lg, 'matchup').on; else if (res.status && res.status !== 401) k.on = res.status !== 404;
+        return res;
+      });
+    }
+
     // ---- the row of tools on the league's own screen ----
     // Who to add is the filled one, and first: the others come and go after it. A button's place is kept while we ask whether
     // this league has it, and goes when it hasn't
     function row(lg) {
       var box = h('div', {class: 'nai-tools'});
-      [['adds', 'n_who_to_add'], ['matchup', 'n_matchup']].forEach(function (z) {
+      [['adds', 'n_who_to_add'], ['matchup', 'n_matchup'], ['trades', 'n_trade_finder']].forEach(function (z) {
         var tool = z[0], k = served(lg, tool) && slot(lg, tool);
         if (!k || k.on === false) return;
         var b = h('button', {type: 'button', class: 'nai-btn' + (tool === 'adds' ? ' nai-btn-primary' : ''), id: 'nai-' + tool}, t(z[1]));
@@ -75,7 +89,7 @@
         if (k.on) return;
         b.classList.add('nai-asking');
         // Fantrax's list is a search over the whole league: only for somebody who opens it
-        (lg.source === 'fantrax' ? x.ask('GET', url(lg, '/team-analysis?format=9cat')).then(function (res) { judge(k, lg, tool, res); return res; }) : load(lg, tool)).then(function (res) {
+        (tool === 'trades' ? tradesOn(lg, k) : lg.source === 'fantrax' ? x.ask('GET', url(lg, '/team-analysis?format=9cat')).then(function (res) { judge(k, lg, tool, res); return res; }) : load(lg, tool)).then(function (res) {
           if (!b.isConnected) return;
           if (k.on) b.classList.remove('nai-asking'); else box.removeChild(b);
           if (!box.firstChild) box.parentNode.removeChild(box);
@@ -129,7 +143,7 @@
     }
     function gone(lg, tool) { slot(lg, tool).on = false; x.instead('league', {id: lg.link_id}); }   // switched off meanwhile
     // One tool's screen: its title with the i, still placeholders, then what draw() makes of the answer
-    function screen(lg, tool, title, lines, names, draw) {
+    function screen(lg, tool, title, lines, names, draw, bad) {   // bad: a tool's own trouble()
       if (!served(lg, tool) || slot(lg, tool).on === false) return x.instead('league', {id: lg.link_id});
       var top = x.head(title, N.leagueName(lg)), box = h('div', {class: 'nai-tool'}, waiting(5)), my = x.step();
       top.classList.add('nai-has-i'); top.appendChild(info(lines));
@@ -139,7 +153,7 @@
           if (my !== x.step()) return;
           if (x.expired(res)) return;
           if (slot(lg, tool).on === false) return gone(lg, tool);
-          if (res.status !== 200 || !res.data) return put(box, trouble(lg, res, function () { put(box, [waiting(5)]); ask(); }));
+          if (res.status !== 200 || !res.data) return put(box, (bad || trouble)(lg, res, function () { put(box, [waiting(5)]); ask(); }));
           people(names(res.data)).then(function (who) { if (my === x.step()) put(box, draw(res.data, who)); });
         });
       }
@@ -241,16 +255,19 @@
       c = c || most(l);
       return c ? [CAT[c.category], c.place_before, c.place_after] : null;
     }
-    function search(lg) {
-      if (!window.NaismithSearch) return [];
+    // The box that finds a player by name; pick gets search.js's {name, team}
+    function finder(pick) {
+      if (!window.NaismithSearch) return null;
       var input = h('input', {type: 'search', class: 'nai-input', id: 'nai-find', placeholder: t('n_search'), 'aria-label': t('n_search'), autocapitalize: 'words', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: '40'});
       var form = h('form', {class: 'nai-find', role: 'search', 'aria-label': t('n_search')}, input), box = h('div', null, form);   // search.js puts its message after the form
-      NaismithSearch.upgrade(form, function (p) {
-        if (!form.isConnected) return;   // the answer came after he left
+      NaismithSearch.upgrade(form, function (p) { if (form.isConnected) pick(p); });   // not when the answer came after he left
+      return box;
+    }
+    function search(lg) {
+      return finder(function (p) {
         move = {id: lg.link_id, add: p.name, addTeam: p.team, drop: null};
         x.go('move', {id: lg.link_id, pick: 1});
-      });
-      return [box];
+      }) || [];
     }
 
     // ---- Preview ----
@@ -413,6 +430,11 @@
         h('section', {class: 'nai-card nai-swaps'}, h.apply(null, ['ul', null].concat(rows)), go));
     }
 
-    return {row: row, adds: addsView, matchup: matchupView, move: moveView, forget: function () { kept = {}; move = null; }};
+    trades = window.NaiTrades ? window.NaiTrades(x, {url: url, num: num, named: named, nth: nth, day: day, CAT: CAT, screen: screen, trouble: trouble, gone: gone, open: open, finder: finder,
+      section: section, said: said, tag: tag, tagsOf: tagsOf, face: face, status: status, nameOf: nameOf, change: change, people: people, put: put, waiting: waiting,
+      link: function (name) { return html('span', 'nai-a', F().nameHtml(name, N.slug(name))); }}) : null;
+    function tradeStep(name) { return function (lg) { if (!served(lg, 'trades') || slot(lg, 'trades').on === false) return x.instead('league', {id: lg.link_id}); trades[name](lg); }; }
+    return {row: row, adds: addsView, matchup: matchupView, move: moveView, trades: tradeStep('list'), trade: tradeStep('trade'), compare: tradeStep('compare'),
+      forget: function () { kept = {}; move = null; if (trades) trades.forget(); }};
   };
 })();

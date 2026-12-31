@@ -197,6 +197,7 @@ textarea.nai-input { resize: vertical; min-height: 7rem; }
 /* The tools inside a league (league-tools.js): Who to add and its Preview */
 .nai-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .nai-tools .nai-btn { min-height: 46px; }
+@media (max-width: 599px) { .nai-tools .nai-btn { padding-left: 13px; padding-right: 13px; } }   /* three fit side by side on a phone */
 .nai-asking { visibility: hidden; }
 .nai-tool > * + * { margin-top: 12px; }
 #app .nai-tool > .nai-sec { margin-top: 20px; }
@@ -275,3 +276,45 @@ textarea.nai-input { resize: vertical; min-height: 7rem; }
 .nai-swaps li { padding: 11px 0; }
 .nai-swaps li:first-child { padding-top: 0; }
 .nai-swaps li + li { border-top: 1px solid rgba(139, 148, 158, 0.15); }
+/* Trade finder (league-trades.js) */
+.nai-trade .nai-pairs { display: flex; flex-flow: row wrap; align-items: flex-start; justify-content: center; gap: 18px 10px; }
+.nai-trade .nai-side { flex: 1 1 7rem; }
+.nai-faces { display: flex; justify-content: center; } .nai-faces .av { font-size: min(1.3rem, 22px); } .nai-faces .nai-f + .nai-f { margin-left: -14px; }
+.nai-a { display: block; } .nai-nm .tgs { margin-top: 7px; }
+.nai-spot small { display: block; margin-bottom: 4px; color: #9AA4AF; font-size: 0.85rem; } .nai-spot .p-nm { color: #9AA4AF; }
+.nai-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: 8px; }
+.nai-two > div { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 6px; border-radius: 12px; background: rgba(139, 148, 158, 0.12); text-align: center; }
+.nai-two > div > span:first-child { font-weight: 600; font-size: 0.95rem; } .nai-two small, .nai-unit { color: #9AA4AF; font-size: 0.875rem; }
+.nai-two b { font: 800 1.875rem/1 var(--display); font-variant-numeric: tabular-nums; } .nai-two .nai-chg { font: 800 1.75rem/1 var(--display); }
+.nai-two b.up, .nai-both > span > b.up { color: #56D364; } .nai-two b.down, .nai-both > span > b.down { color: #FF7B72; }
+.nai-chg.nai-same b, .nai-chg.nai-same { color: #9AA4AF; }
+.nai-teams dd .nai-chg { font-size: min(1.625rem, 11vw); }
+.nai-any { font-weight: 600; }
+/* a row: who you get, what you give, and both teams' gains; the gains go under the names where there's no room beside them */
+.nai-trades .p-row { flex-wrap: wrap; row-gap: 10px; } .nai-trades .p-b { flex: 1 1 9rem; } .nai-trades .tgs + .p-nm, .nai-nm + .nai-nm { margin-top: 6px; }
+.nai-both { display: flex; gap: 14px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.nai-both > span { text-align: center; } .nai-both small { display: block; margin-bottom: 5px; color: #9AA4AF; font-size: 0.8rem; }
+.nai-both > span > b { font: 800 1.375rem/1 var(--display); }
+.nai-places { flex-direction: column; gap: 7px; } .nai-places > span { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; } .nai-places small { margin: 0; }
+@media (max-width: 599px) {   /* places need the whole line: they start where the name does */
+  .nai-both.nai-places { flex: 1 1 100%; margin: 0; padding-left: max(0px, calc(56px - (1rem - 16px) * 3.5)); } .nai-places .nai-chg { font-size: min(1.375rem, 10vw); } .nai-places > span { justify-content: flex-start; } .nai-places small { min-width: 2.6rem; text-align: left; }
+}
+/* Compare any trade */
+.nai-pick > .nai-card { padding: 4px 16px; gap: 0; } .nai-pick + .nai-pick { margin-top: 20px; }
+#app .nai-pick > .nai-sec { margin: 0 2px 10px; }
+.nai-pick ul { list-style: none; margin: 0; padding: 0; }
+.nai-pick li.p-row { padding: 11px 0; } .nai-pick li + li, .nai-pick .nai-mine ~ .nai-plus, .nai-extra > *, .nai-pick .nai-mine ~ .nai-team { border-top: 1px solid rgba(139, 148, 158, 0.15); }
+.nai-extra > .tgs { padding: 11px 0; }
+.nai-fc { flex: none; display: inline-flex; }
+.nai-x { flex: none; width: 44px; height: 44px; margin: 0 -12px 0 auto; padding: 0; border: 0; border-radius: 10px; background: none; color: #9AA4AF; cursor: pointer; }
+.nai-x::before { content: ""; display: block; width: 14px; height: 14px; margin: auto; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transform: rotate(45deg); }
+.nai-x:hover { color: var(--text); }
+.nai-plus { align-self: stretch; min-height: 48px; padding: 0; border: 0; background: none; color: var(--accent-2); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.nai-x:focus-visible, .nai-plus:focus-visible, .nai-seg button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; border-radius: 10px; }
+.nai-pick .nai-find { margin: 10px 0; }
+.nai-out > * + * { margin-top: 10px; } .nai-out > .nai-sec, .nai-out > .nai-sec-r { margin-top: 20px; }
+.nai-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.nai-seg button { min-height: 44px; border: 0; border-radius: 9px; background: none; color: #9AA4AF; font: inherit; font-weight: 600; cursor: pointer; }
+.nai-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.nai-cant { align-items: center; padding: 22px 16px; text-align: center; } .nai-cant h2 { margin: 0; text-transform: none; font: 800 1.75rem/1.1 var(--display); } .nai-cant p { color: #9AA4AF; }
+.nai-out:focus { outline: none; }

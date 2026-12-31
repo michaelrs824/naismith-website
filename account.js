@@ -184,6 +184,7 @@
     else if (s.v === 'adds') tools.adds(lg);
     else if (s.v === 'matchup') tools.matchup(lg);
     else if (s.v === 'move') tools.move(lg, !!s.pick);
+    else if (s.v === 'trades' || s.v === 'trade' || s.v === 'compare') tools[s.v](lg);
     else if (s.v === 'added') resultView(lg);
     else if (s.v === 'sync') syncView(true);
     else if (s.v === 'sleeper') sleeperView();
@@ -383,7 +384,7 @@
   // The league's tools (league-tools.js, D-349): a row of buttons over its players, each a step further in
   // Delete account has no leagues to open, and a page whose tools didn't load still shows them
   function noTool(lg) { instead('league', {id: lg.link_id}); }
-  tools = !window.NaiTools ? {row: function () { return null; }, adds: noTool, matchup: noTool, move: noTool, forget: function () {}} : window.NaiTools({ask: ask, expired: expired, go: go, instead: instead, head: head, show: show, button: button, matched: matched, step: function () { return step; }});
+  tools = !window.NaiTools ? {row: function () { return null; }, adds: noTool, matchup: noTool, move: noTool, trades: noTool, trade: noTool, compare: noTool, forget: function () {}} : window.NaiTools({ask: ask, expired: expired, go: go, instead: instead, head: head, show: show, button: button, matched: matched, step: function () { return step; }});
 
   // ---- one league: its players, Sync now or Paste again, Unlink ----
   function leagueView(lg) {
@@ -707,7 +708,7 @@
       if (page === 'delete' || afterHome) return;
       var s = at();
       if (s.v === '' || s.v === 'league') redraw();
-      else if (['adds', 'matchup', 'move'].indexOf(s.v) >= 0 && !league(s.id)) home();   // unlinked there; else his search and his place stay
+      else if (['adds', 'matchup', 'move', 'trades', 'trade', 'compare'].indexOf(s.v) >= 0 && !league(s.id)) home();   // unlinked there; else his search and his place stay
     });
   }
   window.addEventListener('storage', function (e) {
