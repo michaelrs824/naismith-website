@@ -386,9 +386,9 @@
       return num(s.games_left) ? Math.round(s.games_left) : null;
     }
     function swapsOf(n) { return (Array.isArray(n && n.swaps) ? n.swaps : []).filter(function (s) { return s && typeof s.start === 'string' && s.start && num(s.gain); }).map(function (s) { return typeof s.sit === 'string' ? s : Object.assign({}, s, {sit: null}); }); }
-    // "For Morant | Out", one badge: the status is his, not the man's above it (product, 12/30). His injury is on his own page
+    // "Bench Morant | Out", one badge: the status is his, not the man's above it (product, 12/30; its words after a mock user). His injury is on his own page
     function forTag(name, s) {
-      var w = N.statusWord(s), text = t('n_for', {player: name});
+      var w = N.statusWord(s), text = t('n_bench_him', {player: name});
       return w ? h('span', {class: 'bdg ' + w[1]}, h('span', {class: 'w'}, text), h('span', {class: 'vh'}, ', '), h('span', {class: 's'}, w[0])) : tag(text);
     }
     function nextLineup(lg, n, who, blind) {

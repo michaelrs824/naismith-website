@@ -227,7 +227,7 @@ window.NAI_STRINGS = {
   n_now: "Now", n_games_left: "Games left", n_too_early: "Too early to call", n_rest_week: "Rest of this week",
   n_you: "You", n_them: "Them",
   n_next_lineup: "Next week's lineup",
-  n_for: "For {player}",
+  n_bench_him: "Bench {player}",
   n_no_changes: "No changes needed",
   // we can't say: never "nobody helps"
   e_lineup: "Couldn't read your lineup",
