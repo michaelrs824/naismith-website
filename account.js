@@ -4,7 +4,7 @@
   'use strict';
   var N = window.NaiSync, h = N.h, t = N.t, C = N.config;
   var app = document.getElementById('app'), page = document.body.getAttribute('data-page');
-  var feed = null, sleeperUser = '', gsiBusy = false;
+  var feed = null, sleeperUser = '', gsiBusy = false, tools = null;
 
   N.takeUrlCode();
 
@@ -17,7 +17,7 @@
   }
   function forget() {
     era++;
-    feed = null; found = null; sleeperUser = ''; picked = {}; flash = null; notice = null; adding = false; step++; gsiBusy = false; forgetFx();
+    feed = null; found = null; sleeperUser = ''; picked = {}; flash = null; notice = null; adding = false; step++; gsiBusy = false; forgetFx(); tools.forget();
     afterHome = null; if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
   }
 
@@ -181,6 +181,8 @@
     var lg = s.id ? league(s.id) : null, again = s.again ? league(s.again) : null;
     if ((s.id && !lg) || (s.again && !again)) return home();        // unlinked meanwhile, or somebody else's step in the history
     if (s.v === 'league') leagueView(lg);
+    else if (s.v === 'adds') tools.adds(lg);
+    else if (s.v === 'move') tools.move(lg, !!s.pick);
     else if (s.v === 'added') resultView(lg);
     else if (s.v === 'sync') syncView(true);
     else if (s.v === 'sleeper') sleeperView();
@@ -377,6 +379,11 @@
     show.apply(null, [head(t('r_sync_a_league'), inside ? t('s12') : ''), inside ? null : noticed(), rows].concat(inside ? [] : accountRows()));
   }
 
+  // The league's tools (league-tools.js, D-349): a row of buttons over its players, each a step further in
+  // Delete account has no leagues to open, and a page whose tools didn't load still shows them
+  function noTool(lg) { instead('league', {id: lg.link_id}); }
+  tools = !window.NaiTools ? {row: function () { return null; }, adds: noTool, move: noTool, forget: function () {}} : window.NaiTools({ask: ask, expired: expired, go: go, instead: instead, head: head, show: show, button: button, matched: matched, step: function () { return step; }});
+
   // ---- one league: its players, Sync now or Paste again, Unlink ----
   function leagueView(lg) {
     var err = msg(), first, id = lg.link_id, name = N.leagueName(lg);
@@ -416,7 +423,7 @@
       });
     });
     show(head(name, t('s12')),
-      tagRow([platform(lg), teamName(lg), countTag(lg), whenTag(lg)]), troubled(lg), unmatchedBox(lg.roster), playerList(lg),
+      tagRow([platform(lg), teamName(lg), countTag(lg), whenTag(lg)]), troubled(lg), tools.row(lg), unmatchedBox(lg.roster), playerList(lg),
       h('div', {class: 'nai-pair'}, first, un), err);
   }
 
@@ -696,7 +703,10 @@
       if (res.status === 401) { if (feed) expired(res); return; }
       if (res.status !== 200 || !res.data || !feed) return;
       feed = res.data;
-      if (page !== 'delete' && !afterHome && (at().v === '' || at().v === 'league')) redraw();
+      if (page === 'delete' || afterHome) return;
+      var s = at();
+      if (s.v === '' || s.v === 'league') redraw();
+      else if ((s.v === 'adds' || s.v === 'move') && !league(s.id)) home();   // unlinked there; else his search and his place stay
     });
   }
   window.addEventListener('storage', function (e) {

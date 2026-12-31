@@ -191,5 +191,37 @@ window.NAI_STRINGS = {
   n_starter: "Starter", n_bench: "Bench", n_on_il: "On IL",
   // Your players on Home and Tonight, as the app's approved screen (D-348)
   n_injured: "Injured",
-  n_add: "Add", n_watch: "Watch", n_if_out: "If out"
+  n_add: "Add", n_watch: "Watch", n_if_out: "If out",
+
+  /* ===== 7. Who to add and its Preview, inside a league: approved words (desk D-216, D-264 to D-266, D-299, D-305, D-306, D-321, D-323) ===== */
+  n_who_to_add: "Who to add",
+  n_best_move: "Best move",
+  n_preview: "Preview",
+  n_games: "{n} games", n_game_one: "1 game",
+  n_drop_him: "Drop {player}",
+  n_drop: "Drop",
+  n_fpts: "FPTS",
+  n_next_week: "Next week, {from} to {to}",
+  n_nobody_week: "Nobody free helps next week.",
+  n_nobody_now: "Nobody free helps right now.",
+  n_long_term: "Long term", n_weak: "Weak", n_overall: "Overall",
+  n_search: "Search players",
+  n_pick_drop: "Pick someone to drop",
+  n_start: "Start",                                        // Preview: who else comes into the lineup (n_bench: who leaves it)
+  n_role_ends: "Role ends {day}",
+  n_in_ir: "Healthy, still in IR",
+  n_open_sleeper: "Open Sleeper",
+  n_to: "to",                                              // read aloud for the arrow between two numbers
+  n_how: "How this works",
+  n_i_fpts: "Your best lineup each week, on current form",
+  // we can't say: never "nobody helps"
+  e_lineup: "Couldn't read your lineup",
+  e_league_read: "Couldn't read your league",
+  e_schedule: "Couldn't load the schedule",
+  e_over_limit: "Your team is over its roster limit",
+  e_not_free: "{player} isn't free in your league",
+  e_on_team: "{player} is already on your team",
+  e_not_on_team: "{player} isn't on your team",
+  e_not_matched: "Couldn't match {player} in your league",
+  e_no_numbers: "No numbers yet: {player}"
 };

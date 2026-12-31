@@ -193,3 +193,65 @@ textarea.nai-input { resize: vertical; min-height: 7rem; }
 .nai-link-card p { flex: 1 1 18rem; margin: 0; color: var(--text); font-size: 0.98rem; }
 .nai-link-card .nai-btn { flex: 0 0 auto; }
 @media (max-width: 599px) { .nai-link-card .nai-btn { flex: 1 1 100%; } }
+
+/* The tools inside a league (league-tools.js): Who to add and its Preview */
+.nai-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.nai-tools .nai-tab { color: var(--text); padding: 6px 18px; font-size: 1rem; }
+.nai-tools .nai-tab:hover { border-color: var(--accent-2); }
+.nai-asking { visibility: hidden; }
+.nai-tool > * + * { margin-top: 12px; }
+#app .nai-tool > .nai-sec { margin-top: 20px; }
+#app .nai-tool > .nai-sec + * { margin-top: 10px; }
+.nai-tool .tgs { margin-top: 0; }
+.nai-has-i { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.nai-has-i .nai-back { grid-column: 1 / -1; justify-self: start; }
+.nai-sk { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.nai-st { display: inline-flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.nai-f { flex: none; display: inline-flex; }
+.nai-tool .p-row { flex: 1 1 auto; min-width: 0; }
+.nai-tool .p-b { display: block; }
+.nai-tool .p-b .tgs { margin-top: 7px; }
+.nai-tool .tg { overflow-wrap: anywhere; }
+.nai-best .p-nm { font-size: min(1.5rem, 13vw); }
+.nai-best .p-nm.long { font-size: 1.375rem; }
+.nai-tool .p-row > .v, .nai-tool .p-row > .nai-cat { flex: none; margin-left: auto; }
+.nai-best .v { font-size: 2rem; }
+.nai-tool > .nai-adds, .nai-tool > .nai-moves { list-style: none; margin: 12px 0 0; }
+.nai-adds li + li { border-top: 1px solid rgba(139, 148, 158, 0.15); }
+.nai-adds .nai-r { padding: 11px 0; }
+.nai-adds .nai-r:hover .p-nm { color: var(--accent-2); }
+/* "9th → 5th": where it was, dimmer, and where it is */
+.nai-chg { display: inline-flex; align-items: baseline; gap: 0.3em; font: 800 1.375rem/1 var(--display); color: #9AA4AF; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nai-chg b { font-weight: 800; color: var(--text); }
+.nai-chg.up b, .nai-verb.up { color: #56D364; }
+.nai-chg.down b, .nai-verb.down { color: #FF7B72; }
+.nai-to { font: 400 0.7em/1 var(--text-font, Inter, sans-serif); }
+.nai-cat { text-align: right; }
+.nai-cat small { display: block; margin-bottom: 4px; font: 600 0.8rem/1 var(--text-font, Inter, sans-serif); color: #9AA4AF; }
+.nai-weak dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); gap: 6px; margin: 0; }
+.nai-weak dl div { padding: 10px 4px; border-radius: 10px; background: rgba(139, 148, 158, 0.12); text-align: center; }
+.nai-weak dt { font: 600 0.8rem/1 var(--text-font, Inter, sans-serif); color: #9AA4AF; }
+.nai-weak dd { margin: 0; color: #9AA4AF; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.nai-weak dd b { display: block; margin: 6px 0 3px; font: 800 1.5rem/1 var(--display); color: var(--text); }
+/* the search box: players only, a pick opens Preview */
+.nai-find { position: relative; }
+.nai-find .nai-input { min-height: 50px; padding-left: 44px; border-radius: 14px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239AA4AF' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20.5 20.5'/%3E%3C/svg%3E") 14px center / 20px no-repeat; }
+/* Preview */
+.nai-card.nai-pairs { flex-flow: row wrap; align-items: flex-start; justify-content: center; gap: 14px 6px; padding: 20px 12px; }
+.nai-side { position: relative; flex: 1 1 7rem; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.nai-side .av { width: 68px; height: 68px; font-size: 1.3rem; }
+.nai-side .tgs { justify-content: center; }
+.nai-side .nai-st { justify-content: center; }
+.nai-card .nai-side a.p-nm { color: var(--text); }
+.nai-nm { max-width: 100%; overflow-wrap: anywhere; } .nai-nm .p-nm { overflow-wrap: anywhere; }
+.nai-verb { font-weight: 600; font-size: 0.95rem; }
+.nai-swap { flex: none; margin-top: 21px; color: #6E7885; }
+.nai-big { align-items: center; padding: 20px 16px; text-align: center; }
+.nai-big p { color: #9AA4AF; font-size: 0.95rem; }
+.nai-big .nai-chg { font-size: min(3.25rem, 15vw); }
+.nai-big .nai-verb.up { color: #56D364; } .nai-big .nai-verb.down { color: #FF7B72; }
+.nai-moves > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; min-height: 48px; padding: 8px 0; }
+.nai-moves > div + div { border-top: 1px solid rgba(139, 148, 158, 0.15); }
+.nai-moves dt { flex: none; font-weight: 600; }
+.nai-moves dd { margin: 0 0 0 auto; text-align: right; font: 800 1.19rem/1.1 var(--display); text-transform: uppercase; }
+.nai-moves dd .nai-chg { text-transform: none; }

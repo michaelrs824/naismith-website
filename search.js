@@ -125,7 +125,8 @@
       });
   }
 
-  function upgrade(form) {
+  // pick: what to do with the player he chooses, in place of opening his page (then only players are offered)
+  function upgrade(form, pick) {
     if (!form || form._ps) return;
     var input = form.querySelector('input[type="search"], input[type="text"], input:not([type])');
     if (!input) return;
@@ -144,7 +145,8 @@
     list.className = 'ps-list';
     list.id = listId;
     list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', 'Players and teams');
+    list.setAttribute('aria-label', pick ? 'Players' : 'Players and teams');
+    var offer = pick ? function (q, players) { return players; } : withTeams;
     list.hidden = true;
     wrap.appendChild(list);
 
@@ -251,6 +253,7 @@
     }
     function go(p, replace) {
       close();
+      if (pick) { reset(); pick(p); return; }
       input.value = p.name;
       busy = true;
       var to = p.url || pageFor(p.name);
@@ -268,7 +271,7 @@
       clearTimeout(timer);
       if (ctl) { ctl.abort(); ctl = null; }
       if (q.length < MIN) { close(); items = []; shownFor = null; return; }
-      if (cache[key(q)]) { render(withTeams(q, cache[key(q)]), q); return; }
+      if (cache[key(q)]) { render(offer(q, cache[key(q)]), q); return; }
       timer = setTimeout(function () {
         ctl = window.AbortController ? new AbortController() : null;
         var mine = ctl;
@@ -276,11 +279,11 @@
           // a late answer for an older query never replaces a newer one
           if (mine !== ctl || clean(input.value) !== q) return;
           ctl = null;
-          if (document.activeElement === input) render(withTeams(q, res), q);
+          if (document.activeElement === input) render(offer(q, res), q);
         }, function (err) {  // suggestions are optional; Search still works, and a team needs no answer from the server
           if (mine !== ctl) return;
           ctl = null;
-          if (err !== 'aborted' && clean(input.value) === q && document.activeElement === input) render(withTeams(q, []), q);
+          if (err !== 'aborted' && clean(input.value) === q && document.activeElement === input) render(offer(q, []), q);
         });
       }, WAIT);
     }
@@ -309,13 +312,13 @@
         if (mySeq !== seq) return;
         var best = null;
         res.forEach(function (p) { if (!best && key(p.name) === k) best = p; });
-        best = best || teamTyped(q, res) || res[0] || teamsFor(q).first[0];
+        best = best || (pick ? res[0] : teamTyped(q, res) || res[0] || teamsFor(q).first[0]);
         if (best) { go(best, replace); return; }
         reset();
         say('No player found for "' + q + '". Check the spelling or try a last name.');
       }, function (err) {
         if (mySeq !== seq) return;
-        var team = teamTyped(q, []);
+        var team = pick ? null : teamTyped(q, []);
         if (team) { go(team, replace); return; }
         reset();
         say(err === 'busy' ? 'Too many searches. Try again in a minute.'
@@ -361,7 +364,7 @@
   }
 
   function init() {
-    Array.prototype.forEach.call(document.querySelectorAll('form[data-player-search]'), upgrade);
+    Array.prototype.forEach.call(document.querySelectorAll('form[data-player-search]'), function (f) { upgrade(f); });
   }
   window.NaismithSearch = {upgrade: upgrade, search: search, slug: slug, pageFor: pageFor, clean: clean,
     // Open the page for a typed name, as if it was typed in this form and submitted (app.html ?player=)
