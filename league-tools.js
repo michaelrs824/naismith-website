@@ -151,7 +151,7 @@
     function info(lines) {
       var d = html('details', 'info', '<summary><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2" stroke-linecap="round"/></svg></summary>');   // static markup only
       d.firstChild.appendChild(h('span', {class: 'vh'}, t('n_how')));
-      d.appendChild(h('div', {class: 'info-box'}, h.apply(null, ['ul', null].concat(lines.map(function (z) { return h('li', null, h('b', null, t(z[0]) + ':'), ' ' + t(z[1])); })))));
+      d.appendChild(h('div', {class: 'info-box'}, h.apply(null, ['ul', null].concat(lines.map(function (z) { return h('li', null, h('b', null, t(z[0]) + ':'), ' ' + t(z[1]), h('span', {class: 'nai-also'})); })))));
       return d;
     }
     function addsView(lg) {
@@ -191,11 +191,12 @@
     }
     // "Drop Sheppard", as drawn; his whole name when two on the team share the last one (Preview has it in full)
     function last(name) { return name.trim().replace(/^\S+\s+(?=\S)/, ''); }
-    function short(lg, n) {
+    // beside: the other man in the row, who may not be on the team we read
+    function short(lg, n, beside) {
       var k = N.nameKey(last(n)), same = x.matched(lg).filter(function (p) { return N.nameKey(last(p.matched_player)) === k; });
-      return same.length > 1 ? n : last(n);
+      return same.length > 1 || N.nameKey(last(beside)) === k ? n : last(n);
     }
-    function dropTag(lg, r) { return named(r.drop) ? tag(t('n_drop_him', {player: short(lg, r.drop.player)})) : null; }
+    function dropTag(lg, r) { return named(r.drop) ? tag(t('n_drop_him', {player: short(lg, r.drop.player, r.player)})) : null; }
 
     // Sleeper: each number is what his best lineup gains next week, the difference of the two rounded totals Preview shows
     function nextWeek(lg, d, rows, who) {
@@ -220,22 +221,25 @@
         .map(function (c, i) { return {c: c, i: i}; }).sort(function (a, b) { return b.c.place - a.c.place || a.i - b.i; }).map(function (z) { return z.c; });
       if (weak.length) out.push(h('section', {class: 'nai-card nai-weak', 'aria-labelledby': 'nai-weak'}, h('h2', {class: 'nai-lead', id: 'nai-weak'}, t('n_weak')),
         h.apply(null, ['dl', null].concat(weak.map(function (c) { return h('div', null, h('dt', null, CAT[c.category]), h('dd', null, h('b', null, nth(c.place)), h('span', null, amount(c.category, c.value)))); })))));
-      rows = rows.filter(best);
+      rows = rows.filter(gain);
       if (im.reason) out.push(why(im));
       else if (!rows.length) out.push(said(t('n_nobody_now')));
       return out.concat(list(lg, rows, who, function (r) { return [dropTag(lg, r)]; }, function (r) {
-        var c = best(r);
-        return h('span', {class: 'nai-cat'}, h('small', null, CAT[c.category]), change(nth(c.place_before), nth(c.place_after), 'up'));
+        var g = gain(r);
+        return h('span', {class: 'nai-cat'}, h('small', null, g[0]), change(nth(g[1]), nth(g[2]), 'up'));
       }, d)).concat(search(lg));
     }
-    // the one category he moves most, a weak one counting double, as the server ranks him (spec 34 section 10)
-    function best(r) {
-      var top = null, most = 0;
-      (r.categories || []).forEach(function (c) {
-        var up = CAT[c.category] && num(c.place_before) && num(c.place_after) ? (c.place_before - c.place_after) * (c.level_before === 'weak' ? 2 : 1) : 0;
-        if (up > most) { most = up; top = c; }
-      });
-      return top;
+    // What he is there for, [word, place before, place after]: the weak category he gains most in, else Overall (spec 34 section 10),
+    // else, from a server that still lists him for it, any category
+    function gain(r) {
+      function most(l) {
+        return l.filter(function (c) { return CAT[c.category] && num(c.place_before) && num(c.place_after) && c.place_after < c.place_before; })
+          .reduce(function (a, c) { return !a || c.place_before - c.place_after > a.place_before - a.place_after ? c : a; }, null);
+      }
+      var l = Array.isArray(r.categories) ? r.categories.filter(Boolean) : [], o = r.overall || {}, c = most(l.filter(function (x) { return x.level_before === 'weak'; }));
+      if (!c && num(o.before) && num(o.after) && o.after < o.before) return [t('n_overall'), o.before, o.after];
+      c = c || most(l);
+      return c ? [CAT[c.category], c.place_before, c.place_after] : null;
     }
     function search(lg) {
       if (!window.NaismithSearch) return [];
@@ -336,12 +340,16 @@
     // ---- Matchup (Sleeper, points, lineups set once a week) ----
     // The score first: where the week is heading from Wednesday on; on Monday and Tuesday the score now, and too early to call.
     // Then next week's lineup, the only thing he can still change
+    // What the league counts and a per-game line can't: double-doubles and bonuses. Fouls it also lists there aren't said
+    function uncounted(d) { return Array.isArray(d.scoring_not_counted) && d.scoring_not_counted.some(function (r) { return /^(dd|td|qd|bonus.*)$/.test(r); }); }
     function matchupView(lg) {
       screen(lg, 'matchup', t('n_matchup'), [['n_on_pace', 'n_i_pace']], function (d) {
         var n = d.next_week || {}, l = inIr(n);
         swapsOf(n).forEach(function (s) { l.push(s.start); if (s.sit) l.push(s.sit); });
         return l;
       }, function (d, who) {
+        var also = document.querySelector('.nai-has-i .nai-also');
+        if (also) also.textContent = uncounted(d) ? ' ' + t('n_i_pace_left_out') : '';
         var day1 = dated(d.from), when = d.now_as_of ? t('s34', {time: N.etWhen(d.now_as_of)}) : '';
         var all = [].concat(score(d), nextLineup(lg, d.next_week, who, (d.you || {}).schedule_unread));
         return [tagsOf([tag(day1), tag(when)])].concat(all.length ? all : said(t('e_league_read')));   // never an empty screen
@@ -355,12 +363,12 @@
     function whole(v) { return (Math.round(v) + 0).toLocaleString('en-US'); }
     function score(d) {
       var a = d.you || {}, b = d.opponent || {};
-      if (d.reason) return d.reason === 'matchup_unread' ? (d.next_week && !d.next_week.reason ? [] : [said(t('e_league_read'))]) : [why(d)];
+      if (d.reason) return [d.reason === 'matchup_unread' ? said(t('n_no_matchup')) : why(d)];
       var early = /^(Mon|Tue)/.test(dated(d.from)), now = [pts(a.now), pts(b.now)], pace = [pts(a.on_pace), pts(b.on_pace)], left = [pts(a.left), pts(b.left)];
       function has(z) { return z[0] !== null && z[1] !== null; }
       // a starter whose schedule or numbers we don't have would count as nothing: then only the score so far is said
       var blind = a.schedule_unread || b.schedule_unread, unsure = a.starters_not_counted || b.starters_not_counted, big = has(pace) && !early && !unsure ? ['n_on_pace', pace] : has(now) ? ['n_now', now] : !blind && !unsure && has(left) ? ['n_rest_week', left] : null;
-      if (!big) return [said(t(blind ? 'e_schedule' : 'e_league_read'))];
+      if (!big) return [said(t(blind ? 'e_schedule' : unsure ? 'n_no_numbers_starter' : 'e_league_read'))];
       var rows = [];
       if (big[0] === 'n_on_pace' && has(now)) rows.push(['n_now', whole(now[0]), whole(now[1])]);
       var g = blind || unsure ? null : [gamesLeft(d, 'you', a), gamesLeft(d, 'opponent', b)];
@@ -368,7 +376,7 @@
       function both(word, l, r, cls) { return h('div', {class: cls}, h('b', null, l), h('span', null, word), h('span', null, r)); }
       return [h('section', {class: 'nai-card nai-score', 'aria-label': t(big[0])}, both('', t('n_you'), t('n_them'), 'nai-vs'), h('p', null, t(big[0])),
         h('p', {class: 'nai-pts'}, h('b', null, whole(big[1][0])), h('span', {class: 'dash'}, h('span', {class: 'vh'}, ' ' + t('n_to') + ' '), h('span', {'aria-hidden': 'true'}, '–')), h('span', null, whole(big[1][1]))),
-        early ? h('p', {class: 'nai-note'}, t('n_too_early')) : null,
+        early ? h('p', {class: 'nai-note'}, t('n_too_early')) : null, unsure ? h('p', {class: 'nai-note'}, t('n_no_numbers_starter')) : null,
         rows.length ? h.apply(null, ['div', {class: 'nai-vsr'}].concat(rows.map(function (r) { return both(t(r[0]), r[1], r[2], 'nai-vs'); }))) : null)];
     }
     // The games themselves: games_left counts a questionable player's next one as half
@@ -377,7 +385,12 @@
       if (Array.isArray(l) && l.length) return l.reduce(function (n, p) { return n + (p && Array.isArray(p.days) ? p.days.length : 0); }, 0);
       return num(s.games_left) ? Math.round(s.games_left) : null;
     }
-    function swapsOf(n) { return (Array.isArray(n && n.swaps) ? n.swaps : []).filter(function (s) { return s && typeof s.start === 'string' && s.start && num(s.gain); }); }
+    function swapsOf(n) { return (Array.isArray(n && n.swaps) ? n.swaps : []).filter(function (s) { return s && typeof s.start === 'string' && s.start && num(s.gain); }).map(function (s) { return typeof s.sit === 'string' ? s : Object.assign({}, s, {sit: null}); }); }
+    // "For Morant | Out", one badge: the status is his, not the man's above it (product, 12/30). His injury is on his own page
+    function forTag(name, s) {
+      var w = N.statusWord(s), text = t('n_for', {player: name});
+      return w ? h('span', {class: 'bdg ' + w[1]}, h('span', {class: 'w'}, text), h('span', {class: 'vh'}, ', '), h('span', {class: 's'}, w[0])) : tag(text);
+    }
     function nextLineup(lg, n, who, blind) {
       if (!n) return [];
       var title = section(t('n_next_lineup')), swaps = swapsOf(n), all = 0;
@@ -392,7 +405,7 @@
         var g = Math.round(s.gain), ends = day(s.start_role_lasts_to);
         all += g;   // the rows add up to the total
         return h('li', {class: 'p-row'}, face(s.start, '', who(s.start)), h('span', {class: 'p-b'}, nameOf(s.start), tagsOf([status(who(s.start) || {status: s.start_status, next_game_status: s.start_next_game_status}), ends ? tag(t('n_role_ends', {day: ends})) : null]),
-          s.sit ? tagsOf([tag(t('n_for', {player: short(lg, s.sit)})), status(who(s.sit) || {status: s.sit_status, next_game_status: s.sit_next_game_status})]) : null), h('span', {class: 'v up'}, signed(g), h('span', {class: 'vh'}, ' ' + t('n_fpts'))));
+          s.sit ? tagsOf([forTag(short(lg, s.sit, s.start), who(s.sit) || {status: s.sit_status, next_game_status: s.sit_next_game_status})]) : null), h('span', {class: 'v up'}, signed(g), h('span', {class: 'vh'}, ' ' + t('n_fpts'))));
       });
       var go = open(lg);
       go.classList.add('nai-btn-primary');

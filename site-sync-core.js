@@ -233,10 +233,16 @@
   // His status as a badge, the injury and how long it lasts on its tint, as everywhere on the site (spec 40). s: his row of
   // the status feed or of Tonight's ({status, injury, timeline or duration, ...}). '' when there is nothing to say: no answer
   // about him, or no injury. Needs feed.js.
+  var STATUS = {out: ['n_out', 'out'], doubtful: ['n_doubtful', 'dbt'], questionable: ['n_questionable', 'gtd'], probable: ['n_probable', 'ok']};
+  function statusKey(s) { var st = String(s.status || '').toLowerCase(); return st === 'questionable' && s.probable ? 'probable' : st; }
+  // the status alone, [word, class], for a badge that carries somebody's name in place of his injury. null: none
+  function statusWord(s) {
+    var w = s && typeof s === 'object' && STATUS[statusKey(s)];
+    return w ? (noRuling(s) ? [t('n_no_ruling'), 'quiet'] : [t(w[0]), w[1]]) : null;
+  }
   function statusTag(s) {
     var F = window.NaismithFeed; if (!F || !s || typeof s !== 'object') return '';
-    var st = String(s.status || '').toLowerCase(), k = st === 'questionable' && s.probable ? 'probable' : st;
-    var w = {out: ['n_out', 'out'], doubtful: ['n_doubtful', 'dbt'], questionable: ['n_questionable', 'gtd'], probable: ['n_probable', 'ok']}[k];
+    var k = statusKey(s), w = STATUS[k];
     var hurt = /^not reported$/i.test(s.injury || '') ? '' : s.injury || '', stale = s.stale ? F.tag(t('r_ans_no_report')) : '';
     if (w && noRuling(s)) return F.badge(t('n_no_ruling'), 'quiet', hurt);
     if (!w) return stale;
@@ -312,7 +318,7 @@
     config: C, t: t, h: h, clear: clear, linked: linked, request: request, errorText: errorText,
     getCode: getCode, setCode: setCode, forgetCode: forgetCode, takeUrlCode: takeUrlCode,
     etTime: etTime, etDate: etDate, etDay: etDay, etWhen: etWhen, slug: slug, lowerFirst: lowerFirst, upperFirst: upperFirst, listJoin: listJoin,
-    leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusTag: statusTag, noRuling: noRuling, look: function () { return LOOK; },
+    leagueName: leagueName, nameKey: nameKey, statusFor: statusFor, statusTag: statusTag, statusWord: statusWord, noRuling: noRuling, look: function () { return LOOK; },
     getTab: getTab, setTab: setTab, rosterChanged: rosterChanged, isWho: isWho, header: header, css: css, me: me, CHANGED_KEY: CHANGED_KEY
   };
 })();

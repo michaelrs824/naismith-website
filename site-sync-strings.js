@@ -221,11 +221,13 @@ window.NAI_STRINGS = {
   n_top_150: "Top 150 in Rankings",
   // Matchup (D-264; You and Them: D-293; No changes needed: D-266)
   n_matchup: "Matchup",
-  n_on_pace: "On pace", n_i_pace: "The week so far, plus current form",
+  n_on_pace: "On pace", n_i_pace: "The week so far, plus current form for the games left.",
+  n_i_pace_left_out: "Double-doubles and bonuses in those games aren't counted.",   // only where the league scores them
+  n_no_matchup: "No matchup to show this week", n_no_numbers_starter: "No numbers yet for a starter",
   n_now: "Now", n_games_left: "Games left", n_too_early: "Too early to call", n_rest_week: "Rest of this week",
   n_you: "You", n_them: "Them",
   n_next_lineup: "Next week's lineup",
-  n_for: "for {player}",
+  n_for: "For {player}",
   n_no_changes: "No changes needed",
   // we can't say: never "nobody helps"
   e_lineup: "Couldn't read your lineup",
