@@ -55,6 +55,19 @@
   ],
   "headers": [
     {
+      "source": "/((?!injuries|players|teams|rankings|public|mcp).*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "script-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
       "source": "/.well-known/openai-apps-challenge",
       "headers": [
         {
@@ -66,10 +79,6 @@
     {
       "source": "/(account|account-delete).html",
       "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'none'"
-        },
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"

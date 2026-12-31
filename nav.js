@@ -223,6 +223,14 @@ document.addEventListener('click', function (e) {
   } catch (err) { say('Press and hold to copy'); }
 });
 
+/* A player's photo or a team's logo that doesn't load goes, and the initials under it stay. Here and not in an onerror attribute: the pages allow
+   scripts only from our own files (vercel.json, SEC-008). */
+(function () {
+  function gone(el) { if (el && el.tagName === 'IMG' && /^https:\/\/cdn\.nba\.com\//.test(el.src)) el.remove(); }
+  document.addEventListener('error', function (e) { gone(e.target); }, true);
+  document.querySelectorAll('img').forEach(function (el) { if (el.complete && !el.naturalWidth && el.currentSrc) gone(el); });   // failed before this ran
+})();
+
 /* Sign in and league sync, for testers (spec 32; D-65). The one gate for every page, the server's included: only a browser
    holding a tester code loads these files; everyone else makes no new request and sees the page as it is. At launch the
    check comes out here. Account pages load the files themselves. */

@@ -374,7 +374,7 @@
   function lookImg(tpl, id, cls, alt) {
     if (!tpl || !id) return '';
     return '<img class="' + cls + '" src="' + esc(tpl.replace('{id}', String(id))) + '" alt="' + esc(alt) +
-      '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">';
+      '" loading="lazy" decoding="async" referrerpolicy="no-referrer">';   // nav.js takes away one that doesn't load
   }
   function addLook(parts, a) {
     if (!LOOK || !parts) return;
