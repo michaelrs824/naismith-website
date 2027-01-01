@@ -289,7 +289,8 @@
       return a;
     }
     var wide = link('nav-follow nai-hdr nai-hdr-d');
-    if (follow) follow.parentNode.insertBefore(wide, follow); else hdr.appendChild(wide);
+    var nav = hdr.querySelector('.topnav');   // the server's pages still have Follow on X there, hidden
+    if (follow) follow.parentNode.insertBefore(wide, follow); else if (nav) nav.parentNode.insertBefore(wide, nav.nextSibling); else hdr.appendChild(wide);
     if (tools) tools.insertBefore(link('hdr-btn nai-hdr nai-hdr-m'), tools.firstChild);
     hdr.setAttribute('data-nai', state);
   }

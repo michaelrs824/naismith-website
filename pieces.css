@@ -68,9 +68,16 @@ a.p-nm.all:focus-visible::after { outline: 2px solid var(--accent-2); outline-of
 .site-footer.pg-end { margin-top: 32px; padding: 26px 0 34px; border-top: 1px solid rgba(139, 148, 158, 0.18); background: #080B10; box-shadow: 0 0 0 100vmax #080B10; clip-path: inset(0 -100vmax); text-align: center; }
 .pg-end .pe-brand { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text); text-decoration: none; font: 700 1.55rem/1 var(--display); }
 .pg-end .pe-brand span { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; background: #6C3CE1; color: #fff; font: 800 1.1rem/1 var(--text-font); }
-.pg-end .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 20px auto 0; width: 100%; max-width: 480px; }
-.pg-end .btn svg { width: 16px; height: 16px; flex: none; }
-.site-footer.pg-end nav { display: flex; flex-flow: row wrap; padding: 0; justify-content: stretch; gap: 0; max-width: 480px; margin: 14px auto 0; border: 1px solid rgba(139, 148, 158, 0.2); border-radius: 12px; overflow: hidden; }
+/* X: a small mark under the links, on every page. .btn is the same link as the server's pages still write it, a button with words */
+.site-footer.pg-end { display: flex; flex-direction: column; }
+.pg-end .pe-x, .pg-end > .btn { order: 1; display: flex; align-items: center; justify-content: center; gap: 0; width: 44px; height: 44px; min-height: 0; margin: 14px auto 0; padding: 0; border: 1px solid rgba(139, 148, 158, 0.2); border-radius: 50%; background: none; color: #9AA4AF; font-size: 0; filter: none; }
+.pg-end .pe-x:hover, .pg-end > .btn:hover { border-color: rgba(139, 148, 158, 0.45); background: none; color: var(--text); filter: none; }
+.pg-end .pe-x svg, .pg-end > .btn svg { width: 17px; height: 17px; flex: none; }
+.pg-end .foot-note { order: 2; }
+/* Latest alerts: the one page with a follow button, outlined */
+.x-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 380px; min-height: 48px; margin: 18px auto 0; }
+.x-btn svg { width: 16px; height: 16px; flex: none; }
+.site-footer.pg-end nav { display: flex; width: 100%; box-sizing: border-box; flex-flow: row wrap; padding: 0; justify-content: stretch; gap: 0; max-width: 480px; margin: 14px auto 0; border: 1px solid rgba(139, 148, 158, 0.2); border-radius: 12px; overflow: hidden; }
 .site-footer.pg-end nav a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 10px; color: var(--text); font: 600 0.88rem/1.2 var(--text-font); text-decoration: none; }
 .site-footer.pg-end nav a + a { border-left: 1px solid rgba(139, 148, 158, 0.2); }
 .site-footer.pg-end nav a:hover { background: rgba(139, 148, 158, 0.12); }

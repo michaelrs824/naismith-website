@@ -166,6 +166,7 @@ section { border-top: 0; }
 .site-header .nav-more-menu a[aria-current="page"] { color: var(--text, #E6EDF3); background: var(--accent-bg, rgba(108,60,225,0.14)); }
 
 .site-header .nav-follow { display: none; }
+.site-header a.nav-follow:not(.nai-hdr) { display: none; }   /* Follow on X is in More and the page bottom (1/1); this place is Sign in's */
 
 /* Small tablets: nav row stays under the logo but packs left instead of spreading out */
 @media (min-width: 600px) and (max-width: 879px) {
@@ -182,7 +183,6 @@ section { border-top: 0; }
   .site-header .topnav > a:first-child { margin-left: 0; }
   .site-header .nav-more > summary { margin-right: 0; }
   .site-header .nav-more-menu { right: auto; left: 0; }
-  .site-header .nav-more-menu .nav-more-x { display: none; }   /* the visible button covers it */
   .site-header .nav-follow {
     display: inline-flex; margin-left: auto; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px;
     background: var(--accent, #6C3CE1); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; white-space: nowrap;

@@ -1139,6 +1139,7 @@
     .site-header .nav-more-menu a[aria-current="page"] { color: var(--text, #E6EDF3); background: var(--accent-bg, rgba(108,60,225,0.14)); }
 
     .site-header .nav-follow { display: none; }
+    .site-header a.nav-follow:not(.nai-hdr) { display: none; }   /* Follow on X is in More and the page bottom (1/1); this place is Sign in's */
 
     /* Small tablets: nav row stays under the logo but packs left instead of spreading out */
     @media (min-width: 600px) and (max-width: 879px) {
@@ -1155,7 +1156,6 @@
       .site-header .topnav > a:first-child { margin-left: 0; }
       .site-header .nav-more > summary { margin-right: 0; }
       .site-header .nav-more-menu { right: auto; left: 0; }
-      .site-header .nav-more-menu .nav-more-x { display: none; }   /* the visible button covers it */
       .site-header .nav-follow {
         display: inline-flex; margin-left: auto; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px;
         background: var(--accent, #6C3CE1); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; white-space: nowrap;
@@ -1447,7 +1447,6 @@
           </div>
         </details>
       </nav>
-      <a class="nav-follow" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">Follow on X</a>
       <div class="hdr-tools">
         <a class="hdr-btn hdr-search-btn" href="/app.html#lookup" aria-label="Search players"><svg class="hdr-ico hdr-ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20.5 20.5"/></svg></a>
         <details class="nav-menu">
@@ -1590,11 +1589,8 @@
   <div class="wrap">
     <footer class="site-footer pg-end">
       <a class="pe-brand" href="/"><span aria-hidden="true">N</span>Naismith AI</a>
-      <a class="btn btn-primary" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        Follow Naismith AI on X
-      </a>
       <nav aria-label="Site"><a href="/help.html">Help</a><a href="mailto:support@naismithai.com?subject=Naismith%20AI%20feedback">Feedback</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+      <a class="pe-x" href="https://x.com/NaismithAIApp" target="_blank" rel="noopener" aria-label="Follow Naismith AI on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
       <p class="foot-note">Naismith AI is an independent fantasy basketball tool. It is not affiliated with the NBA, its teams, or any basketball organization.</p>
       <p class="foot-note">Naismith AI is operated by Pickup AI Labs LLC.</p>
     </footer>
