@@ -77,7 +77,7 @@ window.NAI_STRINGS = {
 
   /* ===== 5. Delete account ===== */
   // #44 legal's correction replaces the mock's text
-  s44: "This deletes your account, your linked leagues and their saved rosters. You'll be signed out. Backup copies are gone within 27 days.",
+  s44: "This deletes your account, your linked leagues and their saved rosters. You'll be signed out. Backup copies are gone within 35 days.",
   // #45
   s45: "Players you starred stay on this browser. You can still use the site without an account.",
   // #46
